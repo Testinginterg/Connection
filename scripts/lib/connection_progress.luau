@@ -254,6 +254,7 @@ local conversationTitles={
 local titleCodes={}
 for code,title in pairs(conversationTitles) do titleCodes[title]=code end
 labels[70]="Conversation"
+labels[71]="Private time";kinds["Private time"]=71
 -- One ASCII record: two label characters, one offset grade, optional unwrapped
 -- minute in hex, comma. Eight entries take 32-96 bytes with no escaped data.
 local function entries(c)

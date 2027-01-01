@@ -1,4 +1,4 @@
-"""Build Connection 2.9.19 conversation files offline. Requires Python 3.10+."""
+"""Build Connection 2.9.20 conversation files offline. Requires Python 3.10+."""
 import argparse
 import hashlib
 import tempfile
@@ -169,7 +169,7 @@ BASE = HERE.parent / "scripts" / "lib"
 READER = "connection_texts.luau"
 PACK = "connection_packs.luau"
 REFERENCE = "Shared-moments.json"
-READER_HASH = "358d852e4f6061e3afcc4e356425d2d130d1e18a5c5e621bdcedca1e6b371bd5"
+READER_HASH = "9b5d47855fd1b3ac9ea0f8535783f2a7fba5f7e45f5ceb2a75dc6042fe888696"
 PACK_HASH = "8db7e50967088790e9513b1a514e8af1840f290b72811e566a1b08630736a781"
 STOCK = {f"tide.{code}{index:02d}": rank
          for rank, code in enumerate("gkflris", 1) for index in range(1, 11)}
@@ -220,7 +220,7 @@ def reader(base, counts):
     # Only transform the exact release reader. Never patch an already modified one.
     data = (base / READER).read_bytes()
     check(digest(data) == READER_HASH,
-          "Reader mismatch. Use the original 2.9.19 scripts/lib with LF line endings.")
+          "Reader mismatch. Use the original 2.9.20 scripts/lib with LF line endings.")
     if sum(counts) == 70:
         return data
     s = data.decode("utf-8")
@@ -248,7 +248,7 @@ def export_moments(base):
     # These exact text layouts belong to this release. Check both files first.
     src = reader(base, [10] * len(TIERS)).decode("utf-8")
     stock = (base / PACK).read_bytes()
-    check(digest(stock) == PACK_HASH, "Catalog mismatch. Use the original 2.9.19 scripts/lib.")
+    check(digest(stock) == PACK_HASH, "Catalog mismatch. Use the original 2.9.20 scripts/lib.")
     stamps = {stamp: name for name, stamp in re.findall(
         r'\["(tide\.[a-z]\d\d)"\]=\{.*?\["stamp"\]="([0-9a-f]{16})"', stock.decode("utf-8"))}
     check(set(stamps.values()) == set(STOCK), "Incomplete stock ID map")
@@ -289,7 +289,7 @@ def export_moments(base):
                 callbacks.append({"earlier": stamps[earlier], "current": stamps[current], "ending": ending,
                                   "lines": {voice: lines[i] for voice, i in positions.items()}})
     check(len(moments) == 26 and len(callbacks) == 22, "Incomplete reference")
-    reference = {"release": "2.9.19", "referenceOnly": True,
+    reference = {"release": "2.9.20", "referenceOnly": True,
                  "notes": ["Keep this reference outside Topics. The builder accepts authored topic files only.",
                            "An asterisk matches any successful ending of that exact pair of stock stories."],
                  "moments": moments, "callbacks": callbacks}
@@ -316,7 +316,7 @@ def write_output(outputs, parent, *, reference=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, default=BASE,
-                        help="Pristine 2.9.19 scripts/lib folder in a local release copy")
+                        help="Pristine 2.9.20 scripts/lib folder in a local release copy")
     action = parser.add_mutually_exclusive_group()
     action.add_argument("--check", action="store_true", help="Validate only, without writing files")
     action.add_argument("--export-moments", action="store_true",

@@ -212,6 +212,20 @@ local function nearest(k,p,accept,skip)
  if row then return point(k,row[1],row[2],row[3],row[4]),best end
  return nil,math.huge
 end
+-- Memory labels use the closest actual site across all categories. Venue
+-- preferences, unvisited meeting pins and opening times are irrelevant.
+function Venue.memoryName(p)
+ local name,best=nil,math.huge
+ for _,kind in ipairs(public) do
+  for _,r in ipairs(sites[kind]) do
+   if math.abs(p.z-r[4])<=3 then
+    local d=distance(p,r[2],r[3],r[4])
+    if d<=14 and d<best then name=r[1];best=d end
+   end
+  end
+ end
+ return name
+end
 local function homePoint(c,options)
  -- Only the player's independently confirmed entrance is meaningful. A
  -- static house landmark cannot tell which safehouse is currently theirs.
@@ -295,6 +309,24 @@ function R.jason(key)
 end
 local function validXYZ(p)
  return type(p)=="table" and finite(p.x) and finite(p.y) and finite(p.z)
+end
+-- Capture a label once at the start. Only the caller samples the player.
+-- Never store coordinates or use a generic house landmark as a safehouse.
+function R.memoryPlace(s,key,me,pos)
+ local fallback="that quiet spot"
+ if not me or type(pos)~="function" then return fallback end
+ local ok,p=pcall(point,me,pos,"memory")
+ if not ok or not p or (p.x==0 and p.y==0 and p.z==0) then return fallback end
+ local h=type(s)=="table" and s.meetHome
+ if R.jason(key) and validXYZ(h) and (h.x~=0 or h.y~=0 or h.z~=0)
+  and math.abs(h.z-p.z)<=4.5 and (h.x-p.x)^2+(h.y-p.y)^2<=18^2 then
+  return "your place"
+ end
+ -- The larger landmark areas have no elevation data. Use their names only
+ -- when no nearby business on this level can be identified.
+ local name=Venue.memoryName(p) or p.place
+ if type(name)=="string" and #name<=64 and name:find("%S") and not name:find("%c") then return name end
+ return fallback
 end
 function R.home(s,key,me,op,safe,pos)
  if not R.jason(key) then return false,"Switch to Jason to change the safehouse." end

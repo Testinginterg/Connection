@@ -101,6 +101,32 @@ async function tests() {
       assert.deepEqual(p.writes,[['connection.'+fn,person.id]],'idle call signature changed');
     }
   }
+  for (const activity of [outing,date]) {
+    const p=await open({...trial,developer:false,outingInvites:true,activity});
+    const invite=p.btn('Private invitation');
+    assert.ok(invite && !invite.disabled);
+    invite.onclick(); invite.onclick(); await flush();
+    assert.deepEqual(p.writes,[['connection.invite',person.id,activity.token]]);
+  }
+  const past={...ready,perception:2,tastes:[{like:true,label:'Dancing',actions:'dance'}],
+    shared:[{place:'The Pier',surface:'none',mood:'positive',minute:741,date:true,delta:2,appeal:2,steps:[{action:'dance',scene:'unlisted'}]}],
+    followups:[{title:'Our dance',detail:'Remember our dance at the pier?',topic:'p:one',discussed:false},
+    {title:'Old story',detail:'Yesterday',topic:'',discussed:true}]};
+  const view=await open(past);
+  view.btn('Profile').onclick();
+  const contains=text=>view.ui['#content'].nodes().some(e=>e.textContent===text);
+  assert.ok(contains('What they enjoy')&&contains('The Pier')&&contains('Dancing'));
+  view.btn('History').onclick();
+  const expand=view.btn('Follow-ups (1)');expand.onclick();
+  assert.ok(contains('Yesterday')&&!view.btn('Old story'));
+  const first=view.btn('Our dance');first.onclick();
+  assert.deepEqual(view.writes,[]);assert.ok(contains('Remember our dance at the pier?'));
+  const send=view.btn('Send message');
+  send.onclick();send.onclick();first.onclick();await flush();
+  assert.deepEqual(view.writes,[['connection.text',person.id,'p:one']]);
+  const delayed=await open({...past,pendingCount:1});
+  delayed.btn('History').onclick(); delayed.btn('Follow-ups (1)').onclick(); delayed.btn('Our dance').onclick();
+  assert.ok(!delayed.btn('Send message') && !delayed.writes.length);
   for (const guard of [{developer:false},{canInvite:false},{nearby:false},{danceActive:true},
       {pendingReply:true},{pendingCount:1},{planPending:true},{typing:true},{branchPending:true},
       {privateBlock:'Finish texting first.'},{dialogue:{waiting:true,topics:[],choices:[]}},

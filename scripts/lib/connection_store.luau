@@ -17,16 +17,76 @@ local function list(t)
  assert(#t==count,"sparse list")
  return count
 end
+-- These optional fields use the existing /2 and /3 codec. Check the full
+-- binding on both write and restore. A saved name is a historical snapshot.
+local actions={cuddle=true,kiss=true,embrace=true,hold_hands=true,dance=true,massage=true,
+ teasing=true,oral=true,manual=true,feet=true,anal=true,vaginal=true,climax=true,
+ cling=true,guide=true,lead=true,other=true}
+local moods={positive=true,negative=true,mixed=true,neutral=true}
+local function text(s,n)
+ return type(s)=="string" and #s>0 and #s<=n and not s:find("%c") and s:find("%S")~=nil
+end
+local function bounded(v,lo,hi)
+ return finite(v) and v%1==0 and v>=lo and v<=hi
+end
+local function encounters(c,model)
+ if c.encounters==nil and c.tastes==nil and c.perception==nil and c.encounterHistory==nil then return end
+ assert(not c.preferenceId and bounded(c.perception, -8,8) and type(c.tastes)=="table","invalid encounter profile")
+ for action,v in pairs(c.tastes) do
+  assert(actions[action] and action~="other" and action~="climax" and type(v)=="boolean","invalid preference")
+ end
+ local count=list(c.encounters)
+ assert(count>=1 and count<=4,"invalid encounter count")
+ local keys={}
+ local h=c.encounterHistory
+ if h~=nil then
+  assert(count==4 and type(h)=="table" and text(h.keys,256) and #h.keys%32==0
+   and h.keys:match("^[0-9a-f]+$"),"invalid encounter history")
+  local total=0
+  for k,v in pairs(h) do
+   if k~="keys" then
+    assert(moods[k] and bounded(v,1,1000000),"invalid encounter total")
+    total+=v
+   end
+  end
+  assert(math.min(total,8)*32==#h.keys,"invalid encounter guard")
+  for i=1,#h.keys,32 do
+   local k=h.keys:sub(i,i+31)
+   assert(not keys[k],"duplicate encounter guard")
+   keys[k]=true
+  end
+ end
+ local minute=0
+ for _,e in ipairs(c.encounters) do
+  assert(type(e)=="table" and type(e.key)=="string" and #e.key==32 and e.key:match("^[a-f0-9]+$")
+   and not keys[e.key] and text(e.player,64) and e.player:upper()==model:upper()
+   and text(e.partner,64) and e.partner==c.id and text(e.name,96) and text(e.place,96)
+   and type(e.date)=="boolean" and type(e.discussed)=="boolean" and moods[e.mood]
+   and bounded(e.minute,minute,9007199254740991) and bounded(e.delta,-1,3)
+   and bounded(e.appeal,-1,2),"invalid encounter")
+  keys[e.key]=true;minute=e.minute
+  local n=list(e.steps)
+  assert(n>=1 and n<=5,"invalid encounter length")
+  local seen={}
+  for _,s in ipairs(e.steps) do
+   assert(type(s)=="table" and actions[s.action] and text(s.scene,96) and not seen[s.scene]
+    and (s.slot==0 or s.slot==1) and text(s.surface,32)
+    and s.slot==e.steps[1].slot and s.surface==e.steps[1].surface,"invalid encounter step")
+   seen[s.scene]=true
+  end
+ end
+end
 local function validate(byPlayer,pause)
  local profiles=0
  assert(type(byPlayer)=="table","bad save root")
  for model,s in pairs(byPlayer) do
   assert(type(model)=="string" and model~="" and type(s)=="table" and s.schema==1,"unsupported player schema")
-  assert(type(s.profiles)=="table" and integer(s.next) and s.next>0 and finite(s.clock) and s.clock>=0,"invalid player")
+  assert(not s._trial and type(s.profiles)=="table" and integer(s.next) and s.next>0 and finite(s.clock) and s.clock>=0,"invalid player")
   for id,c in pairs(s.profiles) do
    profiles+=1
    if pause and profiles%48==0 then pause() end
    assert(type(id)=="string" and type(c)=="table" and c.id==id,"profile identity mismatch")
+   encounters(c,model)
    list(c.messages)
    for _,m in ipairs(c.messages) do
     assert(type(m)=="table" and type(m.text)=="string" and type(m.who)=="string","invalid message")

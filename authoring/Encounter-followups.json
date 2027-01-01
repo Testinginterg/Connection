@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "openers": [
+    "I was thinking about {place}. How'd you feel about {memory}?",
+    "Hey, can I ask you something about {place}? How was {memory} for you?",
+    "Can we talk about {memory} at {place}? I wanna know how you felt."
+  ],
+  "incoming": "You know {memory} at {place}? {reply}",
+  "actions": {
+    "cuddle": {"title": "Curled up together", "memory": "that time we curled up together", "detail": "I could've stayed curled up with you for another hour."},
+    "kiss": {"title": "That kiss", "memory": "that kiss", "detail": "I've caught myself smiling about that kiss twice today."},
+    "embrace": {"title": "That hug", "memory": "that hug", "detail": "I didn't realize how tense I was till we hugged."},
+    "hold_hands": {"title": "Hand in hand", "memory": "us holding hands", "detail": "Funny how holding hands can make a whole place feel familiar."},
+    "dance": {"title": "Dancing together", "memory": "our dance", "detail": "My feet keep doing that little step from our dance."},
+    "massage": {"title": "A quiet break", "memory": "that massage", "detail": "That massage gave me a minute to just breathe."},
+    "teasing": {"title": "That bit of flirting", "memory": "all that flirting", "detail": "I had a better comeback ready about ten minutes too late."},
+    "oral": {"title": "A private moment", "memory": "our time alone", "detail": "I liked feeling that close to you. That's all I'm putting in a text."},
+    "manual": {"title": "Taking our time", "memory": "that quiet moment together", "detail": "I liked that we took our time."},
+    "feet": {"title": "Getting comfortable", "memory": "that moment we had to ourselves", "detail": "I was surprised how easy it felt to relax with you."},
+    "anal": {"title": "A question in private", "memory": "our time in private", "detail": "It felt good being able to trust you with something private."},
+    "vaginal": {"title": "Just the two of us", "memory": "that time we got close", "detail": "I keep thinking how nice it was to have that time to ourselves."},
+    "climax": {"title": "Afterward", "memory": "the end of our time together", "detail": "I was happy just being there with you afterward."},
+    "cling": {"title": "Staying close", "memory": "us holding each other close", "detail": "I liked being held for a little longer than usual."},
+    "guide": {"title": "Finding our pace", "memory": "the way we found our pace", "detail": "I liked having a little guidance. Takes the guesswork out of it."},
+    "lead": {"title": "Taking the lead", "memory": "who took the lead", "detail": "I liked that we could find a rhythm together."},
+    "other": {"title": "Time together", "memory": "our time together", "detail": "I felt more like myself around you."}
+  },
+  "moods": {
+    "positive": {
+      "reaction": {
+        "outgoing": "Okay, I'll admit it. {detail}",
+        "reserved": "I almost texted you about it. {detail}",
+        "creative": "{detail} That's the part I'd keep.",
+        "competitive": "{detail} There, I said it first.",
+        "relaxed": "{detail}"
+      },
+      "ask": ["What would you want me to remember if we get another day like that?", "Give me a second to tell you what I want. I like getting a say in it."],
+      "short": ["Glad you told me. I liked being there with you too.", "Good. I was hoping you'd say that."],
+      "space": ["I liked it too. I want to take it slow, though.", "Slow works for me. We can check in as we go."],
+      "follow": ["I'll ask. And you can change your mind halfway through.", "Same goes for you, Jason. I like that we can say that."],
+      "close": ["Okay. I'll let you call it.", "Thanks. I'll tell you where I'm at."],
+      "wrap": ["Just wanted to check in. Talk later?", "Yeah. Glad you texted."]
+    },
+    "mixed": {
+      "reaction": {
+        "outgoing": "I liked parts of it. Then I wanted a breather and couldn't find the words.",
+        "reserved": "I felt close to you, but I needed a minute to myself too.",
+        "creative": "It's a little blurry. Some of it felt right and some felt rushed.",
+        "competitive": "I liked it till I felt like I had to keep up.",
+        "relaxed": "Mostly good. I'd have liked a little more time to settle in."
+      },
+      "ask": ["Would a pause have helped, or did you want to call it a day?", "A pause. And a chance to decide if I wanted to keep going."],
+      "short": ["I hear you. I don't want you feeling rushed with me.", "Thanks for taking that seriously."],
+      "space": ["We can leave it there. You don't have to figure it out tonight.", "Yeah. I think I need to sleep on it."],
+      "follow": ["Okay. We'll stop when you need to. No talking you around.", "That takes a weight off. Thank you."],
+      "close": ["Got it. I'll take my cue from you.", "Okay. I can do that."],
+      "wrap": ["I'll give you some room. Thanks for being straight with me.", "Thanks for listening."]
+    },
+    "negative": {
+      "reaction": {
+        "outgoing": "Honestly? I wasn't comfortable. I don't want to do that again.",
+        "reserved": "That didn't feel right to me. I'd like some space.",
+        "creative": "I keep trying to put it nicely. I didn't like it, Jason.",
+        "competitive": "I'm gonna be direct. That didn't work for me. Let's leave it there.",
+        "relaxed": "I wasn't okay with it. I need some time to myself."
+      },
+      "ask": ["I hear you. Would you rather I wait for you to get in touch?", "Yes. Please let me be the one to reach out."],
+      "short": ["I'm sorry. I won't put you in that spot again.", "Thank you. I need you to mean that."],
+      "space": ["You don't owe me an explanation. I'll give you space.", "Okay. I appreciate that."],
+      "follow": ["I'll wait. Take all the time you need.", "Thanks, Jason."],
+      "close": ["Understood. I'll leave it here.", "Okay."],
+      "wrap": ["I hear you. I'll leave you be.", "Thanks."]
+    },
+    "neutral": {
+      "reaction": {
+        "outgoing": "I'm good. I was curious what you made of it, actually.",
+        "reserved": "I'm okay. I just don't know how much I want to say over text.",
+        "creative": "I keep turning it over in my head. No big revelation yet.",
+        "competitive": "I'm still deciding what I think. You caught me halfway.",
+        "relaxed": "I'm all right. Happy to let it be what it was."
+      },
+      "ask": ["I was glad we had that time. Would you rather talk in person?", "Yeah. Easier when I can see your face."],
+      "short": ["I liked spending time with you. That's mostly what I wanted to say.", "I'm glad you said it."],
+      "space": ["I'm still sorting it out myself. No rush.", "Good. Let's give it a little time."],
+      "follow": ["Then I'll save the rest for when I see you. If you're up for it.", "Sounds good. We can find a quiet spot."],
+      "close": ["Okay. Phone's going back in my pocket.", "Mine too. Talk later."],
+      "wrap": ["We can leave that one for another day.", "Yeah, let's do that."]
+    }
+  }
+}

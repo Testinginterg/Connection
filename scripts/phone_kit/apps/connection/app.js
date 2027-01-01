@@ -322,7 +322,7 @@
   }
 
   function testOuting(c,a) {
-    return state?.developer === true && a && a.id === c?.id && (a.kind === 'hangout' || !!dateOf(a));
+    return (state?.developer === true || c?.outingInvites === true) && a && a.id === c?.id && (a.kind === 'hangout' || !!dateOf(a));
   }
   function privateReason(c) {
     const a = running();
@@ -332,7 +332,7 @@
         return cleanText(c.testInviteHint) || 'Cancel the hand request or let go first.';
       if (!cleanText(a.token) || c.testInviteToken !== a.token || a.phase !== 'together' ||
           a.checking || a.waiting || !c.nearby)
-        return cleanText(c.testInviteHint) || 'Stand together on foot to test an invitation.';
+        return cleanText(c.testInviteHint) || 'Stand together on foot to invite them.';
     }
     if (!c || !c.canInvite || !c.nearby || c.danceActive) return 'Meet in person after completing a date.';
     if (c.privateBlock) return c.privateBlock;
@@ -351,7 +351,7 @@
     const special = unlock && action('Ask for ' + unlock,'special',args,'wide',true);
     const hint = node('p','muted');
     hint.setAttribute('role','status');
-    panel.append(node('b','','Test invitations'),hint,invite);
+    panel.append(node('b','',state?.developer ? 'Test invitations' : 'Time alone'),hint,invite);
     if (special) panel.append(special);
     main.append(panel);
     return () => {
@@ -1147,6 +1147,83 @@
       else container.replaceChildren(older, newer);
     };
   }
+  // Scene names are local to this installation. Persisted IDs are never shown
+  // as titles or substituted into an outgoing message.
+  let sceneSource, sceneNames;
+  function sceneLabel(step, tastes) {
+    const items = window.connectionLibrary?.scenes;
+    if (!sceneNames || sceneSource !== items) {
+      sceneSource = items;
+      sceneNames = new Map();
+      for (const item of list(items)) if (item?.id && item.name) sceneNames.set(item.id,item.name);
+    }
+    return sceneNames.get(step.scene) || tastes.find(t=>t.actions===step.action)?.label || 'Shared moment';
+  }
+  function paintMemories(panel,c) {
+    const tastes = list(c.tastes), events = list(c.shared);
+    panel.hidden = !tastes.length && !events.length;
+    if (panel.hidden) return;
+    panel.replaceChildren();
+    const head = node('div','name');
+    head.append(node('h2','','What they enjoy'), node('small','count','Attraction modifier ' + signed(c.perception || 0)));
+    panel.append(head);
+    for (const like of [true,false]) {
+      const labels = tastes.filter(t=>t.like===like).map(t=>t.label).filter(Boolean);
+      if (!labels.length) continue;
+      const entry = node('p',like ? 'found' : 'locked');
+      entry.append(node('b','',like ? 'Likes  ' : 'Avoid  '),node('span','',labels.join(' · ')));
+      panel.append(entry);
+    }
+    if (events.length) panel.append(node('h2','','Recent moments'));
+    for (const event of events) {
+      const surface = {bed:'Bed',bench:'Bench',chair:'Chair',none:'Ground'}[event.surface];
+      const meta = [event.date?'Date':'Time together',momentTime(event.minute,c.gameMinute),surface].filter(Boolean);
+      const row = node('article','benefit');
+      row.append(node('b','',event.place),node('p','muted',meta.join(' · ')),
+        node('p','',list(event.steps).map(step=>sceneLabel(step,tastes)).join(' → ')),
+        node('small','',[title(event.mood),'Bond ' + signed(event.delta),'Appeal ' + signed(event.appeal)].join(' · ')));
+      panel.append(row);
+    }
+  }
+  function followupList(c) {
+    const rows = list(c.followups);
+    if (!rows.length) return;
+    const pending = rows.filter(f=>!f.discussed).length;
+    const toggle = button(pending ? 'Follow-ups ('+pending+')' : 'Past follow-ups',()=>{
+      if (!live()) return;
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute('aria-expanded',String(!panel.hidden));
+    }, 'wide libraryLink');
+    const live = () => active && profile===c && selected===c.id && section==='history' && main.contains(toggle);
+    const panel = node('div','dialogue');
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded','false');
+    const blocked = () => writing || c.clockReady===false || c.dialogue?.active ||
+      waiting(c) || c.pendingCount>0 || c.readyAt>Date.now();
+    for (const f of rows) {
+      const label = cleanText(f.title), body = cleanText(f.detail), ticket = cleanText(f.topic);
+      if (!label || !body) continue;
+      if (!ticket || f.discussed) {
+        const row = node('div','companion');
+        row.append(node('b','',label),node('small','',body));
+        if (!f.discussed) row.append(node('p','muted','Finish your conversation or plans first.'));
+        panel.append(row);
+        continue;
+      }
+      const row = button(label,()=>{
+        if (!live() || panel.hidden || !main.contains(row) || textReview || dismissReader) return;
+        if (blocked()) { status.textContent='Wait for the current reply or message timer.'; return; }
+        section='chat';
+        textReview={c,ticket,text:body,label,blocked,sent:false};
+        draw();
+      },'opener wide');
+      row.append(node('span','openerLine',body));
+      row.setAttribute('aria-label','Review message. '+body);
+      selectionKeys.set(row,JSON.stringify(['follow',c.id,ticket]));
+      panel.append(row);
+    }
+    main.append(toggle,panel);
+  }
   let historyOffset = 0;
   function timeline(c, entries) {
     const size = window.matchMedia?.('(max-height:520px)')?.matches ? 3 : 4;
@@ -1226,7 +1303,8 @@
     meter.append(temperament,points);
     info.append(name,meter);
     const bio = node('article','aboutPerson'), traits = node('article','traits');
-    for (const panel of [bio,traits]) {
+    const memories = node('article','traits');
+    for (const panel of [bio,traits,memories]) {
       panel.dataset.focus = '';
       panel.setAttribute('tabindex','0');
     }
@@ -1240,7 +1318,7 @@
     const reply = button('Back to messages',() => {
       if (main.contains(reply) && profile === c) { section='chat'; draw(); }
     },'wide');
-    main.append(tabs,hero,bio,traits,benefit,reply);
+    main.append(tabs,hero,bio,traits,memories,benefit,reply);
 
     // Keep controller targets, scroll position and the photo intact through polls.
     let portraitKey, bioKey, traitKey;
@@ -1272,9 +1350,10 @@
           bio.append(node('h2','','Interests'),tags);
         }
       }
-      const facts = JSON.stringify([c.discoveries,c.discoveryCount]);
+      const facts = JSON.stringify([c.discoveries,c.discoveryCount,c.tastes,c.perception,c.shared]);
       if (facts !== traitKey) {
         traitKey=facts;
+        paintMemories(memories,c);
         const discoveries = list(c.discoveries).map(cleanText).filter(Boolean);
         const total = Math.max(discoveries.length,Number.isSafeInteger(c.discoveryCount) && c.discoveryCount>0 ? c.discoveryCount : 2);
         const row = node('div','name');
@@ -1430,6 +1509,7 @@
     }
     if (section === 'history') {
       main.append(switcher);
+      followupList(c);
       timeline(c, entries);
       return;
     }
@@ -1559,7 +1639,7 @@
         x.memoryScore, x.lastInteraction, x.lastGrade, x.history, dayOf(x.gameMinute), x.meeting,
         skipHint ? null : [x.arrivalHint,x.arrivalStage,x.waitingAtVenue,x.atMeetingPin,x.contactDistance],
         x.canRepin, x.canJoin, !!(x.meeting && canMeet(x)), !!(x.meeting && pinVeto(x) && (x.canJoin ?? x.nearby)), x.canWithdraw, skipHint ? null : x.meetingDistance, x.typing, x.planPending, x.pendingCount,
-        x.clockReady, x.privateBlock, x.testInviteToken, x.testInviteHint, x.points, x.plan, session, x.dateAccepted, x.nearby, x.canAsk, x.canInvite, x.canHangout, x.canSelfie, x.danceActive]);
+        x.clockReady, x.privateBlock, x.testInviteToken, x.testInviteHint, x.outingInvites, x.followups, x.shared, x.perception, x.tastes, x.points, x.plan, session, x.dateAccepted, x.nearby, x.canAsk, x.canInvite, x.canHangout, x.canSelfie, x.danceActive]);
     }
     async function refresh() {
       if (!active || polling || writing || !live() || document.hidden || Date.now() < nextUpdate) return;
@@ -1574,7 +1654,7 @@
         if (!active || token !== revision || !live() || writing || !fresh || fresh.id !== c.id || !fresh.name) return;
         const seconds = Math.max(0, Number(fresh.secondsUntilText) || 0);
         if (paintProfile) {
-          const changedOuting = state.developer && c.activity?.token !== fresh.activity?.token;
+          const changedOuting = c.activity?.token !== fresh.activity?.token || c.outingInvites !== fresh.outingInvites;
           updateRow(fresh);
           if (waiting(c) && !waiting(fresh)) statusOwner = null;
           // Preserve the bound object and clear optional fields removed by a new snapshot.

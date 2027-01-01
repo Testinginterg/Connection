@@ -64,6 +64,21 @@ function B.unlocked(c)
  if pref then return "pref:"..c.learnedPrivate,pref[2] end
  return nil
 end
+-- Labels describe the observed action only. A clip index identifies an
+-- animation track, not who initiated an interaction or wanted it.
+local actionNames={
+ cuddle="Cuddling",kiss="Kissing",embrace="Embracing",hold_hands="Holding hands",
+ dance="Dancing",massage="Massage",teasing="Teasing",oral="Oral",manual="Manual",
+ feet="Foot play",anal="Anal",vaginal="Vaginal",climax="Climax",
+ cling="Close cuddling",guide="Guided kisses",lead="Changing the pace",other="Other",
+}
+local tasteOrder={"cuddle","kiss","embrace","hold_hands","dance","massage","teasing",
+ "oral","manual","feet","anal","vaginal","cling","guide","lead"}
+local function perception(c)
+ local x=c.perception
+ if type(x)=="number" and x%1==0 and x>=-8 and x<=8 then return x end
+ return 0
+end
 function B.describe(c,out)
  local p=pick(c)
  local f=favorites[c.favorite] or favorites.music
@@ -75,6 +90,18 @@ function B.describe(c,out)
  if c.matched and private[c.learnedPrivate] then table.insert(out.discoveries,private[c.learnedPrivate][1]) end
  local _,label=B.unlocked(c)
  out.unlock=label
+ out.tastes={};out.perception=0
+ if c.matched then
+  out.perception=perception(c)
+  if type(c.tastes)=="table" then
+   for _,action in ipairs(tasteOrder) do
+    local v=c.tastes[action]
+    if type(v)=="boolean" then
+     table.insert(out.tastes,{label=actionNames[action],like=v,actions=action})
+    end
+   end
+  end
+ end
 end
 
 -- The confirmation screen is tied to a roster and a player. A remove + re-add
@@ -279,7 +306,149 @@ do
   -- relationship's attraction component never feed back into this rate.
   local fit=preferenceFit(c,stats) or 0
   local style=if usable(styleFit,0,100) then (styleFit-50)/5 else 0
-  return math.clamp(math.floor(100.5+15*math.clamp(fit,-1,1)+style),75,125)
+  return math.clamp(math.floor(100.5+15*math.clamp(fit,-1,1)+style)+perception(c),75,125)
+ end
+
+ -- The stable card, not the current ped, determines undiscovered tastes.
+ -- A known private unlock is always a like. The generic "other" and an
+ -- ending by themselves provide no information about a preference.
+ local favorite={outgoing="dance",reserved="cuddle",creative="kiss",competitive="lead",relaxed="massage"}
+ local function taste(c,action)
+  if action=="other" or action=="climax" then return nil end
+  local p,n=pick(c)
+  local known=c.learnedPrivate or p[5+math.floor(n/2)%2]
+  if action==known or action==favorite[c.personality] then return true end
+  if c.tastes and type(c.tastes[action])=="boolean" then return c.tastes[action] end
+  local key=table.concat({preferenceId(c),tostring(c.personality),action},"/")
+  return sequence(key)()<.62
+ end
+ local function text(v,n)
+  return type(v)=="string" and #v>0 and #v<=n and not v:find("%c") and v:find("%S")~=nil
+ end
+ local function validKey(key)
+  return type(key)=="string" and #key==32 and key:match("^[a-f0-9]+$")~=nil
+ end
+ local function dense(list,limit)
+  if type(list)~="table" or #list>limit then return false end
+  local n=0
+  for k in pairs(list) do
+   if type(k)~="number" or k%1~=0 or k<1 or k>#list then return false end
+   n+=1
+  end
+  return n==#list
+ end
+ local function stepsFor(input)
+  if not dense(input,5) or #input==0 then return nil end
+  local steps,seen={},{}
+  for i,s in ipairs(input) do
+   if type(s)~="table" or not actionNames[s.action] or not text(s.scene,96) or seen[s.scene]
+    or (s.slot~=0 and s.slot~=1) or not text(s.surface,32)
+    or (i>1 and (s.slot~=steps[1].slot or s.surface~=steps[1].surface)) then return nil end
+   seen[s.scene]=true
+   steps[i]={action=s.action,scene=s.scene,slot=s.slot,surface=s.surface}
+  end
+  return steps
+ end
+ -- Keep four complete encounters for follow-up dialogue. Once retired,
+ -- retain aggregate mood counts and eight more IDs for late callbacks.
+ local function fresh(c,e)
+  if type(c)~="table" or c.matched~=true or c.archived or type(e)~="table" or e.completed==false
+   or not validKey(e.key) or not text(e.player,64) or not text(e.partner,64) or e.partner~=c.id
+   or e.name~=c.name or not text(e.name,96) or not text(e.place,96) or type(e.date)~="boolean"
+   or type(e.minute)~="number" or e.minute%1~=0 or e.minute<0 or e.minute>9007199254740991
+   or (c.tastes~=nil and type(c.tastes)~="table")
+   or (c.perception~=nil and c.perception~=perception(c)) then return false end
+  for _,stat in ipairs({"friendship","trust","attraction"}) do
+   local x=c[stat]
+   if type(x)~="number" or x%1~=0 or x<0 or x>100 then return false end
+  end
+  if c.memory and c.memory.player and c.memory.player~=e.player:upper() then return false end
+  if c.encounters~=nil then
+   if not dense(c.encounters,4) then return false end
+   for _,old in ipairs(c.encounters) do
+    if type(old)~="table" or old.key==e.key or old.partner~=c.id or not text(old.player,64)
+     or old.player:upper()~=e.player:upper() or type(old.minute)~="number" or old.minute>e.minute then
+     return false
+    end
+   end
+  end
+  local h=c.encounterHistory
+  if h~=nil then
+   if type(h)~="table" or type(h.keys)~="string" or #h.keys>256 or #h.keys%32~=0 then return false end
+   for i=1,#h.keys,32 do if h.keys:sub(i,i+31)==e.key then return false end end
+  end
+  return true
+ end
+ -- Bind to Core.award in the game. Standalone readers retain integer scores
+ -- and the same relationship limits even without the live player sampler.
+ function B.award(c,f,t,a)
+  c.friendship=math.clamp(c.friendship+f,0,100)
+  c.trust=math.clamp(c.trust+t,0,100)
+  c.attraction=math.clamp(c.attraction+a,0,100)
+ end
+ local function score(c)
+  return math.floor((c.friendship+c.trust+c.attraction)/3)
+ end
+ function B.encounter(c,e)
+  -- The caller verifies completion and both live participants. Only retain
+  -- the stable, whitelisted fields. No shared input tables enter the save.
+  if not fresh(c,e) then return false end
+  local steps=stepsFor(e.steps)
+  if not steps then return false end
+  local recent=table.clone(c.encounters or {})
+  local known=table.clone(c.tastes or {})
+  local seen,yes,no={},0,0
+  local novel=false
+  for _,s in ipairs(steps) do
+   local action=s.action
+   if not seen[action] then
+    seen[action]=true
+    local like=taste(c,action)
+    if like~=nil then
+     if known[action]==nil then novel=true end
+     known[action]=like
+     if like then yes+=1 else no+=1 end
+    end
+   end
+  end
+  -- One grade per encounter. Repeated clips and longer paths never stack
+  -- bonuses. Familiar positives have diminishing returns, and a mixed
+  -- reaction isn't a reward for ignoring a dislike.
+  local mood,points,appeal="neutral",0,0
+  if yes>0 and no>0 then
+   mood="mixed"
+   if no>yes then appeal=-1 end
+  elseif yes>0 then
+   mood="positive"
+   points=1;appeal=1
+   if novel then points=2;appeal=2
+   elseif #recent>0 then
+    local previous={}
+    for _,s in ipairs(recent[#recent].steps) do previous[s.action]=true end
+    local repeated=true
+    for action in pairs(seen) do
+     if known[action]~=nil and not previous[action] then repeated=false end
+    end
+    if repeated then points=0;appeal=0 end
+   end
+  elseif no>0 then
+   mood="negative";points=-1;appeal=-1
+  end
+  local history=c.encounterHistory
+  if #recent==4 then
+   local old=table.remove(recent,1)
+   history=table.clone(history or {keys=""})
+   history[old.mood]=math.min(1000000,(history[old.mood] or 0)+1)
+   history.keys=(history.keys..old.key):sub(-256)
+  end
+  local start,prior=score(c),perception(c)
+  if points~=0 then B.award(c,points,points,points) end
+  c.perception=math.clamp(prior+appeal,-8,8)
+  table.insert(recent,{key=e.key,player=e.player,partner=e.partner,name=e.name,date=e.date,
+   place=e.place,minute=e.minute,steps=steps,mood=mood,delta=score(c)-start,
+   appeal=c.perception-prior,discussed=false})
+  c.encounters=recent;c.tastes=known;c.encounterHistory=history
+  return true,points
  end
 end
 

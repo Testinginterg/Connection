@@ -1373,7 +1373,9 @@ local Packs=(function()
   end
   table.sort(ordered)
  end
+ local owners=setmetatable({},{__mode="kv"})
  function P.scope(s,model,epoch)
+  for _,c in pairs(s.profiles or {}) do if type(c)=="table" then owners[c]=s end end
   contexts[s]=if type(model)=="string" and model:upper()=="0XFBF1DAE41545B75D" and type(epoch)=="string" and #epoch>=8 then epoch:sub(-8) else nil
  end
  -- Only the offline compiler can produce a complete, versioned replacement.
@@ -1893,13 +1895,104 @@ local Packs=(function()
   return M
  end)()
 
- function P.priority(c)
+ -- Follow-ups are ordinary conversation packs reconstructed from a bounded
+ -- personal history. No script input, transcript copies or extra reply queue.
+ local Echo=(function()
+  -- BEGIN GENERATED ENCOUNTER LINES
+  local words={edition="3a3228a5",
+   actions={["anal"]={["detail"]="It felt good being able to trust you with something private.",["memory"]="our time in private",["title"]="A question in private"},["climax"]={["detail"]="I was happy just being there with you afterward.",["memory"]="the end of our time together",["title"]="Afterward"},["cling"]={["detail"]="I liked being held for a little longer than usual.",["memory"]="us holding each other close",["title"]="Staying close"},["cuddle"]={["detail"]="I could've stayed curled up with you for another hour.",["memory"]="that time we curled up together",["title"]="Curled up together"},["dance"]={["detail"]="My feet keep doing that little step from our dance.",["memory"]="our dance",["title"]="Dancing together"},["embrace"]={["detail"]="I didn't realize how tense I was till we hugged.",["memory"]="that hug",["title"]="That hug"},["feet"]={["detail"]="I was surprised how easy it felt to relax with you.",["memory"]="that moment we had to ourselves",["title"]="Getting comfortable"},["guide"]={["detail"]="I liked having a little guidance. Takes the guesswork out of it.",["memory"]="the way we found our pace",["title"]="Finding our pace"},["hold_hands"]={["detail"]="Funny how holding hands can make a whole place feel familiar.",["memory"]="us holding hands",["title"]="Hand in hand"},["kiss"]={["detail"]="I've caught myself smiling about that kiss twice today.",["memory"]="that kiss",["title"]="That kiss"},["lead"]={["detail"]="I liked that we could find a rhythm together.",["memory"]="who took the lead",["title"]="Taking the lead"},["manual"]={["detail"]="I liked that we took our time.",["memory"]="that quiet moment together",["title"]="Taking our time"},["massage"]={["detail"]="That massage gave me a minute to just breathe.",["memory"]="that massage",["title"]="A quiet break"},["oral"]={["detail"]="I liked feeling that close to you. That's all I'm putting in a text.",["memory"]="our time alone",["title"]="A private moment"},["other"]={["detail"]="I felt more like myself around you.",["memory"]="our time together",["title"]="Time together"},["teasing"]={["detail"]="I had a better comeback ready about ten minutes too late.",["memory"]="all that flirting",["title"]="That bit of flirting"},["vaginal"]={["detail"]="I keep thinking how nice it was to have that time to ourselves.",["memory"]="that time we got close",["title"]="Just the two of us"}},
+   incoming="You know {memory} at {place}? {reply}",
+   moods={["mixed"]={["ask"]={"Would a pause have helped, or did you want to call it a day?","A pause. And a chance to decide if I wanted to keep going."},["close"]={"Got it. I'll take my cue from you.","Okay. I can do that."},["follow"]={"Okay. We'll stop when you need to. No talking you around.","That takes a weight off. Thank you."},["reaction"]={["competitive"]="I liked it till I felt like I had to keep up.",["creative"]="It's a little blurry. Some of it felt right and some felt rushed.",["outgoing"]="I liked parts of it. Then I wanted a breather and couldn't find the words.",["relaxed"]="Mostly good. I'd have liked a little more time to settle in.",["reserved"]="I felt close to you, but I needed a minute to myself too."},["short"]={"I hear you. I don't want you feeling rushed with me.","Thanks for taking that seriously."},["space"]={"We can leave it there. You don't have to figure it out tonight.","Yeah. I think I need to sleep on it."},["wrap"]={"I'll give you some room. Thanks for being straight with me.","Thanks for listening."}},["negative"]={["ask"]={"I hear you. Would you rather I wait for you to get in touch?","Yes. Please let me be the one to reach out."},["close"]={"Understood. I'll leave it here.","Okay."},["follow"]={"I'll wait. Take all the time you need.","Thanks, Jason."},["reaction"]={["competitive"]="I'm gonna be direct. That didn't work for me. Let's leave it there.",["creative"]="I keep trying to put it nicely. I didn't like it, Jason.",["outgoing"]="Honestly? I wasn't comfortable. I don't want to do that again.",["relaxed"]="I wasn't okay with it. I need some time to myself.",["reserved"]="That didn't feel right to me. I'd like some space."},["short"]={"I'm sorry. I won't put you in that spot again.","Thank you. I need you to mean that."},["space"]={"You don't owe me an explanation. I'll give you space.","Okay. I appreciate that."},["wrap"]={"I hear you. I'll leave you be.","Thanks."}},["neutral"]={["ask"]={"I was glad we had that time. Would you rather talk in person?","Yeah. Easier when I can see your face."},["close"]={"Okay. Phone's going back in my pocket.","Mine too. Talk later."},["follow"]={"Then I'll save the rest for when I see you. If you're up for it.","Sounds good. We can find a quiet spot."},["reaction"]={["competitive"]="I'm still deciding what I think. You caught me halfway.",["creative"]="I keep turning it over in my head. No big revelation yet.",["outgoing"]="I'm good. I was curious what you made of it, actually.",["relaxed"]="I'm all right. Happy to let it be what it was.",["reserved"]="I'm okay. I just don't know how much I want to say over text."},["short"]={"I liked spending time with you. That's mostly what I wanted to say.","I'm glad you said it."},["space"]={"I'm still sorting it out myself. No rush.","Good. Let's give it a little time."},["wrap"]={"We can leave that one for another day.","Yeah, let's do that."}},["positive"]={["ask"]={"What would you want me to remember if we get another day like that?","Give me a second to tell you what I want. I like getting a say in it."},["close"]={"Okay. I'll let you call it.","Thanks. I'll tell you where I'm at."},["follow"]={"I'll ask. And you can change your mind halfway through.","Same goes for you, Jason. I like that we can say that."},["reaction"]={["competitive"]="{detail} There, I said it first.",["creative"]="{detail} That's the part I'd keep.",["outgoing"]="Okay, I'll admit it. {detail}",["relaxed"]="{detail}",["reserved"]="I almost texted you about it. {detail}"},["short"]={"Glad you told me. I liked being there with you too.","Good. I was hoping you'd say that."},["space"]={"I liked it too. I want to take it slow, though.","Slow works for me. We can check in as we go."},["wrap"]={"Just wanted to check in. Talk later?","Yeah. Glad you texted."}}},
+   openers={"I was thinking about {place}. How'd you feel about {memory}?","Hey, can I ask you something about {place}? How was {memory} for you?","Can we talk about {memory} at {place}? I wanna know how you felt."},
+  }
+  -- END GENERATED ENCOUNTER LINES
+  local E={}
+  local function card(c,e)
+   local action,rank="other",0
+   for _,step in ipairs(e.steps) do
+    if type(step)~="table" or not words.actions[step.action] or (step.slot~=0 and step.slot~=1)
+      or type(step.scene)~="string" or type(step.surface)~="string" then return end
+    -- Discuss a concern first on mixed paths. Endings never outrank a specific action.
+    local like=type(c.tastes)=="table" and c.tastes[step.action]
+    local weight=if step.action=="other" then 0 elseif step.action=="climax" then 1
+     elseif like==(e.mood=="positive") then 3 else 2
+    if weight>=rank then action,rank=step.action,weight end
+   end
+   local a,g=words.actions[action],words.moods[e.mood]
+   if not g or not g.reaction[c.personality] then return end
+   local args={memory=a.memory,place=e.place,detail=a.detail}
+   local function fill(line) return (line:gsub("{(%a+)}",args)) end
+   args.reply=fill(g.reaction[c.personality])
+   local incoming=fill(words.incoming)
+   if e.place=="your place" then args.place="my place" end
+   local i=tonumber(e.key:sub(-4),16)%#words.openers+1
+   local function pair(id,tone,nextNode)
+    local v=g[id]
+    return {id=id,tone=tone,say=v[1],reply=v[2],next=nextNode,
+     effect=if id=="follow" and e.mood~="negative" then "positive" else nil}
+   end
+   return {id="followup",stamp="e"..words.edition..e.key,title=a.title,partner={minTier="Greetings"},
+    open={say=fill(words.openers[i]),reply=args.reply,next="check"},incoming=incoming,
+    turns={check={pair("ask","curious","more"),pair("short","warm"),pair("space","unsure")},
+           more={pair("follow","personal"),pair("close","blunt")}},wrap=pair("wrap","warm")}
+  end
+  function E.list(c)
+   local events=c.encounters
+   if type(events)~="table" or #events>4 or not c.matched or c.archived then return {} end
+   local list,seen={},{}
+   for i=#events,1,-1 do
+    local e=events[i]
+    if type(e)~="table" or type(e.key)~="string" or #e.key~=32 or e.key:find("[^a-f0-9]") or seen[e.key]
+     or e.partner~=c.id or type(e.player)~="string" or e.player:upper()~="0XFBF1DAE41545B75D"
+     or not finite(e.minute) or e.minute%1~=0 or type(e.discussed)~="boolean" or type(e.date)~="boolean"
+     or type(e.place)~="string" or #e.place>96 or not e.place:find("%S") or e.place:find("%c")
+     or e.place:match("^0[xX]%x+$") or e.place:match("^cn_%x+$") or e.place:match("^contact%-%d+$")
+     or type(e.steps)~="table" or #e.steps<1 or #e.steps>5 then return {} end
+    seen[e.key]=true
+    local p=card(c,e)
+    if not p then return {} end
+    table.insert(list,{pack=p,event=e,ticket="start"})
+   end
+   return list
+  end
+  function E.find(c,id,stamp)
+   if id~="followup" then return end
+   for _,o in ipairs(E.list(c)) do
+    if o.event.discussed and o.pack.stamp==stamp then return o.pack end
+   end
+  end
+  function E.automatic(c,a,minute)
+   -- Only the very latest memory can initiate. Never chase older ones
+   -- or infer an invitation from silence or an uncomfortable encounter.
+   if a.lastHello=="pack:followup" or a.lastPack=="followup" or not finite(minute) then return end
+   local option=E.list(c)[1]
+   if option then
+    local e=option.event
+    if not e.discussed and (e.mood=="positive" or e.mood=="neutral")
+      and minute-e.minute>=15 and minute-e.minute<=1440 then return option end
+   end
+  end
+  return E
+ end)()
+ local function options(c,a)
+  local result={}
+  for _,o in ipairs(Echo.list(c)) do
+   if not o.event.discussed then table.insert(result,o) end
+  end
+  for _,o in ipairs(Moments.options(c,a,false)) do table.insert(result,o) end
+  return result
+ end
+ local function spend(p,event)
+  if p.id=="followup" then event.discussed=true else event.used=true end
+ end
+ function P.priority(c,minute)
+  if Echo.automatic(c,c.texting or {},minute) then return 3 end
   local card=Moments.options(c,c.texting or {},true)[1]
   if not card then return 0 end
   return if card.event.kind=="meetup" or card.event.kind=="greet" then 1 else 2
  end
- function P.start(c,a,rand)
-  local picked=Moments.options(c,a,true)[1]
+ function P.start(c,a,rand,minute)
+  local picked=Echo.automatic(c,a,minute) or Moments.options(c,a,true)[1]
   local p=picked and picked.pack
   if not p then
   local options={}
@@ -1914,7 +2007,7 @@ local Packs=(function()
   p=options[choose(1,#options,rand)]
   end
   local opener=if picked then p.incoming else incoming(p,c,a,rand)
-  if picked then picked.event.used=true end
+  if picked then spend(p,picked.event) end
   c.topicSerial=(c.topicSerial or 0)+1
   a.pack={node=p.open.next,id=p.id,stamp=p.stamp,contact=c.id,person=c.personality,step=2,
    serial=c.topicSerial,anchor=opener,fromNPC=true}
@@ -1937,7 +2030,7 @@ local Packs=(function()
  local function current(s,c,a)
   local d=a.pack
   -- An accepted exchange survives newer events rolling out of the six-slot history.
-  local p=type(d)=="table" and (catalog[d.id] or (replace and Moments.find(c,d.id)))
+  local p=type(d)=="table" and (catalog[d.id] or (replace and (Moments.find(c,d.id) or Echo.find(c,d.id,d.stamp))))
   if not p or not contexts[s] or c.archived or a.story or d.stamp~=p.stamp or c.id~=d.contact
     or c.topicSerial~=d.serial or d.person~=c.personality or not eligible(c,p.partner)
     or type(d.step)~="number" or d.step<1 or d.step>4 then return nil end
@@ -1967,19 +2060,38 @@ local Packs=(function()
   return not a.story and not a.waiting and #q==0 and (replace or (not c.plan and not c.meeting and not c.dateAccepted))
    and not c.archived and not c.branchStep and not c.contextStep
  end
+ function P.followups(c,s,dialogue)
+  if type(c)~="table" then return {} end
+  s=s or owners[c]
+  if not s or not usable(s,c) or not P.replaces(s) then return {} end
+  local a=c.texting or {}
+  local q=a.queue or {}
+  local can=not a.pack and free(c,a,q) and not (dialogue or Story.view(c,a,q)).active
+  local pending,used={},{}
+  for _,o in ipairs(Echo.list(c)) do
+   local e,p=o.event,o.pack
+   local token=if can and not e.discussed then code(s,c,p,"open",o.ticket) else ""
+   local hint=if e.discussed then e.place.." at "..clockLabel(e.minute).." - in your messages" else p.open.say
+   table.insert(if e.discussed then used else pending,
+    {key=e.key,title=p.title,detail=hint,topic=token,discussed=e.discussed})
+  end
+  for _,v in ipairs(used) do table.insert(pending,v) end
+  return pending
+ end
  function P.view(s,c,a,q)
+  owners[c]=s
   P.refresh(s,c,a,q)
   local p,d=current(s,c,a)
   if not p then
    local v=Story.view(c,a,q)
    if P.replaces(s) and not v.active then
     v.topics={}
-    local done=byStamp[a.finishedPack] or Moments.finished[a.finishedPack]
+    local done=byStamp[a.finishedPack] or Moments.finished[a.finishedPack] or Echo.find(c,a.lastPack,a.finishedPack)
     if done then v.finished=done.title..(if a.endedEarly then " - wrapped up" else " - complete") end
    end
    if contexts[s] and not v.active and free(c,a,q) then
     if replace then
-     for _,option in ipairs(Moments.options(c,a,false)) do
+     for _,option in ipairs(options(c,a)) do
       local z=option.pack
       table.insert(v.topics,{id=code(s,c,z,"open",option.ticket),label=z.title,hint=z.open.say,tier="Shared moment"})
      end
@@ -2011,7 +2123,7 @@ local Packs=(function()
   if not p then
    if not free(c,a,q) or Story.view(c,a,q).active then return false,"Finish this conversation first." end
    if replace then
-    for _,option in ipairs(Moments.options(c,a,false)) do
+    for _,option in ipairs(options(c,a)) do
      if t==code(s,c,option.pack,"open",option.ticket) then p=option.pack;memory=option.event;break end
     end
    end
@@ -2033,7 +2145,7 @@ local Packs=(function()
   local sent,note=enqueue(s,c,"pack:"..p.id,rand,minute,a,q,r.say,r.reply,nil,r.tone,r.effect)
   if sent then
    -- A preview, a stale click or a rejected send cannot spend a moment.
-   if memory then memory.used=true end
+   if memory then spend(p,memory) end
    c.topicSerial=(c.topicSerial or 0)+1
    d.serial=c.topicSerial;d.pending=answer;d.anchor=nil;a.pack=d
    a.done=nil;a.finishedPack=nil
@@ -2071,6 +2183,7 @@ local Packs=(function()
 end)()
 Texts.packScope=Packs.scope
 Texts.replaces=Packs.replaces
+Texts.followups=Packs.followups
 
 function Texts.view(s,c,minute,modern)
  local status,a,q=summarize(s,c,minute)
@@ -2087,7 +2200,7 @@ function Texts.view(s,c,minute,modern)
   local legacy=not c.topicSerial and (c.branchStep or c.contextStep or a.waiting or #q>0)
   if modern or not legacy then
    status.dialogue=Packs.view(s,c,a,q)
-   if modern then return status end
+   if modern then status.followups=Packs.followups(c,s,status.dialogue);return status end
   end
  end
  if usable(s,c) then
@@ -2284,7 +2397,7 @@ function Texts.initiate(s,minute,rand,modern)
   if not canOpen(s,c,minute) then continue end
   -- Apply this only after the normal quiet hours, relationship and pacing checks.
   -- Preserve the existing weighted selection among equally eligible contacts.
-  local priority=if Packs.replaces(s) then Packs.priority(c) else 0
+  local priority=if Packs.replaces(s) then Packs.priority(c,minute) else 0
   if priority<best then continue end
   if priority>best then pick=nil;total=0;best=priority end
   local weight=math.max(1,380-cadence[c.personality]+(c.friendship or 0)+(c.trust or 0)+(c.memory and c.memory.score or 0))
@@ -2295,7 +2408,7 @@ function Texts.initiate(s,minute,rand,modern)
  local a=pick.texting or {lastMinute=minute,nextAt=0,queue={},sends={}}
  local t,text
  if Packs.replaces(s) then
-  t,text=Packs.start(pick,a,rand)
+  t,text=Packs.start(pick,a,rand,minute)
   if not text then return end
  elseif modern or pick.topicSerial then
   t,text=Story.start(pick,a,rand)

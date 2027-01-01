@@ -276,6 +276,7 @@ local companion={stranger=function(h)return handles[h]==nil and not Names.fixed(
 end,valid=valid,model=model,outfit=outfit,distance=distance,safePed=safePed,pos=pos,
  bound=function(id,h) return handles[h]==id and live[id]~=nil and live[id].h==h end}
 companion.bonds=require("connection_bonds")
+companion.bonds.award=Core.award
 companion.partner=require("connection_companion")
 companion.unarmed=unarmed
 companion.groupValid=N.handle_valid
@@ -2123,12 +2124,81 @@ companion.trial=(function()
  end
  return T
 end)()
--- The phone gets a session token only for its own eligible test companion.
+-- Only the bridge can attest the completed path. Never infer a scene from
+-- a date, a positive invitation, a button label or the poll's end state.
+function companion.completedSteps(q,e)
+ if type(e.trace)~="string" or #e.trace>190 or type(e.actions)~="string" or #e.actions>100 then return end
+ local index,surface,path=e.trace:match("^([01])|([a-z]+)|([a-z0-9_,]+)$")
+ if not index or not ({none=true,bed=true,bench=true,chair=true})[surface] then return end
+ local scenes=string.split(path,",")
+ local actions=string.split(e.actions,",")
+ if #scenes>5 or #scenes~=#actions then return end
+ local steps={}
+ if q.special then
+  local stock={
+   ["pref:cling"]={"ostim2pstandingcuddlefrombehindmf","cling"},
+   ["pref:guide"]={"ostim2pstandingholdingchinkissmf","guide"},
+   ["pref:feet"]={"ostim2pmissionarykissfootmf","feet"},
+   ["pref:lead"]={"ostim2pcowgirlholdinghipmf","lead"},
+   ["pref:embrace"]={"ostim2pstandingkissembracemf","embrace"}}
+  local match=stock[q.packet.animation]
+  if not match or #scenes~=1 or scenes[1]~=match[1] or actions[1]~=match[2] or surface~="none" then return end
+ elseif q.packet.animation~=nil then return end
+ for i,scene in ipairs(scenes) do
+  if not q.special and (#scene~=27 or not scene:match("^cn_[a-f0-9]+$")) then return end
+  table.insert(steps,{action=actions[i],scene=scene,slot=tonumber(index),surface=surface})
+ end
+ return steps
+end
+function companion.rememberPrivate(q,e)
+ if e.ok~=true or not q.active or q.dateTask or q.handJob or q.packet.agreed~=true or q.packet.key~=e.key or e.state~="ended"
+  or not q.place or not q.minute or storeBlocked or not state or state~=q.world or currentPlayer~=q.owner
+  or not Rendezvous.jason(currentPlayer) or (not state._trial and stateByPlayer[currentPlayer]~=state)
+  or state._trial~=q.trial or q.me~=player() or handles[q.h]~=q.id or q.h~=liveFor(q.id,q.me) then return end
+ local c=Core.get(state,q.id)
+ if not c or c~=q.person or not c.matched or c.archived then return end
+ local j=q.trialJob
+ if j then
+  if j~=activity or j.ended or j.controlLost or j.token~=q.session or j.proxy~=q.proxy
+   or j.h~=q.h or j.me~=q.me or j.id~=q.id or j.date~=q.dateContext then return end
+ elseif activity then return end
+ local steps=companion.completedSteps(q,e)
+ if not steps then return end
+ local staged=table.clone(c)
+ local accepted,points=companion.bonds.encounter(staged,{key=e.key,player=currentPlayer,partner=c.id,name=c.name,
+  date=q.dateContext~=nil and q.dateContext~=false,place=q.place,minute=q.minute,steps=steps,completed=true})
+ if not accepted then return end
+ local memory=table.clone(c.memory or {})
+ if memory.recent then memory.recent=table.clone(memory.recent) end
+ staged.memory=memory
+ if c.customTitles then staged.customTitles=table.clone(c.customTitles) end
+ local last=staged.encounters[#staged.encounters]
+ local grade=({positive=2,negative=-1,mixed=0,neutral=0})[last.mood] or 0
+ -- Keep the details inside this contact's own save. Do not broadcast private
+ -- action names, places or participant IDs through the shared memory outbox.
+ if not Memory.record(nil,staged,nil,"Private time",points,e.key,grade) then return end
+ Progress.record(staged,"Private time",grade,q.minute)
+ if not state._trial then
+  local world=table.clone(state);world.profiles=table.clone(state.profiles);world.profiles[c.id]=staged
+  local nextSave=table.clone(stateByPlayer);nextSave[currentPlayer]=world
+  local packet=Store.pack(nextSave)
+  if not packet then return false end
+  local ok,written=pcall(vise.storage.set,"connection_v1",packet)
+  if not ok or not written then return false end
+ end
+ -- Preserve references held by the active outing and the identity resolver.
+ table.clear(c)
+ for k,v in pairs(staged) do c[k]=v end
+ nextSync=0
+ return true
+end
+-- The phone gets a session token only for its own eligible outing companion.
 -- Re-read the actor and the safety gates on dispatch and again at phone close.
 function companion.testInvitation(c,h,j)
- if not state._trial or not j or j~=activity or j.ended or j.meetingOnly or not j.token
+ if (not state._trial and (not Rendezvous.jason(currentPlayer) or state~=stateByPlayer[currentPlayer]))
+   or not j or j~=activity or j.ended or j.meetingOnly or not j.token or j.controlLost
    or not c or j.id~=c.id or j.h~=h or (not j.date and j.kind~="hangout") then
-  return nil,"Meet your test contact on a date or hangout."
+  return nil,"Meet this contact on a date or hangout."
  end
  if releaseRide or companion.cleanupJob or dateEnv.busy() or (j.date and j.date.work) then
   return nil,"Finish the current activity first."
@@ -2147,11 +2217,11 @@ function companion.askPrivate(args,special)
  local h=c and liveFor(c.id,me)
  local j=activity
  local trialJob
- if args[2]~=nil or (state._trial and j) then
+ if args[2]~=nil or j then
   local session,why=companion.testInvitation(c,h,j)
   if not session or session~=args[2] then return reject(why or "That outing changed.") end
   trialJob=j
- elseif j and j.date then return reject("End the date before a private invitation.") end
+ end
  if not c or not h or pendingInvite or releaseRide or companion.cleanupJob then
   return reject("Meet in person after completing a date.")
  end
@@ -2170,9 +2240,10 @@ function companion.askPrivate(args,special)
  status=msg
  pendingInvite={id=c.id,h=h,me=me,by=diagnosticsClock+20,next=0,
   trialJob=trialJob,session=args[2],person=c,proxy=trialJob and trialJob.proxy,world=state,
+  owner=currentPlayer,trial=state._trial,dateContext=trialJob and trialJob.date,
   packet={key=token(),player=hexHandle(me),partner=hexHandle(h),agreed=true,animation=alias}}
  if alias then pendingInvite.special={me=me,h=h,phase="together"} end
- vise.log("[Connection] private accepted / "..(if trialJob then "test outing" else "nearby").." / waiting for phone close")
+ vise.log("[Connection] private accepted / "..(if trialJob then (if state._trial then "test outing" else "outing") else "nearby").." / waiting for phone close")
 end
 local function snapshot()
  local me=player()
@@ -2292,6 +2363,18 @@ local function handle(fn,args,inPerson)
   if c.archived then return false end
   local result=present(c)
   companion.bonds.describe(c,result)
+  if c.matched and c.encounters then
+   result.shared={}
+   for i=#c.encounters,1,-1 do
+    local e=c.encounters[i]
+    if e.partner==c.id and e.player==currentPlayer then
+     local steps={}
+     for _,step in ipairs(e.steps) do table.insert(steps,{action=step.action,scene=step.scene}) end
+     table.insert(result.shared,{date=e.date,place=e.place,minute=e.minute,mood=e.mood,
+      delta=e.delta,appeal=e.appeal,steps=steps,surface=e.steps[1].surface})
+    end
+   end
+  end
   result.favoriteActivity=result.activity;result.activity=activityView()
   -- One validated actor snapshot per profile read. Never reuse it for another request.
   local me=player()
@@ -2299,7 +2382,8 @@ local function handle(fn,args,inPerson)
   if companion.wants(c) and not companion.represents(c,h) then h=nil end
   local dist=if h then distance(me,h) else math.huge
   result.nearby=dist<5
-  if state._trial and activity and activity.id==c.id then
+  if activity and activity.id==c.id then
+   result.outingInvites=not state._trial and (activity.date~=nil or activity.kind=="hangout") and result.canInvite or false
    result.testInviteToken,result.testInviteHint=companion.testInvitation(c,h,activity)
   end
   result.danceActive=dance.job~=nil or pendingDance~=nil
@@ -2372,6 +2456,9 @@ local function handle(fn,args,inPerson)
  end
  if fn=="connection.companion" and (args[3]=="hold" or args[3]=="release") then
   companion.handCommand(args);return snapshot()
+ end
+ if pendingInvite and pendingInvite.owner and (fn=="connection.date" or fn=="connection.companion" or fn=="connection.regroup") then
+  status="Finish the private invitation first.";return snapshot()
  end
  if pendingInvite and pendingInvite.handJob and (fn=="connection.date" or fn=="connection.companion" or fn=="connection.regroup") then
   status="Let go first.";return snapshot()
@@ -2593,13 +2680,26 @@ vise.events.on("connection.ostim.result",function(e)
   q.lastState=e.state
   vise.log("[Connection] private provider / "..tostring(e.state)..(if e.state=="failed" then " / "..e.message:sub(1,120) else ""))
  end
- if e.state=="active" then q.active=true;q.startedAt=q.startedAt or diagnosticsClock
+ if e.state=="active" then
+  if e.ok~=false and not q.active and q.owner and q.world==state and q.owner==currentPlayer and q.me==player() then
+   q.minute=gameMinute or state.gameMinute
+   q.place=Rendezvous.memoryPlace(state,currentPlayer,q.me,pos)
+  end
+  q.active=true;q.startedAt=q.startedAt or diagnosticsClock
  elseif e.state=="failed" or e.state=="ended" or e.state=="cancelled" then
   pendingInvite=nil
   if q.dateTask then
    local ended=q.active and e.state=="ended" and activity and q.h==activity.h and q.me==activity.me
    dateEnv.finish(q.dateTask,ended,e.message)
-  else notify(e.message) end
+  else
+   local ok,committed=pcall(companion.rememberPrivate,q,e)
+   if not ok or committed==false then
+    notify("Scene ended. Memory could not be saved. No points applied.")
+   else
+    if committed then vise.log("[Connection] encounter memory committed") end
+    notify(e.message)
+   end
+  end
  end
 end)
 function gestures.check(key) return vise.events.emit("connection.ostim.posecheck",{key=key}) end
@@ -2619,7 +2719,7 @@ local function stepInvite(me,blocked,phone)
  local trialJob=q.trialJob
  if trialJob then
   local j=trialJob
-  if not state._trial or state~=q.world or activity~=j or j.ended or j.token~=q.session
+  if state._trial~=q.trial or currentPlayer~=q.owner or state~=q.world or activity~=j or j.ended or j.controlLost or j.date~=q.dateContext or j.token~=q.session
     or j.proxy~=q.proxy or j.me~=me or j.me~=q.me or j.h~=q.h or j.id~=q.id
     or Core.get(state,q.id)~=q.person or handles[q.h]~=q.id or (j.date and j.date.work) then
    return stopPrivate("Your outing changed.")
@@ -3545,4 +3645,4 @@ vise.on_unload(function(reason)
  Beacon.clear(beacon);Gestures.cancel(gestures);endActivity("unload");Arrival.cancel(arrivals);companion.unproject();save();cancelInvite();Dance.cancel(dance)
  if reason~="shutdown" then hidePrompt();closeGroup();pcall(Phone.reset,phoneLink) end
 end)
-vise.log("[Connection] v2.9.19 ready. Await native bridge reply. Single passenger exit and developer invitations. Paired walk, handover and companion recovery. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")
+vise.log("[Connection] v2.9.20 ready. Await native bridge reply. Single passenger exit and developer invitations. Paired walk, handover and companion recovery. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")
