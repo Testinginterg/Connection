@@ -1,4 +1,4 @@
-"""Run isolated 2.9.11 regression cases against the extracted public scripts."""
+"""Run isolated 2.9.12 regression cases against the extracted public scripts."""
 from pathlib import Path
 import argparse
 import subprocess
@@ -34,6 +34,12 @@ def cases():
     pair = section(main, "function companion.moment(", "function companion.recordInteraction(")
     pair += "".join(part(tag) for tag in ["give", "prompts", "reach", "touch"])
     yield "controls", read("controls.luau").replace("-- MODULES", pair)
+
+    for label in ("walk", "native"):
+        tests = read(label+"_tests.luau")
+        if label == "native":
+            tests = tests.replace("-- CAN_DIRECT", section(lib("hangout"), "local function canDirect(j,d)", "-- Validate again before dispatch."))
+        yield label, read("controls.luau").split("-- MODULES")[0] + pair + tests
 
     passenger = read("passenger.luau").replace("-- @bonds", lib("bonds"))
     passenger = passenger.replace("-- @finish", section(
@@ -71,7 +77,7 @@ def main():
             subprocess.run([args.luau, path], check=True, timeout=90)
     app = ROOT / "phone_kit/apps/connection/app.js"
     subprocess.run([args.node, HERE / "private_test.cjs", app], check=True, timeout=30)
-    print("PASS Connection 2.9.11 offline regressions")
+    print("PASS Connection 2.9.12 offline regressions")
 
 
 if __name__ == "__main__":

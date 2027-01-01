@@ -57,7 +57,10 @@ local function canDirect(j,d)
  if n("PED::_IS_PED_INTIMIDATED","h->b",h)==true then return false,"Contact intimidated.",true end
  if n("PED::IS_PED_RESPONDING_TO_THREAT","h->b",h)==true then return false,"Contact reacting to danger.",true end
  local st=n("TASK::GET_SCRIPT_TASK_STATUS","h,u32,b->i32",h,0x3C,false)
- if st==0 or st==1 then return false,"Contact is already following someone." end
+ if st==0 or st==1 then
+  if d.touch and d.touch.releasing(j) then return nil,"releasing walk" end
+  if not d.touch or not d.touch.ownsFollow(j) then return false,"Contact is already following someone." end
+ else j.walkRelease=nil end
  if (j.token or j.meetingOnly) and (not number(st) or st%1~=0
    or n("PED::IS_PED_RESPONDING_TO_THREAT","h->b",h)~=false
    or n("PED::IS_PED_FLEEING","h->b",h)~=false or n("PED::_IS_PED_INTIMIDATED","h->b",h)~=false
@@ -461,6 +464,7 @@ function Hangout.tick(j,dt,d)
  if own==false then return close(j,"Companion ownership changed.") end
  if not own then waitCar(j,"Checking companion.");return end
  local ok,reason,scared=canDirect(j,d)
+ if ok==nil and reason=="releasing walk" then return end
  if ok==nil then waitCar(j,"Checking companion safety.");return end
  if not ok and not (scared and j.token and not j.meetingOnly) then return close(j,reason) end
  -- Leave a startled contact alone. Long or repeated distress ends this outing.

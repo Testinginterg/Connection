@@ -1,20 +1,22 @@
 # Connection
 
-**2.9.11 · GTA VI single-player · VISE Luau**
+**2.9.12 · GTA VI single-player · VISE Luau**
 
 Meet someone in free roam, exchange numbers or swipe through **Plenty of Flakes**. Take a walk together, offer them a drink and see what they text you about later. The phone and street menus share the same contact and relationship history.
 
 [Download the project ZIP](https://github.com/Testinginterg/Connection/archive/refs/heads/main.zip) · [Install or update](docs/INSTALL.md) · [Controls](docs/INSTALL.md#companion-controls) · [Write a conversation](docs/CONVERSATIONS.md) · [Writers’ references](docs/Connection-Dialogue-References.md)
 
-## Stability update
+## Walking hand in hand
 
-[Read the 2.9.11 changes](docs/2.9.11.md) or [run the offline checks](docs/2.9.11.md#offline-tests). This update protects longer message histories, keeps replies intact when plans change and improves walking and passenger recovery. Back up your save before upgrading. Older versions cannot read the new compressed format used for large saves.
+Hold **R2 / RT** while walking beside your date or hangout companion. Connection now tries the game’s own paired walking task with that person. They keep their model, identity and memories. If the game cannot link their hands, Connection can guide the arms instead. A shared walk counts only when both people move with their hands together.
+
+[Read the 2.9.12 changes](docs/2.9.12.md) or [run the offline checks](docs/2.9.12.md#offline-tests). Live hand placement still needs in-game verification. Back up your save before updating and review the [2.9.11 save and rollback notes](docs/2.9.11.md#saves-and-rollback) if you use an older build.
 
 ## First outing
 
 1. Install [VISE](https://github.com/letilav0/VISE) with Luau and native support. Install [Phone Kit](https://github.com/dazacode/phone-kit) for the app. Scheduled meetups need NPC Director, World Nav and tracked actor support. Check the [dependency list](docs/INSTALL.md#what-you-need).
 2. Close the game, back up your Connection files and save, then merge the entire `scripts` folder into the game folder. Update the script, libraries and phone app together. Keep other mods in place.
-3. Enter free roam as Jason. Look for `[Connection] v2.9.11 ready.` in `vise.log`. Open **Plenty of Flakes → Discover**, or [greet someone twice](docs/INSTALL.md#meet-someone) on foot.
+3. Enter free roam as Jason. Look for `[Connection] v2.9.12 ready.` in `vise.log`. Open **Plenty of Flakes → Discover**, or [greet someone twice](docs/INSTALL.md#meet-someone) on foot.
 4. Open **Chats → contact → Plans** and arrange a hangout. After acceptance, set the waypoint. **Waiting at venue** means the contact is there. **Ready to join** means you can start. Close the phone and approach them on foot. See [Make plans](docs/INSTALL.md#make-plans).
 
 ## Try these with your companion
@@ -46,6 +48,7 @@ To read all 26 shared conversations and the 22 rules for referring back to earli
 | 2.9.9 | Eligible dates and hangouts gained a stationary handholding offer, with a way to cancel a request or let go. |
 | 2.9.10 | Adds walking hand in hand, focused item handovers and text branches based on recent shared moments. |
 | 2.9.11 | Fixes 13 issues covering saves, profile capacity, conversation history, companion cleanup and interaction controls. |
+| 2.9.12 | Tries the native paired walk with the current companion and checks both characters’ movement before recording a shared walk. |
 
 ## Compatibility and reporting issues
 

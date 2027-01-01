@@ -726,7 +726,7 @@ function dateEnv.busy()
  return pendingInvite or pendingDance or dance.job or selfie.id or voice.job or gestures.job
 end
 function dateEnv.ready(j)
- if j.waiting or j.distress or j.formation or not dateEnv.same(j) then return false end
+ if j.motion or j.waiting or j.distress or j.formation or not dateEnv.same(j) then return false end
  return dateEnv.pairReady(j)
 end
 function dateEnv.pairReady(j)
@@ -822,7 +822,7 @@ function companion.handToken(j)
  if j.spaceGuard then j.spaceGuard.token=j.token end
 end
 function companion.handSafe(j)
- if not j or activity~=j or j.ended or j.meetingOnly or j.waiting or j.distress or j.ride or j.enter
+ if not j or activity~=j or j.motion or j.ended or j.meetingOnly or j.waiting or j.distress or j.ride or j.enter
   or j.rideTarget or j.aboard or j.formation or j.rideGuard or j.ridePending or j.scene or j.exchange
   or j.controlLost or companion.blocked or companion.paused or companion.partner.checking(j)
   or not dateEnv.same(j) or not companion.permit(j) or not companion.partner.authorized(j,companion)
@@ -1022,7 +1022,24 @@ companion.reach=(function()
   return d.task("PED::SET_IK_TARGET","h,i32,h,i32,v3,i32,i32,i32->",
    p,part,ZERO,-1,x,y,z,0,250,250)==true
  end
- local function frame(d,me,h,side)
+ -- Read the game's own pose without pinning a side or writing IK. Use the
+ -- two inside wrists, reject missing bones and implausible world positions.
+ function R.contact(d,me,h)
+  local lateral,x,y,z,u,v,w,fx,fy=relative(d,me,h)
+  if not lateral or math.abs(lateral)<.30 or math.abs(lateral)>1.36
+    or math.abs(w-z)>.40 or math.abs((u-x)*fx+(v-y)*fy)>.78 then return nil end
+  local gx,gy=forward(d,h)
+  if not gx or fx*gx+fy*gy<.35 then return nil end
+  local right=lateral>0
+  local px,py,pz=bone(d,me,right and RH or LH)
+  local qx,qy,qz=bone(d,h,right and LH or RH)
+  if not px or not qx or sq(px-qx,py-qy,pz-qz)>.155^2 or math.abs(pz-z)>.62 or math.abs(qz-w)>.62
+    or sq(px-x,py-y,0)>.91^2 or sq(qx-u,qy-v,0)>.91^2 then return nil end
+  local s=if right then 1 else -1
+  if s*((px-x)*fy-(py-y)*fx)<.08 or s*((qx-u)*gy-(qy-v)*gx)>-.08 then return nil end
+  return s
+ end
+ local function frame(d,me,h,side,phase)
   if (side~=1 and side~=-1) or not me or not h or me==h or me==ZERO or h==ZERO then return "failed" end
   local lateral,x,y,z,u,v,w,fx,fy=relative(d,me,h)
   if not lateral then return "failed" end
@@ -1041,11 +1058,12 @@ companion.reach=(function()
    or math.abs(az-bz)>.37 then return "apart" end
   -- Use shoulders, never the previous IK result, to avoid feedback drift.
   -- Intersect two reach spheres and prefer waist height a little forward.
-  local tx,ty=(ax+bx)*.5+(fx+gx)*.04,(ay+by)*.5+(fy+gy)*.04
+  local lead=.04+.017*math.sin(phase or 0)
+  local tx,ty=(ax+bx)*.5+(fx+gx)*lead,(ay+by)*.5+(fy+gy)*lead
   local ra=.64*.64-sq(tx-ax,ty-ay,0)
   local rb=.64*.64-sq(tx-bx,ty-by,0)
   if ra<=0 or rb<=0 then return "apart" end
-  local tz=math.max((az+bz)*.5-.47,az-math.sqrt(ra),bz-math.sqrt(rb))
+  local tz=math.max((az+bz)*.5-.47+.012*math.sin(2*(phase or 0)),az-math.sqrt(ra),bz-math.sqrt(rb))
   if tz>math.min(az,bz)-.23 then return "apart" end
   -- The setters return no pose data. Measure the live hands before writing.
   local px,py,pz=bone(d,me,right and RH or LH)
@@ -1061,8 +1079,8 @@ companion.reach=(function()
   if linked then return "linked" end
   return "reaching"
  end
- function R.frame(d,me,h,side)
-  local ok,result=pcall(frame,d,me,h,side)
+ function R.frame(d,me,h,side,phase)
+  local ok,result=pcall(frame,d,me,h,side,phase)
   if not ok then return "failed" end
   return result
  end
@@ -1278,6 +1296,7 @@ end)()
 companion.touch=(function()
  local T={}
  local armed,claimed=false,false
+ local windup=nil
  local held=0
  local owner=nil
  local nextProbe=0
@@ -1329,9 +1348,172 @@ companion.touch=(function()
    and safe("PED::GET_VEHICLE_PED_IS_USING","h,b->h",h,false)==empty
  end
  local function walkReady(j,me,h)
-  return not j.formation and eligible(j,me) and unarmed(me)
+  return eligible(j,me) and unarmed(me)
    and freeHands(me) and freeHands(h) and upright(me) and upright(h)
    and not Arrival.danger(me,h,false) and authority(j,me,h)
+ end
+ -- Use the stock paired gait on the two live handles. Never set a player
+ -- partner, enable buddy mode or keep a task after the outing. The three
+ -- config bits are the 1.0.2.1 community preset, not model identifiers.
+ local FOLLOW="TASK::TASK_FOLLOW_AND_CONVERSE_WITH_PED"
+ local STATUS="TASK::GET_SCRIPT_TASK_STATUS"
+ local READ="PED::GET_PED_CONFIG_FLAG"
+ local WRITE="PED::SET_PED_CONFIG_FLAG"
+ local KEEP="PED::_SET_PED_KEEP_PARTNER_MOTION"
+ local STOP="TASK::TASK_STAND_STILL"
+ local function resolves(name)
+  local ok,v=pcall(N.resolve,name)
+  return ok and type(v)=="string" and v~="" and v~="0x0000000000000000"
+ end
+ local function following(h)
+  local s=safe(STATUS,"h,u32,b->i32",h,0x3C,false)
+  if type(s)~="number" or s<0 or s%1~=0 then return nil end
+  return s==0 or s==1
+ end
+ local function setting(h,key)
+  return safe(READ,"h,i32->b",h,key)
+ end
+ local function current(a)
+  return same(a,a.me,a.h) and dateEnv.same(a.j) and authority(a.j,a.me,a.h)
+ end
+ local function freeStory(me,h)
+  if safe("PLAYER::_IS_SWITCH_PARTNER_ACTIVE","->b")~=false then return false end
+  local other=safe("PLAYER::_GET_PARTNER_PED","->h")
+  if other==empty then return true end
+  if not other or other==me or other==h or not companion.valid(other) then return false end
+  local group=safe("PED::GET_PED_GROUP_INDEX","h->h",other)
+  local ours=safe("PED::GET_PED_GROUP_INDEX","h->h",me)
+  local r=distance(me,other)
+  return group~=nil and ours~=nil and (group==empty or group~=ours) and r>12 and r<math.huge
+ end
+ -- Only this live receipt can exempt 0x3C from the foreign-follower rule.
+ function T.ownsFollow(j)
+  local a=owner
+  return a~=nil and a.j==j and a.native~=nil and a.native.started==true and j.motion=="walk"
+   and a.native.group==j.formation and current(a)
+ end
+ -- Keep a short receipt across a missing flag read or failed restore.
+ -- A foreign value is final, and no subsequent offer may inherit a repair.
+ local repairs={}
+ local function restoreFlag(a,b)
+  if b.h==a.me then
+   local me=safe("PLAYER::PLAYER_PED_ID","->h")
+   if me~=a.me then return me~=nil and me~=empty end
+  else
+   local j=a.j
+   if j~=activity or j.token~=a.token or j.proxy~=a.proxy or j.id~=a.id or j.ended or j.controlLost
+    or j.h~=a.h or j.me~=a.me then return true end
+   if not dateEnv.same(j) or not authority(j,a.me,a.h) then return false end
+  end
+  local observed=setting(b.h,b.key)
+  if type(observed)~="boolean" then return false end
+  if observed~=b.value then return true end
+  return companion.task(WRITE,"h,i32,b->",b.h,b.key,b.was) and setting(b.h,b.key)==b.was
+ end
+ local function repairFlags()
+  for i=#repairs,1,-1 do
+   local r=repairs[i]
+   if r.b.h~=r.a.me and (activity~=r.a.j or activity.ended or activity.token~=r.a.token
+    or activity.proxy~=r.a.proxy or activity.h~=r.a.h) then
+    table.remove(repairs,i)
+   elseif diagnosticsClock>=r.untilTime or r.tries>=10 then
+    log(r.a.j,"restore unconfirmed "..r.b.key)
+    table.remove(repairs,i)
+   elseif diagnosticsClock>=r.next then
+    if restoreFlag(r.a,r.b) then table.remove(repairs,i)
+    else r.tries+=1;r.next=diagnosticsClock+.08 end
+   end
+  end
+ end
+ local function leaveNative(a)
+  local n=a.native
+  if not n then return end
+  a.native=nil
+  local j=a.j
+  -- A short, non-persistent replacement ends our own follow task. Never
+  -- clear the player's tasks or cancel an unrelated task on the guest.
+  -- If the player releases during initial dispatch, supersede the queued
+  -- walk immediately. Do not claim a later task as our own.
+  local submitted=n.started and j.formation==n.group and current(a)
+  local running=if submitted then following(a.h) else nil
+  if submitted and (running==true or (running==false and not n.seen and diagnosticsClock<n.by))
+    and upright(a.h) and not Arrival.danger(a.me,a.h,false) and current(a) then
+   if companion.task(STOP,"h,i32->",a.h,180) then
+    j.walkRelease={h=a.h,me=a.me,token=a.token,proxy=a.proxy,untilTime=diagnosticsClock+.65}
+   end
+  end
+  if n.motion and current(a) then companion.task(KEEP,"h,b->",a.h,false) end
+  -- Roll back partial setup in reverse order. Do not undo a later external
+  -- change, transfer player flags to a replacement, or touch a lost guest.
+  for i=#n.changes,1,-1 do
+   local b=n.changes[i]
+   if not restoreFlag(a,b) then
+    table.insert(repairs,{a=a,b=b,untilTime=diagnosticsClock+1.25,next=diagnosticsClock,tries=0})
+   end
+  end
+  if j.formation and j.formation==n.group then j.progressUntil=j.t+5;j.idleSince=nil end
+ end
+ function T.releasing(j)
+  local q=j.walkRelease
+  return q and q.h==j.h and q.me==j.me and q.token==j.token and q.proxy==j.proxy
+    and diagnosticsClock<q.untilTime
+ end
+ local function presetReady(j)
+  if #repairs>0 then return false end
+  for _,name in ipairs({FOLLOW,STATUS,READ,WRITE,STOP}) do if not resolves(name) then return false end end
+  return freeStory(j.me,j.h) and setting(j.me,927)==false
+ end
+ local function startNative(a)
+  local j,me,h=a.j,a.me,a.h
+  if j.formation and not j.formation.confirmed then return false end
+  local setup={{h=h,key=745,value=true},{h=me,key=836,value=false},{h=me,key=927,value=true}}
+  for _,b in ipairs(setup) do
+   b.was=setting(b.h,b.key)
+   if type(b.was)~="boolean" or (b.key==927 and b.was) then return false end
+  end
+  local n={changes={},group=j.formation}
+  a.native=n
+  local function canStart()
+   return n.group==j.formation and current(a) and walkReady(j,me,h)
+    and freeStory(me,h) and following(h)==false
+  end
+  for _,b in ipairs(setup) do
+   if b.was~=b.value then
+    if not canStart() or setting(b.h,b.key)~=b.was then return false end
+    table.insert(n.changes,b)
+    if not companion.task(WRITE,"h,i32,b->",b.h,b.key,b.value) or setting(b.h,b.key)~=b.value then return false end
+   end
+  end
+  -- This setter has no readable previous value. Only use it on an actor
+  -- created by Connection, never on an existing pedestrian.
+  if companion.owns and companion.owns(h) and resolves(KEEP) and canStart() then
+   n.motion=companion.task(KEEP,"h,b->",h,true)
+  end
+  if not canStart() then return false end
+  n.started=companion.task(FOLLOW,"h,h,b,b,f32,f32,u64,f32,f32,f32,f32,i32,h->",
+   h,me,false,false,-1,.25,0x680,0,0,1.5,2,4,empty)
+  if not n.started then return false end
+  n.by=diagnosticsClock+.85
+  log(j,"native paired walk requested")
+  return true
+ end
+ local function offsetReady(a,why)
+  local j=a.j
+  if not current(a) or (j.formation and not companion.partner.detach(j,companion,"activity"))
+    or not current(a) then return false end
+  a.side=companion.reach.side(a.d,a.me,a.h)
+  a.link=0;a.gap=0;a.nextMove=0;a.lastStep=nil;a.phase=0
+  log(j,"side walk / "..why)
+  return true
+ end
+ local function fallback(a,why)
+  leaveNative(a)
+  if a.status and following(a.h)~=false then
+   if not T.releasing(a.j) then return false end
+   a.pendingOffset=why
+   return true
+  end
+  return offsetReady(a,why)
  end
  local function begin(j,k)
   local a={j=j,id=j.id,token=j.token,me=j.me,h=j.h,proxy=j.proxy,kind=k}
@@ -1339,7 +1521,8 @@ companion.touch=(function()
   a.d={safe=safe,task=companion.task,pos=pos,resolve=N.resolve,
    allow=function(me,h)
     if not same(a,me,h) then return false end
-    if a.kind=="walk" then return a.valid==true and walkReady(j,me,h) and same(a,me,h) end
+    if a.kind=="walk" then return a.valid==true and (not j.formation or a.native~=nil)
+     and walkReady(j,me,h) and same(a,me,h) end
     return check(j,if a.job then 4 else 2.6) and same(a,me,h)
    end}
   j.motion=k
@@ -1348,6 +1531,7 @@ companion.touch=(function()
  local function clear()
   companion.prompts.drop()
   local a=owner
+  if a and a.native then leaveNative(a) end
   owner=nil
   if not a then return end
   local j=a.j
@@ -1356,7 +1540,7 @@ companion.touch=(function()
   if a.kind=="walk" then log(j,"released") end
  end
  function T.reset()
-  clear();held=0;armed=false;nextProbe=0
+  clear();held=0;armed=false;windup=nil;nextProbe=0
  end
  local function gift(j,dt)
   local a=owner
@@ -1420,11 +1604,46 @@ companion.touch=(function()
   end
   return true
  end
+ local function speedOK(speed)
+  return type(speed)=="number" and speed>=0 and speed<=2.4
+ end
+ local function observe(a,dt,linked)
+  local j,me,h=a.j,a.me,a.h
+  if not linked then
+   a.link=0;a.gap+=dt
+   return true
+  end
+  local x,y=pos(me)
+  local u,v=pos(h)
+  if not (x and y and u and v) then return false end
+  if a.link==0 or (x-a.x)^2+(y-a.y)^2>1 or (u-a.u)^2+(v-a.v)^2>1 then
+   a.link=0;a.sx=x;a.sy=y;a.su=u;a.sv=v
+  end
+  a.x=x;a.y=y;a.u=u;a.v=v
+  a.link+=dt;a.gap=0
+  if a.link>=.65 and not a.verified and (x-a.sx)^2+(y-a.sy)^2>=.16
+   and (u-a.su)^2+(v-a.sv)^2>=.16 and (x-a.sx)*(u-a.su)+(y-a.sy)*(v-a.sv)>0 then
+   if not a.d.allow(me,h) then return false end
+   a.verified=true
+   log(j,if a.native then "native walking contact confirmed" else "side walking contact confirmed")
+   if not j.walkRemembered then
+    j.walkRemembered=true;companion.moment(j,"walkHands")
+    local c=Core.get(state,j.id)
+    if c then Progress.record(c,"walkHands",0,gameMinute or state.gameMinute);dirty=true end
+   end
+  end
+  return true
+ end
  local function walk(j,dt)
   local a=owner
   if a and a.kind~="walk" then clear();return false end
+  local me,h=j.me,j.h
   if not a then
-   if not armed or not unarmed(j.me) or distance(j.me,j.h)>5 then return false end
+   if not armed then return false end
+   if not unarmed(me) or distance(me,h)>5 then armed=false;return false end
+   if windup and (windup.j~=j or windup.token~=j.token or windup.proxy~=j.proxy or windup.h~=h
+    or windup.me~=me or windup.id~=j.id) then armed=false;return false end
+   windup=windup or {j=j,token=j.token,proxy=j.proxy,h=h,me=me,id=j.id}
   end
   if not claimed and not protect(j) then armed=false;return false end
   held+=dt
@@ -1432,10 +1651,13 @@ companion.touch=(function()
    if held<.22 then return true end
    armed=false
    local c=Core.get(state,j.id)
-   if not c or not c.matched or not check(j,5) then return false end
+   if not c or c.archived or not c.matched or not check(j,5) or not speedOK(safe("ENTITY::GET_ENTITY_SPEED","h->f32",me)) then return false end
    if Core.score(c)<55 then hint("Hold hands unlocks at 55 points.");return true end
    if j.handDeclined or (j.date and j.date.declined.hands) then return true end
-   if not freeHands(j.me) or not freeHands(j.h) then return false end
+   if not freeHands(me) or not freeHands(h) then return false end
+   local hasStatus=resolves(STATUS)
+   if hasStatus and following(h)~=false then return false end
+   j.walkRelease=nil
    if not j.walkAgreed then
     local odds=math.clamp(.72+(Core.score(c)-55)*.008+(c.personality=="outgoing" and .06 or 0),.55,.96)
     if dateEnv.random()>=odds then
@@ -1445,55 +1667,81 @@ companion.touch=(function()
     end
     j.walkAgreed=true
    end
-   if j.formation and not companion.partner.detach(j,companion,"activity") then return false end
-   if not authority(j,j.me,j.h) then return false end
-   a=begin(j,"walk");a.side=companion.reach.side(a.d,j.me,j.h)
-   a.nextMove=0;a.nextCheck=0;a.gap=0;a.link=0
-   log(j,"walking request")
-  end
-  local me,h=j.me,j.h
-  local speed=safe("ENTITY::GET_ENTITY_SPEED","h->f32",me)
-  if not same(a,me,h) or not unarmed(me) or type(speed)~="number" or not (speed>=0 and speed<=2.4)
-    or j.formation or j.ride or j.rideTarget or j.enter
-    or safe("PED::IS_PED_GETTING_INTO_A_VEHICLE","h->b",me)~=false
-    or safe("PED::IS_PED_GETTING_INTO_A_VEHICLE","h->b",h)~=false then clear();return false end
-  if diagnosticsClock>=a.nextCheck then
-   a.nextCheck=diagnosticsClock+.10
-   a.valid=distance(me,h)<=5 and dateEnv.same(j) and companion.inSight(me,h)
-   if not a.valid then clear();return false end
-  end
-  local stateIK=companion.reach.frame(a.d,me,h,a.side)
-  if stateIK=="failed" then clear();return false end
-  if stateIK=="linked" then
-   if a.link==0 then a.startX,a.startY=pos(me) end
-   a.link+=dt;a.gap=0
-   if a.link>=.65 and not a.verified and a.startX and a.startY then
-    local x,y=pos(me)
-    if x and y and (x-a.startX)^2+(y-a.startY)^2>=.16 then
-     if not a.d.allow(me,h) then clear();return false end
-     a.verified=true;log(j,"walking contact confirmed")
-     companion.moment(j,"walkHands")
-     if not j.walkRemembered then
-      j.walkRemembered=true;local c=Core.get(state,j.id)
-      if c then Progress.record(c,"walkHands",0,gameMinute or state.gameMinute);dirty=true end
-     end
+   local tryNative=presetReady(j)
+   if tryNative and not j.formation and companion.formationAvailable then
+    companion.partner.walk(j,companion,distance(me,h),false,true)
+    if j.formation and j.formation.pending then
+     windup.join=j.formation;windup.by=diagnosticsClock+1.9
+     return true
     end
    end
-  else
-   a.link=0;a.gap+=dt
-   if a.gap>=6 then log(j,"reach not confirmed");clear();return false end
+   if not authority(j,me,h) then return false end
+   a=begin(j,"walk");a.gap=0;a.link=0;a.status=hasStatus
+   if not tryNative or not startNative(a) then
+    if not fallback(a,if tryNative then "preset unavailable" else "native unavailable") then clear();return false end
+   end
   end
-  if diagnosticsClock>=a.nextMove and (speed>.10 or stateIK=="apart") then
-   a.nextMove=diagnosticsClock+.90
-   if distance(me,h)>5 or not a.d.allow(me,h) or
+  local speed=safe("ENTITY::GET_ENTITY_SPEED","h->f32",me)
+  a.valid=same(a,me,h) and speedOK(speed) and distance(me,h)<=5 and dateEnv.same(j)
+   and companion.inSight(me,h)
+  local c=Core.get(state,j.id)
+  if not a.valid or not c or c.archived or not c.matched or Core.score(c)<55 or j.handDeclined
+   or (j.date and j.date.declined.hands) or not j.walkAgreed then clear();return false end
+  if a.native then
+   local n=a.native
+   if j.formation~=n.group or not walkReady(j,me,h) or not freeStory(me,h)
+    or setting(me,927)~=true or setting(h,745)~=true or setting(me,836)~=false then clear();return false end
+   local active=following(h)
+   if active==nil then clear();return false end
+   if active then
+    n.seen=true
+    local side=companion.reach.contact(a.d,me,h)
+    if side and side~=a.side then a.side=side;a.link=0 end
+    if not observe(a,dt,side~=nil) then clear();return false end
+    if a.gap<2.6 then return true end
+   elseif not n.seen and diagnosticsClock<n.by then return true end
+   if not fallback(a,if active then "no native contact" else "gait unavailable") then clear();return false end
+   -- Let the native unwind before the first IK or offset write.
+   return true
+  end
+  if a.status and following(h)~=false then
+   if a.pendingOffset and T.releasing(j) and walkReady(j,me,h) then return true end
+   clear();return false
+  end
+  j.walkRelease=nil
+  if a.pendingOffset then
+   if not walkReady(j,me,h) or not offsetReady(a,a.pendingOffset) then clear();return false end
+   a.pendingOffset=nil
+  end
+  if j.formation then clear();return false end
+  -- A little forward and vertical motion, phase driven by actual travel.
+  local x,y=pos(me)
+  if not x or not y then clear();return false end
+  if a.lastStep then
+   local travel=math.sqrt((x-a.lastStep)^2+(y-a.lastY)^2)
+   if travel<.55 and speed>.1 then a.phase=(a.phase+travel*4.4)%(math.pi*2) end
+  end
+  a.lastStep=x;a.lastY=y
+  local stateIK=companion.reach.frame(a.d,me,h,a.side,a.phase)
+  if stateIK=="failed" or (stateIK=="apart" and not a.d.allow(me,h)) or not observe(a,dt,stateIK=="linked") then clear();return false end
+  if a.gap>=6 then log(j,"reach not confirmed");clear();return false end
+  local moving=speed>.10
+  local restart=moving and a.stopped
+  a.stopped=not moving
+  if (restart or diagnosticsClock>=a.nextMove) and (moving or stateIK=="apart") then
+   local catching=distance(me,h)>1.4
+   a.nextMove=diagnosticsClock+(if catching then 1.2 else 2.1)
+   if not a.d.allow(me,h) or
     not companion.task("TASK::TASK_FOLLOW_TO_OFFSET_OF_ENTITY","h,h,v3,f32,i32,f32,b,b,b,b,b->",
-     h,me,a.side*.84,0,0,math.clamp(speed+.35,1.12,2.15),1150,.19,false,false,false,false,false) then
+     h,me,a.side*.84,.07,0,math.clamp(speed+(if catching then .60 else .18),1.12,2.55),
+     if catching then 1450 else 2350,.16,false,false,false,false,false) then
     clear();return false
    end
   end
   return true
  end
  function T.tick(me,dt,blocked)
+  repairFlags()
   local j=activity
   if not j or j.me~=me or j.ended then claimed=false;T.reset();return false end
   local down=trigger()
@@ -1501,6 +1749,20 @@ companion.touch=(function()
   -- A voice or gesture may suspend the interaction mid-press. Retain only
   -- that existing unarmed claim. Never transfer it to another outing.
   if claimed and not protect(j) then T.reset();return false end
+  -- Group membership can arrive on a later simulation tick. Preserve this
+  -- exact press while the normal hangout checks finish. No pose writes yet.
+  if windup and windup.join then
+   local q=windup
+   if blocked or not down or focusHeld() or not claimed or j~=q.j or j.h~=q.h or j.id~=q.id or j.me~=q.me
+     or j.token~=q.token or j.proxy~=q.proxy or j.formation~=q.join or j.controlLost
+     or diagnosticsClock>=q.by or not upright(q.h) or not freeHands(me) or not freeHands(q.h)
+     or not dateEnv.same(j) or not companion.inSight(me,q.h) or Arrival.danger(me,q.h,false) then
+    T.reset();return false
+   end
+   if q.join.pending then return true end
+   if not q.join.confirmed then T.reset();return false end
+   q.join=nil;armed=true
+  end
   if blocked or not eligible(j,me) or (owner and not same(owner,me,j.h)) then
    T.reset();return false
   end
@@ -1508,7 +1770,7 @@ companion.touch=(function()
    if down and not claimed then protect(j) end
    return gift(j,dt)
   end
-  if not down then armed=true;held=0 end
+  if not down then armed=true;held=0;windup=nil end
   if focusHeld() then
    if down then armed=false end
    return offer(j,down)
@@ -2806,4 +3068,4 @@ vise.on_unload(function(reason)
  Beacon.clear(beacon);Gestures.cancel(gestures);endActivity("unload");Arrival.cancel(arrivals);companion.unproject();save();cancelInvite();Dance.cancel(dance)
  if reason~="shutdown" then hidePrompt();closeGroup();pcall(Phone.reset,phoneLink) end
 end)
-vise.log("[Connection] v2.9.11 ready. Save protection, ride recovery and shared moments. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")
+vise.log("[Connection] v2.9.12 ready. Native paired walking and shared moments. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")

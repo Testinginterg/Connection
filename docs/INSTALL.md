@@ -1,4 +1,4 @@
-# Install and use Connection 2.9.11
+# Install and use Connection 2.9.12
 
 Connection adds street conversations, phone messages and outings in GTA VI free roam. Its phone app is called **Plenty of Flakes**. Play as **Jason** to use the 70 relationship topics and follow-up texts about shared moments.
 
@@ -17,7 +17,8 @@ Install external dependencies separately, following each project's instructions.
 
 ### Optional features
 
-- **Walking hand in hand** uses the game’s arm targets and live bone positions through VISE. It works independently of the stationary scene provider. **Giving an item** requires game support for that item and recipient. With `scripts/lib/prompt_helpers.luau`, the game can show a prompt on the person. A controller and keyboard fallback is included.
+- **Walking hand in hand** uses VISE to ask the game to pair the current companion with Jason. If that task is unavailable, Connection can use the game’s arm targets and live bone positions. Walking needs no new download or animation bridge.
+- **Giving an item** requires game support for that item and recipient. With `scripts/lib/prompt_helpers.luau`, the game can show a prompt on the person. A controller and keyboard fallback is included.
 - **Native list menus** use `scripts/lib/list_menu_helpers.luau` when available. Connection also has a street menu fallback.
 - **Perpetuity Extended** can share resident identity and memory through compatible integration APIs. Connection maintains its own contact history. A partial or outdated integration can block an outing if it cannot confirm control of the actor.
 - **Dance invitations** use a compatible Dance With Me provider and the Connection Dance bridge (`plugins/ConnectionDance.asi`). **Stationary paired animations**, including the **Hold hands** menu option, use a compatible OStimGTA installation, the Connection OStim bridge (`plugins/ConnectionOStim.asi`) and suitable scenes. Neither bridge is bundled. The public phone app ships with an empty scene catalog. A stock installation of an animation mod alone may lack the required events. An invitation can still be declined.
@@ -39,7 +40,7 @@ Street small talk uses the game’s ambient speech. The separate model-specific 
    | Core and dialogue modules | `scripts/lib/connection_core.luau`, `scripts/lib/connection_texts.luau`, `scripts/lib/connection_packs.luau`, `scripts/lib/connection_variants.luau` |
    | Phone app | `scripts/phone_kit/apps/connection/app.json`, with `index.html` and the app assets alongside it |
 
-4. Start the game and enter free roam. Look for a `[Connection] v2.9.11 ready.` startup line in `vise.log`, then open **Plenty of Flakes** on the phone. Keep only one active copy of the main script.
+4. Start the game and enter free roam. Look for a `[Connection] v2.9.12 ready.` startup line in `vise.log`, then open **Plenty of Flakes** on the phone. Keep only one active copy of the main script.
 
 ### Optional portrait setup on Windows
 
@@ -97,9 +98,9 @@ Start a hangout or date with your matched contact. The person must be your activ
 
 1. At **55 relationship points** or more, close the phone and any open menus. Put your weapon away and make sure neither of you is holding an item. If your companion is waiting, choose **Come along**. If they are exploring, choose **Stay together**.
 2. Walk side by side on level ground, facing the same way. Leave about an arm’s length between you. Release **L2 / LT**, then hold **R2 / RT** while they follow. The contact can decline. If they do, give them space.
-3. Keep walking at a similar pace. The game moves the two nearest arms toward a common point. Sharp turns, crossing sides, stairs or drifting too far apart can break contact. Release **R2 / RT** to let go.
+3. Keep walking at a similar pace. Give your companion room to line up. Sharp turns, crossing sides, stairs or drifting too far apart can break contact. Release **R2 / RT** to let go.
 
-Reaching is an attempt. Connection checks both hand positions before treating the gesture as a shared moment. Different character builds and walking animations can leave a visible gap. The walking control uses VISE and does not require OStimGTA.
+Connection tries the game’s follow-and-converse task with your current companion. They keep their own appearance and profile. If their hands fail to meet, Connection can switch to guiding the two arms while your companion follows alongside. Skeletons, terrain and other mods can affect the result. Both people must move with their hands together to record **Walking hand in hand**.
 
 ### Give an item
 
@@ -143,7 +144,7 @@ In **Memory**, completed conversations appear by title with the grade from the e
 
 ### What to look for in the log
 
-Search `vise.log` for `[Connection] touch` and `[Connection] moment`. A walking request means the companion is trying to line up. A confirmed contact requires both hands to stay close while Jason moves. A handoff request can still end with `handoff unconfirmed`. A `moment` line identifies a saved event that can later become a conversation. Remove personal details and identifiers before sharing excerpts.
+Search `vise.log` for `[Connection] touch` and `[Connection] moment`. A walking request means the companion is trying to line up. To confirm a shared walk, look for contact while both people move. A handoff request can still end with `handoff unconfirmed`. A `moment` line identifies an event that can later become a conversation. For a walk that breaks early, use the [2.9.12 in-game checks](2.9.12.md#in-game-checks). Remove personal details and identifiers before sharing excerpts.
 
 ## Roll back or uninstall
 

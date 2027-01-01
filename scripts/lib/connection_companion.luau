@@ -13,7 +13,7 @@ function P.checking(j)
   (a and (a.recheck~=nil or a.pending~=nil or a.removing)))) and true or false
 end
 function P.canWait(j)
- return j~=nil and not P.checking(j) and j.token~=nil and not j.ended and not j.meetingOnly and not j.ride and not j.enter
+ return j~=nil and not j.motion and not P.checking(j) and j.token~=nil and not j.ended and not j.meetingOnly and not j.ride and not j.enter
   and not j.distress and not (j.date and j.date.work) and (j.waiting==true or
    j.phase=="together" or j.phase=="following" or j.phase=="waiting" or j.phase=="separated")
 end
@@ -409,7 +409,7 @@ function P.cleanup(j,d,dt)
  return false
 end
 
-function P.walk(j,d,r,boarding)
+function P.walk(j,d,r,boarding,hand)
  if not d.formationAvailable or j.meetingOnly or not j.token or j.controlLost then return false end
  local n=d.safe
  local a=j.formation
@@ -420,7 +420,9 @@ function P.walk(j,d,r,boarding)
  if not a then joining=snapshot(j) end
  if not P.authorized(j,d) then return false end
  local speed=n("ENTITY::GET_ENTITY_SPEED","h->f32",j.me)
- if not boarding and (type(speed)~="number" or speed<.45) then
+ -- An explicit hand offer can start at rest and retain a confirmed
+ -- formation. It is still a foot join, with all the usual group checks.
+ if not boarding and (type(speed)~="number" or (not hand and speed<.45)) then
   if a then
    j.idleSince=j.idleSince or j.t
    if j.t-j.idleSince>=1.25 then P.detach(j,d,"stopped") end
