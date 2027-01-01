@@ -88,7 +88,7 @@ function M.offer(s,c,style,r,look,inPerson)
   change(c,1,1,1)
  else change(c,8,8,10) end
  table.insert(s.contacts,c.id)
- if inPerson then c.smsSince=s.clock end
+ if inPerson or (Texts.replaces(s) and c.source=="app") then c.smsSince=s.clock end
  if not inPerson then hist(c,"them",intros[c.personality] or "Hey, how was your day?") end
  return true,"Contact added."
 end

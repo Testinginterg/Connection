@@ -61,9 +61,64 @@ class Tests(unittest.TestCase):
         self.assertIn(b'local ready=#ordered==71', out[build.READER])
         self.assertIn(b'then 71 else 32', out[build.READER])
         self.assertIn(b'local expected={10,10,11,10,10,10,10}', out[build.READER])
+        self.assertIn(b'v.slot>70', out[build.READER])
+        self.assertIn(b'#wheel~=70', out[build.READER])
+        # Only catalog limits change. Shared moments and the rule tables are independent.
+        mark = b' -- Successful closings only.'
+        self.assertIn(mark, stock[build.READER])
+        self.assertEqual(out[build.READER].split(mark, 1)[1], stock[build.READER].split(mark, 1)[1])
         (self.folder / build.READER).write_bytes(out[build.READER])
         with self.assertRaisesRegex(ValueError, 'Reader mismatch'):
             build.reader(self.folder, counts)
+
+    def test_reserved_moments(self):
+        extra = Path(shutil.copy(self.example, self.src))
+        for name in ("outing.dance", "outing.future"):
+            self.update(extra, id=name)
+            with self.assertRaisesRegex(ValueError, r"outing\. prefix is reserved"):
+                build.catalog(self.src)
+        self.update(extra, id="pier.outing")
+        self.assertIn(b'["pier.outing"]', build.catalog(self.src)[0])
+
+    def test_reference(self):
+        data = build.export_moments(BASE)
+        doc = json.loads(data)
+        self.assertTrue(doc["referenceOnly"])
+        self.assertEqual(doc["release"], "2.9.10-preview")
+        moments = {m["id"]: m for m in doc["moments"]}
+        self.assertEqual(len(moments), 26)
+        self.assertEqual(len({line for m in moments.values()
+                              for line in m["npcOpenerOrReply"].values()}), 130)
+        for name, card in moments.items():
+            self.assertTrue(name.startswith("outing."))
+            self.assertEqual(set(card["npcOpenerOrReply"]), set(build.PERSONALITIES))
+            self.assertEqual(card["recall"]["ask"]["next"], "detail")
+            self.assertEqual(set(card["detail"]), {"follow", "close"})
+        self.assertEqual(moments["outing.dance"]["detail"]["follow"]["effect"], "positive")
+        for kind in ("scared", "declined", "separated"):
+            self.assertNotIn("effect", moments["outing." + kind]["detail"]["follow"])
+        self.assertEqual(len(doc["callbacks"]), 22)
+        self.assertEqual(len({line for cb in doc["callbacks"] for line in cb["lines"].values()}), 110)
+        for cb in doc["callbacks"]:
+            self.assertLess(build.STOCK[cb["earlier"]], build.STOCK[cb["current"]])
+            self.assertEqual(set(cb["lines"]), set(build.PERSONALITIES))
+        coffee = next(cb for cb in doc["callbacks"] if cb["earlier"] == "tide.k01"
+                      and cb["current"] == "tide.l02" and cb["ending"] == "unsure.warm")
+        self.assertEqual(coffee["lines"]["reserved"], "Still smiling a little, actually. Hi, Mason.")
+        first = build.write_output({build.REFERENCE: data}, self.folder, reference=True)
+        self.assertEqual(list(first.iterdir()), [first / build.REFERENCE])
+        self.assertEqual((first / build.REFERENCE).read_bytes(), data)
+        self.assertEqual(build.write_output({}, self.folder).name, "Build-2")
+
+    def test_mixed_reference_rejected(self):
+        for name in (build.READER, build.PACK):
+            shutil.copy(BASE / name, self.folder)
+        for name in (build.READER, build.PACK):
+            file = self.folder / name
+            file.write_bytes(file.read_bytes() + b"\n")
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                build.export_moments(self.folder)
+            shutil.copy(BASE / name, self.folder)
 
     def test_bad_source(self):
         original = self.file.read_bytes()

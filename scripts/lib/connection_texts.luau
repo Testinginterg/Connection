@@ -1383,6 +1383,73 @@ local Packs=(function()
  local function offered(c,p)
   return eligible(c,p.partner) and (not replace or tier(c)==p.rank)
  end
+ -- Successful closings only. Match the editions of both stories and the actual last turn.
+ local callbackVoices={
+  ["creative"]=1,
+  ["outgoing"]=2,
+  ["reserved"]=3,
+  ["competitive"]=4,
+  ["relaxed"]=5}
+ local callbackLines={
+  ["8c560197a7477713"]={
+  ["26039d141341afb1"]={
+  ["porch.detail"]={"In my version that little goalie dog gets home with a soccer ball twice his size.","I'd watch a whole movie about that little goalie at the beach. Long as he gets home.","I think I'd have to know that little beach goalie got home too.","Give me that little goalie dog, a win on penalties and a ride home. Roll credits.","That dog from the beach could just take his ball home. I'd be happy with that ending."}}},
+  ["d71f0c2dab691975"]={
+  ["4da4c171b9021f04"]={
+  ["house.spoon"]={"Imagine if I'd gone to all that trouble and all it picked up was that horn playing two notes.","I'd give that horn player a spoon too. See if we could get a third note out of them.","Funny. I'd miss those two notes on the horn if they went quiet too.","I bet I could get three notes out of that horn with the right spoon.","Beats listening to those same two notes on the horn all morning."}}},
+  ["c4780c4fcfff47cf"]={
+  ["d4d4ad404b63d816"]={
+  ["repair.medal"]={"Think I could rig it so one of those dashboard dancers holds the visor up.","Next job's putting a little dancer on the dash so you know which truck's yours.","Might put one of those little dancers on my dash too. Make it easy to find.","I could put a dancer on the dash with one zip tie. Bet you I'd finish first.","All it'd need now is one of those little dancers on the dash."}}},
+  ["cfc9e80192beeda9"]={
+  ["c4780c4fcfff47cf"]={
+  ["hood.search"]={"Or I could make a tiny fishing rod out of one of my sun visor zip ties.","I can bring the zip ties. Look what I did with that visor.","Wish this one was as easy as my zip tie on the sun visor.","Time me. If a zip tie can fix my visor I can get one bolt out.","I miss the days when a zip tie through a visor was a whole repair."},
+  ["light.trade"]={"I'm making a little repair manual. Page one is my visor held up with a zip tie.","I'll trade you the picture for one of my famous zip tie repairs.","Fair's fair. You can take a picture of my zip tie visor.","Still think my zip tie visor's the better photo.","A zip tie on a sun visor would've been easier to photograph."}}},
+  ["1451603b93654fba"]={
+  ["d71f0c2dab691975"]={
+  ["hum.tune"]={"Could've been anything that used to crackle out of that radio on the fridge.","I bet if we could get that kitchen radio going again I'd sing every word.","Might've been something off that old kitchen radio. I'd like that.","Bet I could name it in two notes if it came on that kitchen radio.","Probably something from the old kitchen radio. Some of those songs stick."}}},
+  ["7c159da4105961c6"]={
+  ["8c560197a7477713"]={
+  ["*"]={"All it needed was a wet dog hopping up on the chair. I'd know he was home.","If a lost dog had come home and jumped in that chair I'd have called it a great movie.","Kept thinking how nice it'd be if a dog came home and curled up in that chair.","Put a lost dog in that chair and he's home. I could get it down to ten seconds.","Could've had the dog make it home and fall asleep in the chair. That's my kind of ending."}}},
+  ["f9667a5c7ecb1820"]={
+  ["10531e84b95184e3"]={
+  ["*"]={"Maybe I could put that blue bear in the stands. One friendly face.","I should bring that big blue bear to the first game. Give everybody a reason to laugh before I bat.","Helps to remember they laughed at the fair too. I still got the bear.","People laughed at my underhand throw too. Then I went home with the bear.","Might go knock a few bottles over at the fair first. Get my nerve up."}}},
+  ["c9fa1f94590727f9"]={
+  ["047316c51a2f5746"]={
+  ["curious.warm"]={"One extra shot for Wednesday and a cup for Mason. Sounds like the start of a pretty good morning.","I'm gonna yell Mason the next time I see you in line. You better yell Wednesday back.","I'd know which cup to hand you too. Even if it said Mason.","I bet I can spot Mason's cup before you find Wednesday's.","Wednesday and Mason could split a table while they wait."},
+  ["unsure.warm"]={"It was the thought of the two of us answering to Wednesday and Mason.","Wait till I get to call you Mason across a crowded coffee shop.","Still smiling a little, actually. Hi, Mason.","Bet I can get one back. Morning, Mason.","Helps that I still think of you as Mason sometimes."},
+  ["personal.blunt"]={"Save me two spots. One under my name and one under Wednesday, just in case, Mason.","Look at us, Mason. Already on a first name basis and neither one's right.","You're on mine too. Under Jason. Almost put Mason.","Long as I'm ahead of whoever gets your name right on the first try, Mason.","I'll put you down as Mason on mine."}}},
+  ["ce7d82278428917e"]={
+  ["1e96be47fda126c5"]={
+  ["*"]={"Now I'm picturing a trail of white fingerprints all over one of those pink pastry boxes.","If you're carrying one of those pink boxes I might ask for a guava pastry first.","I'd probably check my own shirt too if we split one of those pink boxes.","I'd bet a whole pink box of guava pastries you'd check your shirt twice now.","I'd be just as bad after one of those guava pastries."}}},
+  ["071d61bf3b075ed7"]={
+  ["cfc9e80192beeda9"]={
+  ["*"]={"And I'd trade in that imaginary flashlight for one with fresh batteries.","I'll bring a real flashlight this time. You can tell me where to point it.","I'd bring a flashlight. A real one this time.","Give me a real flashlight this time and I'll have the spare out before you hang up.","I'd grab a real flashlight on the way out. Imaginary one's no good at two in the morning."}}},
+  ["57fcb9d4de37fca2"]={
+  ["f9667a5c7ecb1820"]={
+  ["playful.warm"]={"I can see it now. One swing at a softball and a whole parade in the car.","You know how I felt about people watching me swing. Funny how much I'd want you there.","Still nervous about missing that softball. A little less with you there.","Even if I miss every softball they throw I'm calling the ride home a win.","Takes some of the pressure off that first swing at a softball."}}},
+  ["51949c9baa53e5d2"]={
+  ["071d61bf3b075ed7"]={
+  ["*"]={"I want two rings in the middle of the night to mean good news sometimes too.","You can call twice for the good stuff too. I wanna hear how happy you sound.","You can call twice for this too, you know. I'd pick up.","For that sound I'd try to beat the second call.","Call twice if I'm asleep. I'd get up for the good news too."}}},
+  ["4d2e2f3c936470a4"]={
+  ["4cb776c0953b27bd"]={
+  ["*"]={"A little turn signal clicking in time and I could almost hear you in the next aisle.","You know what I'd play over the store speakers? You arguing with that turn signal.","I'd settle for a few seconds of you and that turn signal some days.","Still think twelve seconds of you arguing with a turn signal would beat the store music.","I'd even be happy to hear you giving that turn signal a hard time."}}},
+  ["634e0c0cb8ac3c9a"]={
+  ["d29d41447bc3f50a"]={
+  ["*"]={"That's the second picture in our little photo booth strip, right there.","We'd be laughing like that by the second flash in that photo booth.","That's the one I'd want from the photo booth too. Just us laughing.","Still think I could get that laugh out of you by the second shot in the booth.","I could live with all four pictures from the booth coming out like that."}},
+  ["8559a450e852b75c"]={
+  ["*"]={"I think I'd put it right next to that bit of ocean through the rainy bus window.","I'd show you my rainy bus picture first. Get you used to the idea of a little blur.","You'd understand why I kept that rainy bus window picture.","Could give that picture through the rainy bus window a run for its money.","I kept a picture that's almost all rain on a bus window. A little blur's fine by me."}}},
+  ["a796a6f08cbc0cd3"]={
+  ["57fcb9d4de37fca2"]={
+  ["playful.warm"]={"One yell from the sidelines. Then I'd have to wrap the cowbell in a towel.","One yell like we talked about. That's gonna take some serious self-control.","I know. One yell so you know I'm there. I remember.","One yell like I asked for from the stands. Better make it a good one.","Same deal as the bleachers. One yell. Then I can just wave."}}},
+  ["c40094d72804270e"]={
+  ["d92398f379510660"]={
+  ["*"]={"I still like the idea of sliding you the good toast in complete silence.","I'd even keep quiet through breakfast. You know what a gift that is.","I like that we could say all that without having to talk before breakfast.","I bet I can get the good slice onto your plate before either of us says a word.","We could get a lot said before that first word over breakfast."}}},
+  ["c988e7e3aaef7ecb"]={
+  ["ceb9c2ce33f21392"]={
+  ["*"]={"That corner of baked pasta and the bottom of the rice pot. There's a pattern here.","You know how I want the corner of the baked pasta? Same rule. Give me the crispy bits.","Same reason I like the corner of the baked pasta. That little bit of crunch.","I'd trade you the corner of the pasta for the bottom of the rice pot. That's a big offer.","I'm easy. Corner of the pasta, bottom of the rice. Whatever sticks."}}},
+  ["7e47b1365e0d9252"]={
+  ["0e7a0d3533c28b17"]={
+  ["*"]={"Picture that last song at the club, only this time the person stacking chairs gets a solo too.","For once I'd be up there dancing before anybody started stacking chairs.","Just you, I think I could start before they turn the lights up and stack the chairs.","Bet I could get you dancing before they started stacking chairs this time.","Best part is nobody'd be stacking chairs while we danced."}}}}
  -- Up to two verified successes per tier. No transcripts, actor handles,
  -- automatic upgrades of legacy saves, or credit for an undelivered line.
  local function remember(c,p,d,a,h)
@@ -1398,17 +1465,30 @@ local Packs=(function()
   -- an authored answer, finish an open question, or cut a callback in half.
   local serial=c.topicSerial or 0
   if (not book.after or (type(book.after)=="number" and serial>=book.after))
-    and (a.vibe or 0)>=0 and (memory.lastGrade or 0)>=0 and not h.text:match("%?$") then
+    and (a.vibe or 0)>=0 and (memory.lastGrade or 0)>=0 and (memory.score or 0)>=0
+    and c.path~="repair" and c.path~="distance" and c.path~="declined"
+    and not h.text:match("%?%s*$") then
    local chosen,slot
+   local rules=callbackLines[p.stamp]
+   local ending=d.node.."."..d.pending
    for k=p.rank-1,1,-1 do
     for _,prefix in ipairs({"t","u"}) do
-     local key=prefix..k
-     local past=byStamp[book[key]]
-     if past and past.rank==k and past.topic==p.topic and not book["said"..k..prefix]
-       and past.stamp~=book.last then
-      local line=h.text.."\n\n"..past.call
-      if sms(line)==line then
-       chosen=past;slot="said"..k..prefix;h.text=line;break
+     local past=byStamp[book[prefix..k]]
+     if past and past.rank==k and not book["said"..k..prefix] and past.stamp~=book.last then
+      local tail
+      if rules then
+       -- Skip unspecified replies on curated stories. Quiet support should stay quiet.
+       local options=rules[past.stamp]
+       local voices=options and (options[ending] or options["*"])
+       tail=voices and voices[callbackVoices[c.personality]]
+      elseif past.topic==p.topic then
+       tail=past.call
+      end
+      if tail then
+       local line=h.text.."\n\n"..tail
+       if sms(line)==line then
+        chosen=past;slot="said"..k..prefix;h.text=line;break
+       end
       end
      end
     end
@@ -1425,7 +1505,388 @@ local Packs=(function()
    book["t"..k]=p.stamp;book["said"..k.."t"]=nil
   end
  end
+ -- Each of the 70 slots stores the next position in a 50-line cycle.
+ -- Pick a random starting offset once. Rotate the opening every ten lines so
+ -- all five openings and ten personality-specific follow-ups rotate.
+ local imported,banks=pcall(require,"connection_variants")
+ local function incoming(p,c,a,rand)
+  if not imported or type(banks)~="table" then return p.incoming end
+  local v=banks[p.id]
+  if type(v)~="table" or v.stamp~=p.stamp or type(v.slot)~="number" or v.slot%1~=0
+    or v.slot<1 or v.slot>70 or type(v.open)~="table" or type(v.tails)~="table" then return p.incoming end
+  local ends=v.tails[c.personality]
+  if type(ends)~="table" or #ends~=10 or #v.open~=5 then return p.incoming end
+  local pos=v.slot
+  local wheel=a.incomingCycle
+  if a.cycleVoice~=c.personality or type(wheel)~="string" or #wheel~=70 then wheel=string.rep(".",70) end
+  local n=string.byte(wheel,pos)-65
+  if n<0 or n>=50 then n=choose(0,49,rand) end
+  local left=v.open[(n%5+math.floor(n/10))%5+1]
+  local right=ends[n%10+1]
+  if type(left)~="string" or type(right)~="string" or left=="" or right=="" then return p.incoming end
+  local line=left.." "..right
+  if sms(line)~=line then return p.incoming end
+  a.incomingCycle=wheel:sub(1,pos-1)..string.char(65+(n+1)%50)..wheel:sub(pos+1)
+  a.cycleVoice=c.personality
+  return line
+ end
+
+ -- This catalog is local to the text reader. No lines or actor handles are persisted
+ -- outside the ordinary message history and the current pending reply.
+ local Moments=(function()
+  local M={finished={}}
+  local voices={"creative","outgoing","reserved","competitive","relaxed"}
+  local cards={}
+  for _,voice in ipairs(voices) do cards[voice]={} end
+  local sensitive={declined=true,scared=true,separated=true}
+  local families={hands="hand",walkHands="hand",giveDrink="drink",drive="ride",wait="pause",resume="pause"}
+  local function add(kind,title,opener,replies,ask,short,soft,follow,close)
+   local id,stamp="outing."..kind,"v1."..kind
+   local reward=nil
+   if not sensitive[kind] then reward="positive" end
+   local turns={
+    recall={
+     {id="ask",tone="curious",say=ask[1],reply=ask[2],next="detail"},
+     {id="short",tone="warm",say=short[1],reply=short[2],effect=reward},
+     {id="soft",tone="unsure",say=soft[1],reply=soft[2]},
+    },
+    detail={
+     {id="follow",tone="personal",say=follow[1],reply=follow[2],effect=reward},
+     {id="close",tone="blunt",say=close[1],reply=close[2]},
+    },
+   }
+   local wrap={say="I'll let you go for now.",reply="Okay. Talk later."}
+   M.finished[stamp]={title=title}
+   for i,voice in ipairs(voices) do
+    local reply=replies[i]
+    cards[voice][id]={id=id,title=title,stamp=stamp,partner={minTier="Greetings"},turns=turns,wrap=wrap,
+      open={say=opener,reply=reply,next="recall"},incoming=reply}
+   end
+  end
+  function M.find(c,id)
+   local deck=cards[c.personality]
+   return deck and deck[id]
+  end
+  function M.options(c,a,incoming)
+   local list={}
+   local book=c.outingMemories
+   if type(book)~="table" or book.profile~=c.id then return list end
+   local events=book.events
+   if type(events)~="table" or #events==0 or #events>6 then return list end
+   local seen,ids={},{}
+   local meet,greet
+   local cool=(a.vibe or 0)<0 or ((c.memory or {}).lastGrade or 0)<0
+     or c.path=="repair" or c.path=="distance" or c.path=="declined"
+   for i=#events,1,-1 do
+    local e=events[i]
+    if type(e)~="table" or type(e.kind)~="string" or not finite(e.serial)
+      or e.serial%1~=0 or e.serial<0 or e.serial>9007199254740991 or ids[e.serial] then return {} end
+    ids[e.serial]=true
+    local family=families[e.kind] or e.kind
+    if seen[family] then continue end
+    seen[family]=true
+    if e.used or (cool and not sensitive[e.kind]) then continue end
+    local p=M.find(c,"outing."..e.kind)
+    if not p or (incoming and (a.lastHello=="pack:"..p.id or a.lastPack==p.id)) then continue end
+    local option={pack=p,event=e,ticket=string.format("e%.0f",e.serial)}
+    if e.kind=="meetup" then meet=option
+    elseif e.kind=="greet" then greet=option
+    elseif #list<2 then table.insert(list,option) end
+   end
+   if #list==0 then list[1]=meet or greet end
+   return list
+  end
+  -- The first response is also a standalone NPC opener. Both entry points
+  -- lead into the same three choices and one optional deeper turn.
+  add("meetup","When we met up","I was glad to see you when we met up.",
+   {"Funny how a place looks different once I spot you in it.","Hey, good seeing you! I almost waved with both hands.",
+    "I was a little nervous till I saw you there.","I was trying to spot you first when we met up.",
+    "It was good meeting up. I could feel my shoulders drop a little."},
+   {"What do you notice first when you see me coming?","Your walk. Like you've got all day, even if you don't."},
+   {"Made my day a little better.","Mine too, Jason."},
+   {"I never know if I'm supposed to wave.","A nod works. I'll know you saw me."},
+   {"My dad used to tell me to pick up my feet.","I like your pace. I can keep up without thinking about it."},
+   {"Usually I'm just looking out for traffic.","Keep doing that part, please."})
+
+  add("talk","Talking in person","Still thinking about that talk we had when we were out.",
+   {"I like getting the whole story in person. Even the parts you tell with your hands.",
+    "I could've kept talking to you out there for hours.","It was easier talking in person than I thought it'd be.",
+    "I'll give you this. You're better in person than over text.","I liked our talk. Didn't feel like I had to fill every second."},
+   {"Anything you wanted to tell me but didn't?","There's a story about my first job. I need to do the voices for it."},
+   {"I like hearing your voice.","That came through pretty clear, even in a text."},
+   {"I hope I didn't talk your ear off.","I'd have stopped you. We're good."},
+   {"Save that for me. I'll do my old boss right back.","Deal. Mine used to whisper when he was mad. Scared me half to death."},
+   {"Can't do voices over text.","Exactly. That one's staying in my pocket."})
+
+  add("drink","That drink","What'd you think of the drink when we were out?",
+   {"I keep thinking about the last sip of that drink. That's usually when I make up my mind.",
+    "That drink got me thinking about what I'd order next time.","I liked taking my time with that drink.",
+    "I've been trying to rank that drink against my usual.","I could go for another slow drink like that some time."},
+   {"What's your usual when you can't decide?","Something cold with way too much lime. I like the sour part."},
+   {"I liked having a minute to catch up.","Yeah, that was the good part for me too."},
+   {"I'd probably try something different.","Plenty to choose from. No harm in that."},
+   {"I'd steal a wedge. Always squeeze one over my fries.","Now I want fries. Thanks for that."},
+   {"Too sour for me.","More lime for me, then."})
+
+  add("giveDrink","A drink for you","Was that drink I got you a good pick?",
+   {"Somebody handing me a drink always feels like a little toast. Thanks, Jason.",
+    "Hey, thanks for getting me that drink. Sweet of you.","I meant to say thanks for the drink. I noticed.",
+    "You're making a pretty good case for letting you pick the drinks.","Thanks for the drink. Nice having somebody take care of that for a change."},
+   {"If you were picking one for me, what would you get?","Something you'd swear was too sweet and finish before I sat down."},
+   {"I liked getting it for you.","I liked that you thought of me."},
+   {"I was guessing a little.","You can always ask. I'll tell you what I want."},
+   {"You got me. Put a little umbrella in there too.","Two. You'd spend the whole time opening and closing them."},
+   {"I can handle sweet.","I'll remember you said that."})
+
+  add("gift","A little something","Hope you liked what I handed you when we were out.",
+   {"I keep picturing that little moment when you held something out for me.",
+    "I liked what you gave me, Jason. Thank you!","I wanted to say thanks for what you handed me. I get a little shy about that.",
+    "I'll admit it. You caught me by surprise with that little something.","Hey, thanks for what you gave me. Nice to know you thought of me."},
+   {"You like surprises or would you rather know first?","A little warning helps. Otherwise I forget how to make a normal face."},
+   {"Just wanted to do something nice for you.","You did."},
+   {"I never know what to get people.","You don't have to buy me anything. I like seeing you."},
+   {"My face does that too. My sister won't let me open anything on camera.","Good. You know why I need a second."},
+   {"I'll ask first next time.","That'd suit me fine."})
+
+  add("dance","Our dance","Caught myself thinking about our dance.",
+   {"I keep replaying our dance like a little clip with the sound off.","I'd get back out there and dance with you right now.",
+    "I didn't think I'd feel that comfortable dancing with you.","I think I could follow your steps a little quicker next time.",
+    "Dancing with you was nice. I quit thinking about my feet for a minute."},
+   {"What's the first song you'd put on for us?","Something with a long intro. Gives me time to get my nerve up."},
+   {"I liked watching you get into it.","I was having a pretty good time with you."},
+   {"I was doing my best to stay off your toes.","I've still got all ten. You're okay."},
+   {"I could use a few bars myself. We could count each other in.","We'd get to three and start laughing. I'd like that."},
+   {"Just give me a beat I can find.","One you can feel through the floor. Got it."})
+
+  add("photo","Our picture","How do you feel about that picture we took together?",
+   {"I always wonder what somebody else would guess about us from a picture like that.",
+    "We finally got a picture together! I'd be up for a silly one too.",
+    "I'm usually the one taking pictures. It was nice being in one with you.",
+    "Taking that picture with you made me want another shot at it.","I'm glad we took a picture together. I forget to do that sometimes."},
+   {"What's your trick for looking natural with a camera in your face?","I look at the person next to me right before it goes off."},
+   {"Glad we got one together.","Me too. A little something to remember."},
+   {"I'd rather keep it between us.","Absolutely. I won't share it."},
+   {"I'd start smiling if I caught you doing that.","That's a good reason to try it again."},
+   {"I'd probably blink.","Then we take two."})
+
+  add("hands","Holding hands","I liked holding your hand. How'd that feel for you?",
+   {"You know what stuck with me about holding hands? How quiet my head got.",
+    "I liked holding hands with you. There, I said it.","I was a little shy about holding hands. It was nice.",
+    "Okay, you got me. Holding hands felt good.","I liked holding your hand. Simple as that."},
+   {"Were you nervous at first too?","A little. Mostly wondering if my palm was sweaty."},
+   {"I'd like to do that again if you want.","I like that you asked. I'd like that too."},
+   {"We can take it slow.","Yeah. That sounds good to me."},
+   {"Mine sure was. I almost wiped it on my jeans.","That makes two of us. I'm smiling about it now."},
+   {"I didn't notice.","Good. I'm gonna stop thinking about it."})
+
+  add("walkHands","Walking hand in hand","I keep thinking about walking with your hand in mine.",
+   {"I liked how our steps lined up when we walked holding hands.","I'd go the long way with you if we got to hold hands again.",
+    "Walking hand in hand felt a little easier than standing still.","I usually walk too fast. Holding your hand made me want to slow down.",
+    "That walk holding hands felt easy. I liked it."},
+   {"If we took another walk, where would you head?","Somewhere near the water. I like seeing the lights on the other side."},
+   {"I wasn't in any hurry to get there.","Me either. That was the nice part."},
+   {"Tell me if you ever need a little space.","I will. You can tell me too."},
+   {"I know a spot where the boats look like they're floating in the sky.","Now that's a walk I'd make time for."},
+   {"Long as there's a sidewalk.","Fair. I like my feet dry too."})
+
+  add("ride","Riding together","How'd that ride feel from your seat?",
+   {"Riding along with you, I kept making up stories about people in the other cars.",
+    "I like having somebody to talk to on a ride like that.","I get pretty quiet on a ride. I'm usually just looking out the window.",
+    "Being the passenger takes practice. I keep wanting my own brake pedal.",
+    "It was nice to sit back and let you handle the road for a bit."},
+   {"What kind of passenger were you as a kid?","The one with my forehead against the glass, counting yellow cars."},
+   {"I liked having you along.","Thanks for making room for me."},
+   {"Let me know if you want me to slow down.","I will. Thanks for asking."},
+   {"I used to count dogs in the back of pickups.","That sounds a lot more fun than waiting on a yellow car."},
+   {"I'd have been asleep in ten minutes.","I never could sleep through a turn."})
+
+  add("hug","That hug","Can I tell you something? That hug stayed with me.",
+   {"That hug felt like taking a breath I didn't know I was holding.",
+    "Hey, I liked that hug. Wanted to tell you before I talked myself out of it.",
+    "I'm a little awkward with hugs. I liked ours.","You give a pretty good hug, Jason. I'll give you that.",
+    "That hug was nice. I needed a minute like that."},
+   {"Are you much of a hugger usually?","Depends on the person. I like knowing I can let go when I'm ready."},
+   {"I'm glad we had that moment.","So am I."},
+   {"I hope I gave you enough room.","You can always check with me. I appreciate it."},
+   {"I get that. I like meeting you halfway.","That's what made it feel good to me."},
+   {"Your call every time.","Thanks. Means a lot."})
+
+  add("kiss","About that kiss","I've been thinking about our kiss. How're you feeling about it?",
+   {"I can picture that kiss a lot clearer than anything around us.",
+    "I've got a smile on my face thinking about that kiss.","Still a little shy about saying it, but I liked our kiss.",
+    "I was trying to play it cool about our kiss. Didn't last long.","I'm glad we kissed. I'm happy to take our time too."},
+   {"Can I ask what you were thinking right after?","Honestly? I hoped I wasn't grinning too much."},
+   {"I liked being that close to you.","I liked being close to you too."},
+   {"No rush to figure out what comes next.","Good. I'd like to let it be a nice memory for a bit."},
+   {"I was hoping you could see me smiling too.","I can picture it now. There goes my grin again."},
+   {"No such thing as too much.","Good to know."})
+
+  add("sit","A place to sit","I liked when we stopped to sit a while.",
+   {"Sitting for a bit changed the whole pace of being out with you.","That little sit down was a good call. I could people-watch all day.",
+    "I liked getting to sit for a minute without having to keep moving.",
+    "Turns out I can sit still for a bit with the right company.","That spot where we sat down was just what I needed."},
+   {"What makes a good spot to sit for you?","Enough shade to stay a while and a good view of the dogs going by."},
+   {"I was happy just being there with you.","I could tell. Made it easy to stay a bit."},
+   {"I wasn't sure if you wanted to get moving.","I'll tell you when my legs get restless."},
+   {"I'd make up names for every dog till you told me to quit.","I'd help. Big serious ones get tiny names."},
+   {"Shade's enough for me.","I'll take the side with the view."})
+  add("lean","Taking a breather","I keep thinking of you leaning there, taking a minute.",
+   {"I could've stayed leaning there sketching the whole place in my head.",
+    "I swear I could've leaned there watching people go by all day.",
+    "I liked having a minute to lean back and take it all in.","I was trying to look casual leaning there. How'd I do?",
+    "Leaning back for a bit felt good. My feet appreciated it."},
+   {"Is that your favorite way to watch the world go by?","Best spot's a little off to the side, where nobody asks if you're waiting for somebody."},
+   {"You looked right at home.","Good. Felt that way too."},
+   {"Wasn't sure if I should give you a minute.","I'll ask if I need one to myself."},
+   {"I'd take the spot beside you. We could pretend to be waiting on each other.","Now that'd be a good answer if anybody asked."},
+   {"I hate getting asked that.","Right? Sometimes I just want to stand there."})
+
+  add("relax","An easy minute","I liked taking a break while we were out.",
+   {"That little pause was my favorite part. Felt like somebody turned the volume down.",
+    "That break was a good call. Sometimes I forget to slow down.",
+    "I was glad we got a minute to take it easy.","I usually pack way too much into a day. That break did me good.",
+    "Taking it easy for a while suited me just fine."},
+   {"What helps you switch off when you're on your own?","I put a record on and turn my phone face down."},
+   {"We should leave a little room for that more often.","I'd like that. A little time without a plan."},
+   {"I didn't know if you were getting bored.","I know how to tell you if I am."},
+   {"I'd have to listen to the whole side before I got up.","That's my rule too. Even the song I always skip."},
+   {"I'd fall asleep.","Sometimes that's the idea."})
+
+  add("socialize","Meeting people","Saw you chatting with somebody while we were out.",
+   {"I keep thinking how every stranger I talk to has a whole other life to get back to.",
+    "I liked getting to talk to somebody new while we were out.","I surprised myself talking to somebody I didn't know.",
+    "Starting a conversation with somebody new felt pretty good.","It was nice having a little chat with somebody else out there."},
+   {"How do you get a stranger talking?","Ask them where they'd eat if they only had ten bucks. Everybody has an opinion."},
+   {"I like seeing that side of you.","I like having room to do my own thing."},
+   {"Wasn't sure if I should come over.","You can say hi. I'll introduce you if I know their name."},
+   {"Now I want your ten dollar answer.","Two tacos and a cold soda. Somewhere I can sit outside."},
+   {"Ten bucks doesn't go far anymore.","That's where the good suggestions come in."})
+
+  add("pool","At the pool table","Still thinking about that game of pool.",
+   {"I like the whole little ritual around a pool table. Lining it up, chalk on your fingers.",
+    "I'd play pool with you again. I like a game you can talk through.",
+    "I liked our game of pool. Gave me something to do with my hands.",
+    "I've been working out my next break since we played pool.","I could spend a whole afternoon around a pool table like that."},
+   {"Who taught you to play?","My cousin. Made me practice shooting straight down the table till the ball came right back."},
+   {"I liked having you across the table.","I liked looking up and seeing you there."},
+   {"I get a little too serious over a game sometimes.","Long as we both get to have fun."},
+   {"Show me that one sometime. Mine always drifts left.","Start with your elbow. I'll show you what I mean."},
+   {"I'd get impatient.","I did. Got better anyway."})
+
+  add("basketball","On the court","I liked getting some time on the court with you.",
+   {"I can still hear that little echo a basketball makes off the ground.",
+    "I'm up for shooting hoops again sometime. That was fun.","I liked having a basketball to pass back and forth for a while.",
+    "I've been thinking about a rematch since we left the court.","I liked just being out there shooting around."},
+   {"What's the shot you always try when nobody's watching?","Back to the basket, over my head. I've made it exactly once."},
+   {"I'd go shoot around with you again.","I'd like that. Bring water."},
+   {"I might need a day for my legs to recover.","Take two. My knees won't mind."},
+   {"I would've paid to see your face when that went in.","You would've seen me looking around for a witness."},
+   {"Once is plenty.","It's enough to keep trying."})
+
+  add("race","That race","I keep running that race back in my head.",
+   {"That race had me seeing a finish line everywhere I looked.",
+    "I could talk about that race all day. My heart was going!",
+    "I got more into that race than I meant to.","I already know what I'd change if we raced again.",
+    "I liked the race. I liked catching my breath after it too."},
+   {"What goes through your head at the start?","Mostly trying to guess when to make my move."},
+   {"I liked seeing you get into it.","You bring that out in me a little."},
+   {"I might sit the next one out.","That's fine. No rematch required."},
+   {"I get impatient and go too early every time.","You just gave away your whole strategy, Jason."},
+   {"I just go for it.","I can see that."})
+
+  add("separated","Losing sight of each other","We lost each other for a bit. You okay?",
+   {"When we got separated I kept trying to picture the last place I saw you.",
+    "Hey, I didn't like losing track of you back there. You all right?",
+    "I felt a little lost when we got separated.","I thought I knew exactly where you were. Then I lost sight of you.",
+    "Losing each other for a bit threw me off more than I expected."},
+   {"I'm okay. What would make that easier next time?","Pick one place to go back to if we get split up."},
+   {"I'm okay. I'm sorry we lost each other.","Thanks for checking in."},
+   {"I'm okay. Want a little time to yourself?","Yeah. I could use a minute."},
+   {"I'd pick something we can both see from a long way off.","Something tall. A sign works."},
+   {"Let's decide when we get there.","Okay. Before we head off anywhere."})
+
+  add("scared","Checking in","Hey, you seemed shaken up. Do you want to talk?",
+   {"I keep going over that scare in my head. I'd like a little quiet.",
+    "That scared me. I need to catch my breath before we get into it.",
+    "I'm still a little shaken up. I don't want to get into the details.",
+    "I thought I could shake that scare off quicker. I need some time.",
+    "That rattled me a bit. I'd like to take it easy."},
+   {"Would you rather I check in later or leave it to you?","Let me reach out when I'm ready."},
+   {"Okay. Take all the time you need.","Thanks for hearing me."},
+   {"I don't know what to say. I'll give you some space.","That's enough for now. Thanks."},
+   {"I hear you. I'll wait for you to get in touch.","I appreciate that, Jason."},
+   {"Okay, your call.","Thanks."})
+
+  add("wait","Waiting for me","How was it waiting for me back there?",
+   {"While I was waiting for you I started imagining where everybody going past was headed.",
+    "Hey, while I was waiting I realized I had no idea how long you'd be.",
+    "I was okay waiting for you. Helps to know how long it'll be.",
+    "You know what I do when I'm waiting for somebody? Guess how long they'll take.",
+    "I didn't mind waiting a bit. Had a minute to myself."},
+   {"What if I'm not sure how long I'll be?","Give me a rough idea. I can decide if I want to stick around."},
+   {"Thanks for giving me a minute.","Sure. Thanks for checking."},
+   {"I hope I didn't keep you too long.","I can head off if I need to."},
+   {"Fair. Your time matters to me too.","That helps. I'll do the same for you."},
+   {"I can give you a ballpark.","That'll do."})
+
+  add("resume","Back together","Glad you came along again after waiting.",
+   {"I liked getting back in step with you after that pause.",
+    "Good to be back with you. I thought of three things to tell you while I waited.",
+    "I was glad when it was time to join you again.",
+    "I was ready to get moving again by the time you came back.",
+    "It was nice getting back together after a little time apart."},
+   {"What was on your mind while we were apart?","Food, mostly. I was trying to remember the name of a place that does late breakfast."},
+   {"It felt good having you beside me again.","I liked being there."},
+   {"I never know when to give somebody more time.","You can ask me. I'll tell you straight."},
+   {"I'd go a long way for pancakes at the wrong time of day.","That's it. They've got the thin ones with the crispy edges."},
+   {"Now I'm hungry.","Same here."})
+
+  add("declined","Giving you space","I heard you when you said no. I won't push it.",
+   {"I'd rather leave that where we left it. I don't need to go back over it.",
+    "Hey, I meant it when I said no. I want us to be clear on that.",
+    "I don't want to have to explain why I said no.",
+    "I made my mind up about that. I'd like you to respect it.",
+    "I'm good leaving that alone. My answer's still no."},
+   {"Understood. Would you like some space too?","Yeah. Let me reach out when I'm ready."},
+   {"You don't owe me an explanation.","Thanks for understanding."},
+   {"I wasn't sure what to say. I'll leave it there.","Okay. Thanks."},
+   {"I'll leave you be. Take care of yourself.","Thanks, Jason."},
+   {"Got it. I'll wait.","Okay."})
+
+  add("drive","Our drive","What stuck with you about our drive?",
+   {"I kept thinking our drive needed a soundtrack.",
+    "I liked getting out for that drive. I could make a whole day of it.",
+    "I liked having some time away from everything on that drive.",
+    "I've been trying to think of a better route than the one we took on our drive.",
+    "I liked being out on the road for a while. Cleared my head."},
+   {"If you got to pick the route, where would we end up?","Somewhere with a view and a place to get coffee in a paper cup."},
+   {"I liked having that time with you.","Me too. It went by pretty quick."},
+   {"I might want to stay closer to home next time.","A short drive works for me."},
+   {"I'd take the coast road and stop when we got hungry.","I'd be looking for a little place with a hand-painted sign."},
+   {"Coffee I can do. Can't promise the view.","A bench outside is enough."})
+
+  add("greet","When we said hi","It was good saying hi in person.",
+   {"Hearing you say hi put a voice to the words on my screen.",
+    "Hey! It was good seeing you out there.","I liked getting to say hi in person.",
+    "I'm calling it now. Next time I get to say hi first.",
+    "Glad we got to say hey. Nice seeing a familiar face."},
+   {"Are you usually the first one to say hi?","Depends on how sure I am it's the right person. I've waved at a lot of strangers."},
+   {"I was glad to see you too.","I'm glad you said something."},
+   {"I never know if I'm catching somebody at a bad time.","A quick hello's fine. I'll tell you if I'm in a hurry."},
+   {"I pretend I'm fixing my hair if they don't wave back.","I'm stealing that. Better than standing there with my hand up."},
+   {"Happens to everybody.","That's what I tell myself."})
+  return M
+ end)()
+
+ function P.priority(c)
+  local card=Moments.options(c,c.texting or {},true)[1]
+  if not card then return 0 end
+  return if card.event.kind=="meetup" or card.event.kind=="greet" then 1 else 2
+ end
  function P.start(c,a,rand)
+  local picked=Moments.options(c,a,true)[1]
+  local p=picked and picked.pack
+  if not p then
   local options={}
   for _,id in ipairs(ordered) do
    local p=catalog[id]
@@ -1435,13 +1896,16 @@ local Packs=(function()
    end
   end
   if #options==0 then return end
-  local p=options[choose(1,#options,rand)]
+  p=options[choose(1,#options,rand)]
+  end
+  local opener=if picked then p.incoming else incoming(p,c,a,rand)
+  if picked then picked.event.used=true end
   c.topicSerial=(c.topicSerial or 0)+1
   a.pack={node=p.open.next,id=p.id,stamp=p.stamp,contact=c.id,person=c.personality,step=2,
-   serial=c.topicSerial,anchor=p.incoming,fromNPC=true}
+   serial=c.topicSerial,anchor=opener,fromNPC=true}
   a.lastHeat=warmth(c,a);a.replyTopic=nil;a.replyNode=nil
   a.done=nil;a.finishedPack=nil
-  return "pack:"..p.id,p.incoming
+  return "pack:"..p.id,opener
  end
  local function code(s,c,p,node,answer)
   return table.concat({"p",contexts[s],p.stamp,c.id,tostring(c.topicSerial or 0),node,answer},":")
@@ -1457,7 +1921,8 @@ local Packs=(function()
  end
  local function current(s,c,a)
   local d=a.pack
-  local p=type(d)=="table" and catalog[d.id]
+  -- An accepted exchange survives newer events rolling out of the six-slot history.
+  local p=type(d)=="table" and (catalog[d.id] or (replace and Moments.find(c,d.id)))
   if not p or not contexts[s] or c.archived or a.story or d.stamp~=p.stamp or c.id~=d.contact
     or c.topicSerial~=d.serial or d.person~=c.personality or not eligible(c,p.partner)
     or type(d.step)~="number" or d.step<1 or d.step>4 then return nil end
@@ -1494,10 +1959,16 @@ local Packs=(function()
    local v=Story.view(c,a,q)
    if P.replaces(s) and not v.active then
     v.topics={}
-    local done=byStamp[a.finishedPack]
+    local done=byStamp[a.finishedPack] or Moments.finished[a.finishedPack]
     if done then v.finished=done.title..(if a.endedEarly then " - wrapped up" else " - complete") end
    end
    if contexts[s] and not v.active and free(c,a,q) then
+    if replace then
+     for _,option in ipairs(Moments.options(c,a,false)) do
+      local z=option.pack
+      table.insert(v.topics,{id=code(s,c,z,"open",option.ticket),label=z.title,hint=z.open.say,tier="Shared moment"})
+     end
+    end
     for _,id in ipairs(ordered) do
      local z=catalog[id]
      if offered(c,z) then
@@ -1521,15 +1992,21 @@ local Packs=(function()
  function P.send(s,c,a,q,sends,t,rand,minute)
   if #q>0 or not contexts[s] then return false,"Wait for this conversation." end
   local p,d=current(s,c,a)
-  local answer
+  local answer,memory
   if not p then
    if not free(c,a,q) or Story.view(c,a,q).active then return false,"Finish this conversation first." end
-   for _,id in ipairs(ordered) do
-    local z=catalog[id]
-    if t==code(s,c,z,"open","start") and offered(c,z) then
-     p=z;d={node="open",id=id,stamp=p.stamp,contact=c.id,person=c.personality,step=1};answer="start";break
+   if replace then
+    for _,option in ipairs(Moments.options(c,a,false)) do
+     if t==code(s,c,option.pack,"open",option.ticket) then p=option.pack;memory=option.event;break end
     end
    end
+   if not p then
+    for _,id in ipairs(ordered) do
+     local z=catalog[id]
+     if t==code(s,c,z,"open","start") and offered(c,z) then p=z;break end
+    end
+   end
+   if p then d={node="open",id=p.id,stamp=p.stamp,contact=c.id,person=c.personality,step=1};answer="start" end
   elseif not d.pending then
    for _,r in ipairs(p.turns[d.node]) do
     if eligible(c,r.when) and t==code(s,c,p,d.node,r.id) then answer=r.id;break end
@@ -1540,6 +2017,8 @@ local Packs=(function()
   local r=row(p,d.node,answer)
   local sent,note=enqueue(s,c,"pack:"..p.id,rand,minute,a,q,sends,r.say,r.reply,nil)
   if sent then
+   -- A preview, a stale click or a rejected send cannot spend a moment.
+   if memory then memory.used=true end
    c.topicSerial=(c.topicSerial or 0)+1
    d.serial=c.topicSerial;d.pending=answer;d.anchor=nil;a.pack=d
    a.done=nil;a.finishedPack=nil
@@ -1754,11 +2233,14 @@ local function canOpen(s,c,minute)
   or (a.nextAt or 0)>s.clock or minute<(a.nextHello or 0) then return false end
  if c.path and c.path~="home" and c.path~="open" and c.path~="warm" and c.path~="close" then return false end
  local last=c.messages[#c.messages]
- if last and (last.who=="you" or #c.messages==1) then return false end
+ local intro=Packs.replaces(s) and not c.topicSerial and c.source=="app" and #c.messages==1
+    and last.who=="them" and not a.lastHello and not a.starts and (a.sends==nil or #a.sends==0)
+    and finite(c.smsSince) and s.clock-c.smsSince>=300
+ if last and (last.who=="you" or (#c.messages==1 and not intro)) then return false end
  local memory=c.memory or {}
  if (memory.lastGrade or 0)<0 or (a.vibe or 0)<0 or (memory.score or 0)<-3 then return false end
  local score=((c.trust or 0)+(c.friendship or 0)+(c.attraction or 0))/3
- if score<6 or (c.personality=="reserved" and score<14) then return false end
+ if not intro and (score<6 or (c.personality=="reserved" and score<14)) then return false end
  local quiet=math.max(90,linger[c.personality]-math.floor(score*.45))
  if s.clock-math.max(c.lastText or -1000,a.lastIncoming or -1000,c.smsSince or -1000)<quiet then return false end
  local used=0
@@ -1783,10 +2265,15 @@ function Texts.initiate(s,minute,rand,modern)
  if not s.helloAt then s.helloAt=s.clock+choose(90,180,rand);return end
  if s.clock<s.helloAt or minute<(s.helloMinute or 0) then return end
  s.helloAt=s.clock+choose(20,40,rand)
- local pick,total=nil,0
+ local pick,total,best=nil,0,0
  for _,id in ipairs(s.contacts) do
   local c=s.profiles[id]
   if not canOpen(s,c,minute) then continue end
+  -- Apply this only after the normal quiet hours, relationship and pacing checks.
+  -- Preserve the existing weighted selection among equally eligible contacts.
+  local priority=if Packs.replaces(s) then Packs.priority(c) else 0
+  if priority<best then continue end
+  if priority>best then pick=nil;total=0;best=priority end
   local weight=math.max(1,380-cadence[c.personality]+(c.friendship or 0)+(c.trust or 0)+(c.memory and c.memory.score or 0))
   total+=weight
   if not pick or rand()*total<weight then pick=c end

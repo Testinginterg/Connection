@@ -36,8 +36,11 @@ local function allowed(j,d)
  if not j.token and not j.meetingOnly then return true end
  return d.partner and d.partner.authorized and d.partner.authorized(j,d)==true
 end
+local function pauseCheck(j,d)
+ if d.partner and d.partner.pauseCheck then d.partner.pauseCheck(j) end
+end
 local function authority(j,d,dt)
- if d.permit and d.permit(j)~=true then return nil end
+ if d.permit and d.permit(j)~=true then pauseCheck(j,d);return nil end
  if not j.token and not j.meetingOnly then return true end
  if not d.partner or not d.partner.check then return nil end
  return d.partner.check(j,d,dt)
@@ -440,9 +443,9 @@ end
 function Hangout.tick(j,dt,d)
  if not j or j.ended then return "cancelled",j and j.reason or "Hangout unavailable." end
  if not d or d.me~=j.me or d.blocked then return close(j,"Hangout interrupted.") end
- if d.paused then setPhase(j,"suspended");return end
+ if d.paused then pauseCheck(j,d);setPhase(j,"suspended");return end
  if not same(j,d) then return close(j,"That contact is no longer available.") end
- if d.suspended then setPhase(j,"suspended");return end
+ if d.suspended then pauseCheck(j,d);setPhase(j,"suspended");return end
  dt=if number(dt) then math.min(1,dt) else 0
  if dt<=0 then return end
  local own=authority(j,d,dt)
@@ -574,6 +577,12 @@ function Hangout.tick(j,dt,d)
   if d.interrupt and (j.scene or j.exchange) then d.interrupt(j,d) end
   setPhase(j,"waiting");return
  end
+ -- Pair movement and native handovers own the foot task, never the safety or ride logic.
+ if j.motion then
+  setPhase(j,if r>2.7 then "following" else "together")
+  if j.motion=="walk" and r<=4.5 and j.kind=="hangout" then return together(j,dt) end
+  return
+ end
  if j.formation and (j.scene or j.exchange or j.dateWorld) then d.partner.detach(j,d,"activity") end
  if d.mingle and not j.formation and (j.relaxed or j.dateWorld) then
   local ok,busy=pcall(d.mingle,j,d,r,dt)
@@ -591,13 +600,15 @@ function Hangout.tick(j,dt,d)
  local native=false
  if d.partner and j.token and not j.meetingOnly and not j.scene and not j.exchange then
   native=d.partner.walk(j,d,r)
+  if j.controlLost then return close(j,"Companion ownership changed.") end
   if j.formation and j.formation.pending then setPhase(j,"waiting");return end
  end
  -- No constant retasking in formation. A short lateral walk is the fallback.
  if not native and r>2.7 and j.t>=j.nextWalk then
   j.nextWalk=j.t+(if j.token then 2.85 else 2.25)
   task(j,d,"TASK::TASK_FOLLOW_TO_OFFSET_OF_ENTITY","h,h,v3,f32,i32,f32,b,b,b,b,b->",
-   me,1.15,-0.35,0,if r>7 then 1.85 else 1.15,2600,1.15,false,false,false,false,false)
+   me,if j.token and not j.meetingOnly then 1.9 else 1.15,
+   if j.token and not j.meetingOnly then -0.8 else -0.35,0,if r>7 then 1.85 else 1.15,2600,1.15,false,false,false,false,false)
  end
  setPhase(j,if r>2.7 then "following" else "together")
  if not j.meetingOnly and r<=4.5 and j.kind=="hangout" then return together(j,dt) end

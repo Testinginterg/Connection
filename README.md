@@ -1,44 +1,53 @@
 # Connection
 
-**2.9.6 preview · Meetup patch p1 · GTA VI single-player · VISE Luau**
+**2.9.10-preview · GTA VI single-player · VISE Luau**
 
-Meet someone on the street, exchange numbers or find a match in **Plenty of Flakes**. A contact can start a conversation, remember a detail from an earlier exchange and make plans with you. The phone and street menus share the same contact and relationship history.
+Meet someone in free roam, exchange numbers or swipe through **Plenty of Flakes**. Take a walk together, offer them a drink and see what they text you about later. The phone and street menus share the same contact and relationship history.
 
-[Download the project ZIP](https://github.com/Testinginterg/Connection/archive/refs/heads/main.zip) · [Installation and troubleshooting](docs/INSTALL.md) · [Controls and first meetup](docs/INSTALL.md#meet-someone) · [Write a conversation](docs/CONVERSATIONS.md) · [Writers’ references](docs/Connection-Dialogue-References.md)
+[Download the project ZIP](https://github.com/Testinginterg/Connection/archive/refs/heads/main.zip) · [Install or update](docs/INSTALL.md) · [Controls](docs/INSTALL.md#companion-controls) · [Write a conversation](docs/CONVERSATIONS.md) · [Writers’ references](docs/Connection-Dialogue-References.md)
 
-## Meetup fix for 2.9.6
+## First outing
 
-If a contact never appears near a shop, install the latest `scripts/lib/connection_arrival.luau`. On a complete 2.9.6 installation this is the only changed runtime file. The new search can place your contact on a clear, level sidewalk near an entrance when the ordinary path points too far away. An existing reservation can resume without sending another invitation.
+1. Install [VISE](https://github.com/letilav0/VISE) with Luau and native support. Install [Phone Kit](https://github.com/dazacode/phone-kit) for the app. Scheduled meetups need NPC Director, World Nav and tracked actor support. Check the [dependency list](docs/INSTALL.md#what-you-need).
+2. Close the game, back up your Connection files and save, then merge the entire `scripts` folder into the game folder. Update the script, libraries and phone app together. Keep other mods in place.
+3. Enter free roam as Jason. Look for `[Connection] v2.9.10-preview ready.` in `vise.log`. Open **Plenty of Flakes → Discover**, or [greet someone twice](docs/INSTALL.md#meet-someone) on foot.
+4. Open **Chats → contact → Plans** and arrange a hangout. After acceptance, set the waypoint. **Waiting at venue** means the contact is there. **Ready to join** means you can start. Close the phone and approach them on foot. See [Make plans](docs/INSTALL.md#make-plans).
 
-## Start playing
+## Try these with your companion
 
-1. Install [VISE](https://github.com/letilav0/VISE) with its Luau and native support. Install [Phone Kit](https://github.com/dazacode/phone-kit) for the phone app. Scheduled meetups also need **NPC Director**, **World Nav** and tracked actor support. See the [dependency checklist](docs/INSTALL.md#what-you-need) before copying files.
-2. With the game closed, back up any existing Connection files and saves. Merge only this project's `scripts` directory into the game folder. Keep the other mods in place.
-3. Start free roam as Jason. Check `vise.log` for `[Connection] v2.9.6-preview ready.` Open **Plenty of Flakes → Discover**, or focus on an eligible pedestrian and greet them twice.
-4. In **Chats → contact → Plans**, arrange a hangout. Wait for acceptance, set the waypoint, then close the phone and approach on foot. See [Make plans](docs/INSTALL.md#make-plans) for arrival conditions, how to resume an old plan and how to end an outing.
+| Action | How to use it |
+| --- | --- |
+| Walk hand in hand | With both characters’ hands empty, walk beside your companion. Release focus and hold **R2 / RT**. Release to let go. A match, 55 relationship points and their agreement are required. |
+| Give an item | Hold an eligible item, focus on your active companion with **L2 / LT** and use **Give drink** or **Give item**. When the fallback hint appears, press **D-pad Right / G** while focused. The game must permit the handover. |
+| Hold hands while standing | Stop together and choose **Hold hands** in Plans or Activities. This separate scene requires a compatible OStimGTA bridge and animation. |
+| Talk about the outing | Return to **Messages** after the outing. Up to two available **Shared moment** topics appear ahead of your usual choices. Your contact can also bring one up first. |
 
-## What's in this preview
+See [Companion controls](docs/INSTALL.md#companion-controls) for positioning, safety checks and ways to end an interaction.
 
-- **70 branching topics** across seven relationship tiers, from Greetings to Soulmates. Both Jason and the contact can start exchanges. Messages can be up to 255 characters.
-- **Persistent contacts** with personality, interests, relationship changes, conversation history and callbacks to earlier milestones.
-- **Meetup actors** for eligible contacts. The mod can create a temporary actor with the contact's model near the agreed location, without moving the original pedestrian. Story, mission and protected characters have additional restrictions. The outfit can differ.
-- **An offline editor** with a playable example, editable JSON and a validator. No Python installation is needed for normal gameplay.
+## Conversations in this release
 
-The public build includes Connection's scripts and phone assets. Other mod packages, local compatibility patches, dance and animation bridges, scene inventories, portraits and saves are excluded. Perpetuity Extended, Dance With Me and OStimGTA are optional. See [optional features](docs/INSTALL.md#optional-features) for what those integrations require.
+- **70 branching topics** cover seven relationship tiers, from Greetings to Soulmates. Jason and the contact can both start an exchange. Each text can contain up to 255 characters.
+- Each original topic combines five openings with ten follow-ups per personality. That gives **50 possible NPC opening messages per topic and personality**, or 17,500 combinations across five personalities. The branching choices are shared across the openings.
+- **26 shared moment conversations** draw on up to six recent interactions per contact. They include 130 personality-specific openings. An earlier meetup, a dance or a ride can become the subject of a later text. Availability depends on what happened, the current mood and the thread already in progress.
+- The [conversation guide](docs/CONVERSATIONS.md) explains where the stories, opener variations and shared moments live. Open [Studio.html](authoring/Studio.html) from the extracted folder to try a conversation offline. Python is only needed to build changes.
 
-Offline tests cover dialogue paths, saved state and simulated meetup behavior. Live actor placement, traffic, passenger behavior and cooperation with other mods can vary by installation. When reporting a problem, include the version, the action you took and the relevant redacted log lines. Keep saves, personal message history and photos private.
+To read all 26 shared conversations and the 22 rules for referring back to earlier stories, open [Shared-moments.json](authoring/Shared-moments.json) or follow [Export the shared conversations](docs/CONVERSATIONS.md#export-the-shared-conversations).
 
-## Write a conversation
+## Changes since 2.9.6
 
-Open [Studio.html](authoring/Studio.html) **from the extracted folder** in your browser. Try the sample from either side, choose a path and export a JSON file. Follow the [author guide](docs/CONVERSATIONS.md) to add the example as topic 71 or write your own.
+| Preview | What changed |
+| --- | --- |
+| 2.9.7 | Personality-specific opening messages rotate. A new app match can break the ice after a quiet period. |
+| 2.9.8 | Plans separates a booking from a confirmed arrival. The companion checks group membership again after interruptions, gives the player more walking room and pauses commands when ownership is uncertain. More replies refer to earlier milestones. |
+| 2.9.9 | Eligible dates and hangouts gained a stationary handholding offer, with a way to cancel a request or let go. |
+| 2.9.10 | Adds walking hand in hand, focused item handovers and text branches based on recent shared moments. |
 
-To check the original kit with Python 3.10 or later, run these commands from the project root.
+## Compatibility and reporting issues
 
-```powershell
-py authoring/build.py --check
-py authoring/test_build.py
-```
+The project includes Connection scripts, conversation data, the phone app and the offline author kit. Install external mods separately. Perpetuity Extended, Dance With Me and OStimGTA are optional. Their compatibility patches, animation bridges, scene collections, personal photos and saves are outside this package. See [optional features](docs/INSTALL.md#optional-features).
+
+This is a preview. Offline checks can exercise conversation logic and simulated actor states. They cannot establish how a specific skeleton, venue, traffic situation or mod combination behaves in your game. If you report an issue, include the version, what you did, what Plans showed and the relevant redacted log lines. Keep saves, private messages and portraits out of public reports.
 
 ## Credits and licensing
 
-Connection's original code and writing are available under the [MIT license](LICENSE). See [Credits](docs/CREDITS.md) for map data attribution and external projects.
+Connection’s original code and writing are available under the [MIT license](LICENSE). See [Credits](docs/CREDITS.md) for map data attribution and external projects.

@@ -179,7 +179,7 @@
     return a && typeof a === 'object' && a.id && a.phase !== 'ended' ? a : null;
   }
   function canRegroup(a, id) {
-    return !!a && a.id === id && (a.kind === 'hangout' || a.kind === 'drive') &&
+    return !!a && a.checking !== true && a.id === id && (a.kind === 'hangout' || a.kind === 'drive') &&
       typeof a.relaxed === 'boolean' && !['boarding', 'riding', 'driving', 'leaving', 'ended'].includes(a.phase);
   }
   function leisureLabel(a) {
@@ -214,16 +214,61 @@
     return c.planPending ? 'Invitation pending' : '';
   }
   function hasCompanionStatus(a) {
-    return section === 'plans' && a && a.id === selected && !!cleanText(a.companion);
+    return section === 'plans' && a && a.id === selected && (a.checking === true || !!cleanText(a.companion));
   }
   function waitCommand(a,c) {
-    if (!a || a.id !== c.id || !cleanText(a.token) || a.canWait !== true ||
+    if (!a || a.checking === true || a.id !== c.id || !cleanText(a.token) || a.canWait !== true ||
         typeof a.waiting !== 'boolean' || c.danceActive === true) return null;
     return a.waiting ? 'resume' : 'wait';
   }
+  // A request is distinct from a confirmed hold. Only the coordinator can
+  // advance it. Let the player cancel or release even when a new offer is blocked.
+  function handAction(a,c) {
+    if (!a || a.id !== c.id || !cleanText(a.token)) return null;
+    if (a.handState === 'invited') return {label:'Cancel request',verb:'release',hint:'Request pending'};
+    if (a.handState === 'holding') return {label:'Let go',verb:'release',hint:'Holding hands'};
+    if (a.handState !== 'off' || (a.kind !== 'hangout' && !dateOf(a))) return null;
+    const ready = a.canHold === true && a.checking !== true && c.danceActive !== true;
+    return {label:'Hold hands',verb:ready ? 'hold' : null,hint:ready ? 'Offer your hand' : 'Unavailable right now'};
+  }
+  function validCompanionAction(a,c,verb) {
+    if (verb === 'hold' || verb === 'release') return handAction(a,c)?.verb === verb;
+    return (verb === 'wait' || verb === 'resume') && waitCommand(a,c) === verb;
+  }
+  function handPanel(c,a) {
+    const item = handAction(a,c);
+    if (!item) return;
+    const token = a.token, stage = a.handState;
+    const panel = node('div','companionControl handControl');
+    panel.setAttribute('role','group');
+    panel.setAttribute('aria-label','Handholding');
+    const line = node('span','companionStatus handStatus');
+    line.setAttribute('id','handStatus');
+    line.setAttribute('role','status');
+    line.setAttribute('aria-atomic','true');
+    const control = action(item.label,'companion',[c.id,token,item.verb || 'hold'],'',!item.verb);
+    control.setAttribute('aria-describedby','handStatus');
+    const send = control.onclick;
+    control.onclick = () => {
+      const current = running();
+      if (!item.verb || section !== 'plans' || profile !== c || selected !== c.id || !main.contains(control) ||
+          current?.token !== token || current.handState !== stage || !validCompanionAction(current,c,item.verb)) return;
+      send();
+    };
+    panel.append(line,control);
+    main.append(panel);
+    function paint(current) {
+      const text = cleanText(current.handHint) || item.hint;
+      if (line.textContent !== text) line.textContent = text;
+      if (status.textContent === text) status.textContent = '';
+    }
+    paint(a);
+    return paint;
+  }
   function companionPanel(c,a) {
+    const paintHand = handPanel(c,a);
     const command = waitCommand(a,c);
-    if (!command && !hasCompanionStatus(a)) return;
+    if (!command && !hasCompanionStatus(a)) return paintHand;
     const panel = node('div','companionControl');
     const label = node('span','companionStatus');
     label.setAttribute('role','status');
@@ -243,7 +288,8 @@
     }
     main.append(panel);
     function paint(current) {
-      const text = cleanText(current.companion);
+      if (paintHand) paintHand(current);
+      const text = current.checking === true ? 'Checking companion' : cleanText(current.companion);
       label.hidden = !text || text === cleanText(current.date?.status) ||
         (current.date && text === dateState(current.date)) || false;
       panel.hidden = label.hidden && !command;
@@ -254,16 +300,18 @@
     return paint;
   }
   function activityLine(a) {
+    if (a.checking === true) return (a.name || 'Companion') + ' / Paused';
     if (dateOf(a)) return (a.name || 'Companion') + ' / ' + dateState(a.date);
     const progress = Math.max(0,Math.min(30,Math.floor(Number(a.progress) || 0)));
     return (a.name || 'Companion') + ' / ' + (hasCompanionStatus(a) ? '' : phaseLabel(a) + ' / ') +
       (a.awarded ? 'Reward earned' : progress + ' of 30 s');
   }
   function sessionHint(a) {
+    if (a.checking === true) return 'Stay nearby and close the phone while your companion rejoins.';
     if (a.waiting === true) return 'Your companion will stay here until you return.';
-    if (a.phase === 'boarding') return 'Close the phone and wait for them to get in.';
+    if (a.phase === 'boarding') return 'Stay parked until your companion is seated.';
     if (a.phase === 'riding' || a.phase === 'driving') return 'Close the phone to continue driving together.';
-    if (a.phase === 'leaving') return 'Close the phone and wait for them to get out.';
+    if (a.phase === 'leaving') return 'Keep the vehicle stopped until your companion is out.';
     if (a.phase === 'separated') return 'Close the phone and move closer to your companion.';
     if (a.phase === 'no_seat') return 'Use a vehicle with a free passenger seat.';
     if (a.phase === 'suspended') return 'Your activity is paused. Return to the game to continue.';
@@ -277,7 +325,7 @@
   async function request(fn, ...args) {
     if (!active || writing) return;
     if (fn === 'companion' && (section !== 'plans' || !profile || selected !== args[0] ||
-        running()?.token !== args[1] || waitCommand(running(),profile) !== args[2])) return;
+        running()?.token !== args[1] || !validCompanionAction(running(),profile,args[2]))) return;
     if (fn === 'regroup' && (section !== 'plans' || selected !== args[0] || !canRegroup(running(), selected))) return;
     const lifetime = session;
     const token = ++revision;
@@ -323,8 +371,8 @@
         external = null;
         if (has(target)) openThread(target);
       }
-      if ((fn === 'activity' || fn === 'startPlan') && dateOf(result.activity) && result.activity.id === selected) section = 'plans';
-      else if (['activity', 'startPlan', 'cancelPlan', 'ask', 'invite'].includes(fn)) section = 'chat';
+      if (fn === 'startPlan' || (fn === 'activity' && result.activity?.id === selected && result.activity.phase !== 'ended')) section = 'plans';
+      else if (['activity', 'cancelPlan', 'ask', 'invite'].includes(fn)) section = 'chat';
       if (mutation || !state || result.status !== state.status) statusOwner = selected;
       state = result;
       if (fn === 'backend') {
@@ -920,7 +968,7 @@
   }
   function updateArrival(c) {
     if (!arrivalRow || !main.contains(arrivalRow)) return;
-    const text = arrivalText(c);
+    const text = section === 'plans' && c.canJoin === true && !pinVeto(c) && c.meeting?.open ? '' : arrivalText(c);
     arrivalRow.hidden = !text;
     arrivalRow.className = c.canJoin === true && !pinVeto(c) && c.meeting?.open ? 'arrival ready' : 'arrival';
     if (arrivalRow.textContent !== text) arrivalRow.textContent = text;
@@ -1135,7 +1183,7 @@
       main.append(node('p','prompt',[memory,recent].filter(Boolean).join(' / ')));
     }
     const plan = planSummary(c);
-    if (!datePage && !hasCompanionStatus(running()) && (plan || c.dateAccepted)) {
+    if (!datePage && !(section === 'plans' && c.plan && c.meeting) && !hasCompanionStatus(running()) && (plan || c.dateAccepted)) {
       const pending = [c.dateAccepted && !onDate && !c.meeting?.date ? 'Date accepted' : '', plan];
       main.append(node('p', 'pending', pending.filter(Boolean).join(' / ')));
     }
@@ -1152,6 +1200,10 @@
       main.append(switcher);
       timeline(c, entries);
       return;
+    }
+    if (section === 'plans') {
+      main.append(switcher);
+      return plans(c);
     }
     const log = node('div', 'messages');
     if (section === 'chat') threadUi = {log,syncPages};
@@ -1228,8 +1280,7 @@
         if (pin) log.scrollTop = limit();
         syncPages();
       });
-    } else if (section === 'chat') chat(c);
-    else plans(c);
+    } else chat(c);
     // Preserve touch scrolling and expose history controls to the PhoneKit D-pad.
     pages.hidden = true;
     pages.hidden = log.scrollHeight <= log.clientHeight;
@@ -1267,13 +1318,16 @@
         ? {...x.activity, progress:null, date:{...x.activity.date, status:null}} : x.activity;
       // Only captions and progress can change in place. Ownership, permission,
       // waiting, interaction tickets and control availability still trigger redraw.
+      // A hint can change while navigating the date choices. Preserve focus,
+      // but rebuild the controls whenever the state, permission or token changes.
+      if (paintCompanion && session?.handState) { session = {...session}; delete session.handHint; }
       if (hasCompanionStatus(session)) {
         session = {...session,companion:true,progress:null,phase:canRegroup(session,c.id),leisure:null};
       }
       return JSON.stringify([x.dialogue,x.tierName,x.bio,x.interests,x.discoveries,x.discoveryCount,x.unlock,x.photo,x.photoExact,x.personality,x.name, x.messages, x.suggestions, x.branches, x.branchPending, x.pendingReply,
         x.memoryScore, x.lastInteraction, x.lastGrade, x.history, dayOf(x.gameMinute), x.meeting,
-        skipHint ? null : [x.arrivalHint,x.arrivalStage,x.atMeetingPin,x.contactDistance],
-        x.canRepin, x.canJoin, !!(x.meeting && pinVeto(x) && (x.canJoin ?? x.nearby)), x.canWithdraw, skipHint ? null : x.meetingDistance, x.typing, x.planPending, x.pendingCount, x.remainingTexts, x.hourLimited,
+        skipHint ? null : [x.arrivalHint,x.arrivalStage,x.waitingAtVenue,x.atMeetingPin,x.contactDistance],
+        x.canRepin, x.canJoin, !!(x.meeting && canMeet(x)), !!(x.meeting && pinVeto(x) && (x.canJoin ?? x.nearby)), x.canWithdraw, skipHint ? null : x.meetingDistance, x.typing, x.planPending, x.pendingCount, x.remainingTexts, x.hourLimited,
         x.clockReady, x.points, x.plan, session, x.dateAccepted, x.nearby, x.minutesUntilReset, x.canAsk, x.canInvite, x.canHangout, x.canSelfie, x.danceActive]);
     }
     async function refresh() {
@@ -1323,6 +1377,7 @@
           c.arrivalHint = fresh.arrivalHint;
           c.meetingDistance = fresh.meetingDistance;
           c.arrivalStage = fresh.arrivalStage;
+          c.waitingAtVenue = fresh.waitingAtVenue;
           c.atMeetingPin = fresh.atMeetingPin;
           c.contactDistance = fresh.contactDistance;
           if (Math.abs(seconds - before) > 1) c.readyAt = Date.now() + seconds * 1000;
@@ -1561,6 +1616,7 @@
     const b = action(label,fn,args,cls,disabled);
     const execute = b.onclick;
     const stamp = c.meeting?.at;
+    selectionKeys.set(b,JSON.stringify(['plan',stamp,fn,label,args]));
     b.onclick = () => {
       if (active && !writing && main.contains(b) && selected === c.id && profile === c &&
           section === 'plans' && c.meeting?.at === stamp) execute();
@@ -1590,12 +1646,21 @@
   const categories = new Map([['bar','Bar'],['restaurant','Restaurant'],['store','Store'],['home','Safehouse']]);
   const stages = new Map([
     ['walking','On the way'], ['busy','Delayed'], ['blocked','Route blocked'],
-    ['looking','Finding a route'], ['nearby','Finding a path'], ['visible','Waiting'],
+    ['looking','Finding a route'], ['nearby','Finding a path'], ['visible','Waiting for a clear path'],
     ['relocating','Catching up'], ['unconfirmed','Checking location'], ['failed','Unavailable'],
-    ['at_pin','At the venue'], ['summoning','Checking the entrance'], ['unavailable','Unavailable'], ['waiting','Waiting']
+    ['at_pin','Checking position'], ['summoning','Arranging arrival'], ['unavailable','Unavailable'],
+    ['waiting','Locating contact'], ['arrived','Checking position']
   ]);
   const pinVeto = c => c.meeting?.hasPoint === true && c.atMeetingPin === false;
-  const canMeet = c => !pinVeto(c) && (typeof c.canJoin === 'boolean' ? c.canJoin : c.nearby === true);
+  const canMeet = c => !pinVeto(c) && (typeof c.canJoin === 'boolean' ? c.canJoin :
+    c.nearby === true && !c.arrivalStage && typeof c.waitingAtVenue !== 'boolean');
+  function arrivalPhase(c) {
+    if (!c.meeting.open) return 'Scheduled';
+    if (c.canJoin === true && !pinVeto(c)) return 'Ready to join';
+    if (c.arrivalStage === 'busy') return 'Delayed';
+    if (c.waitingAtVenue === true) return 'Waiting at venue';
+    return stages.get(c.arrivalStage) || (c.nearby === true ? 'Nearby' : 'Checking location');
+  }
   function meetingControls(c, busy) {
     const m = c.meeting;
     const expired = !!m.expired;
@@ -1607,9 +1672,9 @@
     const card = node('article','meetCard');
     const header = node('div','meetHead');
     const kind = pickup ? 'Pickup' : m.date ? 'Date' : plansLabel(c.plan);
-    header.append(node('span','',[kind,categories.get(m.category)].filter(Boolean).join(' / ')),
-      node('b','',expired ? 'Expired' : !validTime ? 'Check time' :
-        c.clockReady === false ? 'Clock unavailable' : m.open ? 'Meet now' : 'Scheduled'));
+    const badge = node('b','',expired ? 'Expired' : !validTime ? 'Check time' :
+      c.clockReady === false ? 'Clock unavailable' : !m.open ? 'Scheduled' : ready ? 'Ready' : 'Pending');
+    header.append(node('span','',[kind,categories.get(m.category)].filter(Boolean).join(' / ')),badge);
     const name = node('h2','',venue(m));
     card.append(header,name);
     const windowLabel = [m.day,m.time].filter(Boolean).join(' ') || 'Time unavailable';
@@ -1617,7 +1682,7 @@
     // Older bridges expose a single summary row. Keep that contract when no
     // separate coordinator fields exist, including its live distance updates.
     const modern = () => typeof c.atMeetingPin === 'boolean' || !!c.arrivalStage ||
-      Number.isFinite(c.contactDistance) || categories.has(m.category);
+      typeof c.waitingAtVenue === 'boolean' || Number.isFinite(c.contactDistance) || categories.has(m.category);
     meetingRow = node('p','prompt');
     const you = node('p','meetYou');
     const them = node('p','meetThem');
@@ -1636,9 +1701,8 @@
       const distance = metres(c.contactDistance);
       const pin = !m.hasPoint ? 'No pin' : c.atMeetingPin === true ? 'At the pin'
         : away ? away + ' from pin' : c.atMeetingPin === false ? 'Away from pin' : 'Pin distance unknown';
-      const present = c.canJoin === true && !pinVeto(c) && m.open === true;
-      const phase = present ? 'Arrived' : c.nearby === true ? 'Nearby'
-        : !m.open ? 'Scheduled' : stages.get(c.arrivalStage) || (distance ? '' : 'Awaiting update');
+      const present = ready || (m.open && c.waitingAtVenue === true && c.arrivalStage !== 'busy');
+      const phase = arrivalPhase(c);
       set(you,'You / ' + pin);
       set(them,[c.name,phase,distance && distance + ' from you'].filter(Boolean).join(' / '));
       them.className = present ? 'meetThem arrived' : 'meetThem';
@@ -1649,7 +1713,7 @@
       const kickoff = planAction(c,start,'startPlan',[c.id,c.plan,m.at],'primary',!ready);
       actions.append(kickoff);
       if (m.hasPoint) {
-        const route = planAction(c,'Set waypoint','route',[c.id],ready ? '' : 'primary');
+        const route = planAction(c,'Set waypoint','route',validTime ? [c.id,m.at] : [c.id],ready ? '' : 'primary');
         route.setAttribute('aria-label','Set waypoint for ' + venue(m));
         actions.append(route);
       }
@@ -1667,9 +1731,14 @@
         : busy ? 'Finish dancing first.'
         : c.planPending ? 'Wait for their reply.'
         : !c.canHangout ? 'Reach 15 points to start.'
-        : ready && m.hold ? 'Close your phone and approach on foot to start automatically.' : ready ? 'Choose ' + start + ' and close the phone.'
+        : ready && m.hold ? 'Close the phone to start automatically on foot.' : ready ? 'Choose ' + start + ' and close the phone.'
         : !m.open ? 'Close the phone while you wait for the meeting time.'
         : arrivalText(c) ? ''
+        : c.arrivalStage === 'busy' ? 'Give them a moment. Your plan is saved.'
+        : c.arrivalStage === 'blocked' ? 'Wait at the entrance and leave a clear path.'
+        : ['failed','unavailable'].includes(c.arrivalStage) ? 'Refresh to check their location or cancel to reschedule.'
+        : c.atMeetingPin === true && c.waitingAtVenue === true ? 'Walk up on the same level, in sight, then close the phone.'
+        : c.atMeetingPin === true && c.arrivalStage === 'summoning' ? 'Wait near the entrance while their arrival is confirmed.'
         : !m.hasPoint ? 'Meet in person to start. There is no waypoint.'
         : c.atMeetingPin === true ? 'Wait for ' + c.name + ' to come within sight.'
         : !modern() ? 'Get close to the pin and your contact. They must be in the area to join.'
@@ -1681,10 +1750,13 @@
     paintMeeting();
   }
 
+  function endArgs(a) {
+    return cleanText(a.token) ? [a.id,false,a.token] : [a.id];
+  }
   function showDate(c, a, date) {
     // Actions are valid only on the live contact, from this particular render.
     // Event and scene IDs are opaque capabilities supplied by the coordinator.
-    const busy = c.danceActive === true;
+    const busy = c.danceActive === true || a.checking === true;
     const hasKey = item => !!item && typeof item.id === 'string' && !!item.id.trim();
     const scenes = d => d.scenes == null ? [d.scene] : list(d.scenes);
     const bound = (label, fn, args, cls, disabled) => {
@@ -1692,7 +1764,7 @@
       const send = b.onclick;
       b.onclick = () => {
         const current = running(), live = dateOf(current);
-        if (!live || current.id !== c.id || selected !== c.id || profile !== c || section !== 'plans' || !main.contains(b)) return;
+        if (!live || current.token !== a.token || (fn !== 'cancelPlan' && current.checking === true) || current.id !== c.id || selected !== c.id || profile !== c || section !== 'plans' || !main.contains(b)) return;
         if (fn === 'date' && (args[2] === 'scene' ? !scenes(live).some(x => x?.id === args[1]) : live.event?.id !== args[1])) return;
         send();
       };
@@ -1710,7 +1782,7 @@
     const line = node('p', 'dateStatus');
     line.setAttribute('role','status');
     function paintDate(d) {
-      const caption = cleanText(d.status) || (busy ? 'Dancing together' : 'Close the phone to continue your date.');
+      const caption = a.checking === true ? sessionHint(a) : cleanText(d.status) || (busy ? 'Dancing together' : 'Close the phone to continue your date.');
       if (line.textContent !== caption) line.textContent = caption;
       if (caption === status.textContent) status.textContent = '';
     }
@@ -1718,7 +1790,7 @@
     card.append(line);
     const usedLabels = new Set(), sceneKeys = new Set();
     const event = date.event;
-    if (hasKey(event)) {
+    if (a.checking !== true && hasKey(event)) {
       const offer = node('div', 'dateOffer');
       const label = cleanText(event.label), alternate = cleanText(event.altLabel);
       const heading = cleanText(event.title), detail = cleanText(event.detail) || cleanText(event.hint);
@@ -1741,7 +1813,7 @@
       if (offer.children.length) card.append(offer);
     }
     const choices = node('div','dateScene');
-    for (const scene of scenes(date)) {
+    for (const scene of a.checking === true ? [] : scenes(date)) {
       if (!hasKey(scene) || sceneKeys.has(scene.id)) continue;
       const label = cleanText(scene.label);
       if (!label || usedLabels.has(label)) continue;
@@ -1757,7 +1829,7 @@
     const together = canRegroup(a,c.id);
     const controls = node('div', together ? 'pair dateTools' : 'dateTools');
     if (together) controls.append(bound(a.relaxed ? 'Stay together' : 'Let them mingle','regroup',[c.id],'',busy));
-    controls.append(bound('End date','cancelPlan',[c.id],'',false));
+    controls.append(bound('End date','cancelPlan',endArgs(a),'',false));
     main.append(controls);
     const entries = list(date.history).map(x => cleanText(x) || cleanText(x?.label)).filter(Boolean);
     if (entries.length) {
@@ -1808,7 +1880,15 @@
       const note = ongoing.awarded
         ? 'Reward earned. You can keep spending time together.'
         : 'Progress pauses while the phone is open. Earn one reward after 30 active seconds.';
-      main.append(action(label,'cancelPlan',[id],toggle ? 'wide' : 'primary wide'), hint, node('p','muted',note));
+      const end = action(label,'cancelPlan',endArgs(ongoing),'wide');
+      const send = end.onclick;
+      end.onclick = () => {
+        const current = running();
+        if (section === 'plans' && selected === id && profile === c && current?.id === id &&
+            current.token === ongoing.token && !dateOf(current)) send();
+      };
+      main.append(hint,end);
+      if (ongoing.checking !== true) main.append(node('p','muted',note));
       watchDetail(c,hint,()=>0,null,null,paint && (current => {
         paint(current);
         hint.textContent = sessionHint(current);

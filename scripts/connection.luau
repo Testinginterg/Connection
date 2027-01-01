@@ -276,7 +276,7 @@ function companion.reserved(h)
  if #h==32 and h:match("^%x+$") then h=h:gsub("%x%x",function(x)return string.char(tonumber(x,16))end) end
  if #h~=16 or h==string.rep("\0",16) then return nil end
  local function holds(j)
-  return j and (j.h==h or (j.formation and j.formation.h==h) or (j.rideGuard and j.rideGuard.h==h))
+  return j and (j.h==h or (j.formation and j.formation.h==h) or (j.rideGuard and j.rideGuard.h==h) or (j.spaceGuard and j.spaceGuard.h==h))
  end
  return Arrival.reserved(arrivals,h) or holds(arrivals.bound) or companion.arriving==h
   or holds(meetJob) or holds(activity) or holds(releaseRide) or holds(companion.cleanupJob) or false
@@ -389,7 +389,7 @@ function companion.preflight(c,me,h,seen)
 end
 function companion.permit(j)
  local c=Core.get(state,j.id)
- local h=j.h or (j.formation and j.formation.h) or (j.rideGuard and j.rideGuard.h)
+ local h=j.h or (j.formation and j.formation.h) or (j.rideGuard and j.rideGuard.h) or (j.spaceGuard and j.spaceGuard.h)
  if j.proxy or (c and live[c.id] and live[c.id].proxy) then
   return c and h and j.me==companion.me and j.proxy==arrivals.bound and companion.free(h) and companion.approved(c,j.me,h)
  end
@@ -399,17 +399,21 @@ function companion.permit(j)
   and Memory.control(mem,c,h,j.claimGeneration)
 end
 function companion.finish(j,why)
- if not (j.formation or j.rideGuard) then return end
- if not companion.permit(j) or not companion.partner.detach(j,companion,why) then
-  if j.formation or j.rideGuard then companion.cleanupJob=j;companion.retry=0 end
+ if not (j.formation or j.rideGuard or j.spaceGuard) then return end
+ if not companion.permit(j) or not companion.partner.releaseSpace(j,companion,why)
+   or not companion.partner.detach(j,companion,why) then
+  if j.formation or j.rideGuard or j.spaceGuard then companion.cleanupJob=j;companion.retry=0 end
  end
 end
 local function endActivity(reason)
  if reason~="manual" and releaseRide then
   companion.finish(releaseRide,"release interrupted");releaseRide=nil
  end
+ companion.touch.reset()
  if not activity then return end
- local j=activity;activity=nil;activityTimer=0
+ local j=activity
+ if pendingInvite and pendingInvite.handJob==j then companion.endHand(pendingInvite,false,"Outing ended.") end
+ activity=nil;activityTimer=0
  Beacon.clear(companion.marker)
  if reason~="manual" or not j.ride or j.ended then companion.finish(j,"end") end
  Outing.stop(j,companion)
@@ -480,7 +484,54 @@ local function refreshName(me)
   vise.log("[Connection] existing name resolved "..c.id.." source="..source)
  end
 end
+-- Outing history is private to the exact profile. Only bounded event tags and
+-- serials go into the save. The current outing tracks repeated observations.
+function companion.moment(j,kind)
+ if not j or j~=activity or j.ended or not j.token or j.meetingOnly or not j.h or not companion.bound(j.id,j.h) then return end
+ local c=Core.get(state,j.id)
+ if not c or not c.matched or c.archived or j.controlLost then return end
+ j.observed=j.observed or {}
+ if j.observed[kind] then return end
+ j.observed[kind]=true
+ local book=c.outingMemories
+ if type(book)~="table" or book.profile~=c.id or type(book.events)~="table" then
+  book={profile=c.id,events={}};c.outingMemories=book
+ end
+ local list=book.events
+ local n=0
+ for i=#list,1,-1 do
+  local e=list[i]
+  if type(e)~="table" or type(e.serial)~="number" or e.serial<0 or e.serial%1~=0 or e.serial>9007199254740990
+   or type(e.kind)~="string" then table.remove(list,i)
+  else
+   n=math.max(n,e.serial)
+   if e.kind==kind then table.remove(list,i) end
+  end
+ end
+ if #list>=6 then
+  local index=1
+  for i,e in ipairs(list) do
+   if e.used then index=i;break end
+   if e.kind=="meetup" or e.kind=="greet" then index=i end
+  end
+  table.remove(list,index)
+ end
+ table.insert(list,{serial=n+1,kind=kind})
+ dirty=true
+ vise.log("[Connection] moment "..j.id.." "..kind)
+end
+
+function companion.recordInteraction(c,kind)
+ local j=activity
+ if not j or not c or c.id~=j.id then return end
+ if kind=="greet" or kind=="talk" or kind=="dance" or kind=="hands" or kind=="hug" or kind=="kiss"
+   or kind=="drink" or kind=="sit" or kind=="lean" or kind=="relax" or kind=="socialize"
+   or kind=="pool" or kind=="basketball" or kind=="race" or kind=="drive" then companion.moment(j,kind)
+ elseif kind=="selfie" then companion.moment(j,"photo")
+ elseif kind=="dancefloor" then companion.moment(j,"dance") end
+end
 local function grade(c,kind,score)
+ companion.recordInteraction(c,kind)
  if not c then return end
  local a=live[c.id]
  local h=a and handles[a.h]==c.id and valid(a.h) and model(a.h)==a.model and outfit(a.h)==a.outfit and a.h or nil
@@ -738,12 +789,690 @@ end
 function companion.canWait(j)
  return companion.partner.canWait(j) and not dateEnv.busy()
 end
+-- A request belongs to one live pair. Never persist the scene handle or
+-- borrow a nearby actor. The bridge verifies the clip and both participants.
+function companion.handToken(j)
+ j.token=token()
+ if j.spaceGuard then j.spaceGuard.token=j.token end
+end
+function companion.handSafe(j)
+ if not j or activity~=j or j.ended or j.meetingOnly or j.waiting or j.distress or j.ride or j.enter
+  or j.rideTarget or j.aboard or j.formation or j.rideGuard or j.scene or j.exchange
+  or j.controlLost or companion.blocked or companion.paused or companion.partner.checking(j)
+  or not dateEnv.same(j) or not companion.permit(j) or not companion.partner.authorized(j,companion)
+  or Arrival.danger(j.me,j.h,true) or not unarmed(j.me) or distance(j.me,j.h)>3.5 then return false end
+ for _,h in ipairs({j.me,j.h}) do
+  if safe("PED::IS_PED_ON_FOOT","h->b",h)~=true
+   or safe("PED::IS_PED_GETTING_INTO_A_VEHICLE","h->b",h)~=false
+   or safe("PED::GET_VEHICLE_PED_IS_ENTERING","h,b->h",h,false)~=string.rep("\0",16)
+   or safe("PED::IS_PED_IN_COMBAT","h,h->b",h,string.rep("\0",16))~=false
+   or safe("PED::IS_PED_DEAD_OR_DYING","h,b->b",h,true)~=false then return false end
+ end
+ return safe("PED::IS_PED_FLEEING","h->b",j.h)==false and safe("PED::_IS_PED_INTIMIDATED","h->b",j.h)==false
+  and safe("PED::IS_PED_RESPONDING_TO_THREAT","h->b",j.h)==false
+end
+function companion.handView(j)
+ if not j or activity~=j or j.ended or not j.token or j.meetingOnly or (j.kind~="hangout" and not j.date) then return {} end
+ local q=pendingInvite
+ if q and q.handJob==j then
+  return {handState=if q.active then "holding" else "invited",canHold=false,
+   handHint=if q.active then "Holding hands" elseif q.sent then "Starting the animation" else "Close the phone to continue"}
+ end
+ local c=Core.get(state,j.id)
+ local v={handState="off",canHold=false}
+ if not c or c.matched~=true or dateEnv.score(c)<55 then v.handHint="Unlocks at 55 points"
+ elseif j.handDeclined or (j.date and j.date.declined.hands) then v.handHint="They declined this time"
+ elseif dateEnv.social.hands~=true then v.handHint="OStim hand hold unavailable"
+ elseif (c.lastSocial and dateEnv.clock()-c.lastSocial<25) or (j.date and j.t<j.date.invite) then v.handHint="Give it a moment"
+ elseif (j.date and j.date.work) or dateEnv.busy() or j.waiting then v.handHint="Finish the current activity"
+ elseif not companion.handSafe(j) or not dateEnv.ready(j) then v.handHint="Stop together on foot"
+ elseif safe("PED::IS_PED_MALE","h->b",j.me)==safe("PED::IS_PED_MALE","h->b",j.h) then v.handHint="No matching pair animation"
+ elseif not dateEnv.pair(j) then v.handHint="Stand within 2.5 m on level ground"
+ else v.canHold=true;v.handHint="Offer your hand" end
+ return v
+end
+function companion.queueHand(j,t,agreed)
+ companion.handToken(j)
+ local q={id=j.id,h=j.h,me=j.me,handJob=j,session=j.token,proxy=j.proxy,person=Core.get(state,j.id),
+  by=diagnosticsClock+20,next=0,dateTask=t,agreed=agreed,
+  packet={key=token(),player=hexHandle(j.me),partner=hexHandle(j.h),animation="hands"}}
+ pendingInvite=q
+ vise.log("[Connection] hands "..j.id.." offered")
+end
+function companion.endHand(q,completed,message)
+ if not q or pendingInvite~=q or not q.handJob then return end
+ local j=q.handJob
+ local same=activity==j and not j.ended and j.token==q.session and j.id==q.id and j.h==q.h and j.me==q.me
+  and j.proxy==q.proxy and Core.get(state,j.id)==q.person
+ local ok=completed and same and q.active and q.agreed and q.sent
+ -- Drop the reference before emitting. A synchronous acknowledgement must
+ -- never grade the interaction twice or terminate a subsequent session.
+ pendingInvite=nil
+ if q.sent and not completed and not q.terminal then pcall(vise.events.emit,"connection.ostim.cancel",q.packet) end
+ if same then
+  companion.handToken(j)
+  if q.dateTask then dateEnv.finish(q.dateTask,ok,message)
+  elseif ok and not j.handRemembered then
+   j.handRemembered=true
+   local bonus=not j.highlight and state.clock-(q.person.lastHighlight or -1000)>=300
+   if bonus then j.highlight=true;q.person.lastHighlight=state.clock end
+   grade(q.person,"hands",if bonus then 1 else 0);dirty=true
+  end
+  status=if ok then "Held hands." else message
+ end
+ vise.log("[Connection] hands "..q.id..(if ok then " completed" else " stopped"))
+end
+function companion.handCommand(args)
+ local j=activity
+ if not j or j.id~=args[1] or type(args[2])~="string" or j.token~=args[2] then
+  status="That outing changed.";return
+ end
+ local q=pendingInvite
+ if args[3]=="release" then
+  if q and q.handJob==j and q.session==j.token then companion.endHand(q,false,if q.active then "Let go." else "Offer cancelled.") end
+  return
+ end
+ local v=companion.handView(j)
+ if not v.canHold then status=v.handHint or "Hand holding unavailable.";return end
+ local t
+ if j.date then
+  local d=j.date
+  t={kind="hands",actor=j.h,me=j.me,key=token(),started=true}
+  d.work=t;d.options={};d.recommended=nil;d.offer=nil;d.expires=nil;d.ticket=nil
+  d.status="Offering a hand"
+ end
+ companion.queueHand(j,t,false)
+ status="Close the phone to continue."
+end
+function companion.stepHand(q,me,blocked,phone)
+ local j=q.handJob
+ if blocked or me~=q.me or activity~=j or j.token~=q.session or j.id~=q.id or j.h~=q.h or j.me~=q.me
+  or j.proxy~=q.proxy or Core.get(state,j.id)~=q.person or (q.dateTask and (not j.date or j.date.work~=q.dateTask))
+  or diagnosticsClock>=q.by then
+  companion.endHand(q,false,"Hand hold cancelled.");return false
+ end
+ if not q.sent and phone then return true end
+ if not phone and q.active and not q.terminal then
+  local ok,pressed=pcall(vise.input.pad_just_pressed,"L3")
+  local k,down=pcall(vise.input.just_pressed,71)
+  if (ok and pressed) or (k and down) then companion.endHand(q,false,"Let go.");return true end
+ end
+ if diagnosticsClock<q.next and not q.terminal then return true end
+ q.next=diagnosticsClock+.20
+ if not companion.handSafe(j) or (not q.active and
+    (not dateEnv.ready(j) or not dateEnv.pair(j) or not dateEnv.social.hands)) then
+  companion.endHand(q,false,"Stop close together on level ground.");return false
+ end
+ if q.terminal then
+  companion.endHand(q,q.terminal=="ended",if q.terminal=="cancelled" then "Let go." else "Hand hold ended.")
+  return false
+ end
+ local event="connection.ostim.pump"
+ if not q.sent then
+  local c=q.person
+  if not q.agreed then
+   if not c.matched or dateEnv.score(c)<55 or (c.lastSocial and dateEnv.clock()-c.lastSocial<25) then
+    companion.endHand(q,false,"Offer unavailable.");return false
+   end
+   c.lastSocial=dateEnv.clock();dateEnv.changed()
+   local odds=math.clamp(.72+(dateEnv.score(c)-55)*.008+(c.personality=="outgoing" and .06 or 0),.55,.96)
+   if dateEnv.random()>=odds then
+    j.handDeclined=true;companion.moment(j,"declined")
+    if j.date then j.date.declined.hands=true;j.date.invite=j.t+75 end
+    companion.endHand(q,false,"They declined. Give them space.");return false
+   end
+   q.agreed=true
+  end
+  q.packet.agreed=true;q.sent=true;q.by=diagnosticsClock+15
+  event="connection.ostim.request"
+ end
+ local ok,accepted=pcall(vise.events.emit,event,q.packet)
+ if not ok or accepted==false then companion.endHand(q,false,"Hand holding unavailable.");return false end
+ return true
+end
+function companion.handResult(q,e)
+ if not q.sent or not q.agreed or q.terminal then return end
+ local j=q.handJob
+ if e.state=="active" and not q.active and j==activity and j.token==q.session then
+  q.active=true;q.by=diagnosticsClock+15
+  companion.handToken(j);q.session=j.token
+  status="Holding hands"
+  pcall(vise.gameui.notice,"tip","Holding hands","L3 or G to let go",nil,3)
+  vise.log("[Connection] hands "..j.id.." active")
+ elseif e.state=="ended" or e.state=="failed" or e.state=="cancelled" then q.terminal=e.state end
+end
+function companion.handDate(j)
+ local view=dateEnv.dates.view(j)
+ if view and view.scenes then
+  for i=#view.scenes,1,-1 do
+   if view.scenes[i].label=="Offer your hand" then table.remove(view.scenes,i) end
+  end
+  if view.scene and view.scene.label=="Offer your hand" then view.scene=view.scenes[1] end
+ end
+ return view
+end
+
+-- Each frame supplies two world-space hand targets. The game still owns
+-- locomotion. Stop calling frame to let the native blend the arms back.
+companion.reach=(function()
+ local R={}
+ local ZERO=string.rep("\0",16)
+ -- VISE GET_PED_BONE_COORDS expects signed 32-bit SKEL_* tags.
+ local LH,RH=0xA49BBD43-0x100000000,0xB35ABA83-0x100000000
+ local LS,RS=0x3363E579,0x0295D8F8
+ local function finite(v) return type(v)=="number" and math.abs(v)<1000000 end
+ local function point(x,y,z) return finite(x) and finite(y) and finite(z) end
+ local function sq(x,y,z) return x*x+y*y+z*z end
+ local function forward(d,p)
+  local x,y=d.safe("ENTITY::GET_ENTITY_FORWARD_VECTOR","h->v3",p)
+  if not finite(x) or not finite(y) then return nil end
+  local length=math.sqrt(x*x+y*y)
+  if length<.5 or length>1.1 then return nil end
+  return x/length,y/length
+ end
+ local function relative(d,me,h)
+  local x,y,z=d.pos(me)
+  local u,v,w=d.pos(h)
+  local fx,fy=forward(d,me)
+  if not fx or not point(x,y,z) or not point(u,v,w) then return nil end
+  return (u-x)*fy-(v-y)*fx,x,y,z,u,v,w,fx,fy
+ end
+ -- Select once at the start of a hold. Positive is on the player's right.
+ function R.side(d,me,h)
+  local ok,lateral=pcall(relative,d,me,h)
+  if ok and lateral and lateral<0 then return -1 end
+  return 1
+ end
+ local function bone(d,p,tag)
+  local x,y,z=d.safe("PED::GET_PED_BONE_COORDS","h,i32,v3->v3",p,tag,0,0,0)
+  if point(x,y,z) and (x~=0 or y~=0 or z~=0) then return x,y,z end
+  return nil
+ end
+ local function shoulder(x,y,z,a,b,c,fx,fy,side)
+  local dx,dy=a-x,b-y
+  return c-z>.12 and c-z<.90 and dx*dx+dy*dy<.55*.55 and side*(dx*fy-dy*fx)>.04
+ end
+ local function arm(d,p,part,x,y,z)
+  return d.task("PED::SET_IK_TARGET","h,i32,h,i32,v3,i32,i32,i32->",
+   p,part,ZERO,-1,x,y,z,0,250,250)==true
+ end
+ local function frame(d,me,h,side)
+  if (side~=1 and side~=-1) or not me or not h or me==h or me==ZERO or h==ZERO then return "failed" end
+  local lateral,x,y,z,u,v,w,fx,fy=relative(d,me,h)
+  if not lateral then return "failed" end
+  local dx,dy=u-x,v-y
+  if side*lateral<.48 or side*lateral>1.18 or math.abs(dx*fx+dy*fy)>.45 or math.abs(w-z)>.32 then
+   return "apart"
+  end
+  local gx,gy=forward(d,h)
+  if not gx then return "failed" end
+  if fx*gx+fy*gy<.65 or side*(dx*gy-dy*gx)<.32 then return "apart" end
+  local right=side==1
+  local ax,ay,az=bone(d,me,right and RS or LS)
+  local bx,by,bz=bone(d,h,right and LS or RS)
+  if not ax or not bx then return "failed" end
+  if not shoulder(x,y,z,ax,ay,az,fx,fy,side) or not shoulder(u,v,w,bx,by,bz,gx,gy,-side)
+   or math.abs(az-bz)>.37 then return "apart" end
+  -- Use shoulders, never the previous IK result, to avoid feedback drift.
+  -- Intersect two reach spheres and prefer waist height a little forward.
+  local tx,ty=(ax+bx)*.5+(fx+gx)*.04,(ay+by)*.5+(fy+gy)*.04
+  local ra=.64*.64-sq(tx-ax,ty-ay,0)
+  local rb=.64*.64-sq(tx-bx,ty-by,0)
+  if ra<=0 or rb<=0 then return "apart" end
+  local tz=math.max((az+bz)*.5-.47,az-math.sqrt(ra),bz-math.sqrt(rb))
+  if tz>math.min(az,bz)-.23 then return "apart" end
+  -- The setters return no pose data. Measure the live hands before writing.
+  local px,py,pz=bone(d,me,right and RH or LH)
+  local qx,qy,qz=bone(d,h,right and LH or RH)
+  if not px or not qx then return "failed" end
+  local lengthA,lengthB=sq(px-ax,py-ay,pz-az),sq(qx-bx,qy-by,qz-bz)
+  if lengthA<.12*.12 or lengthB<.12*.12 or lengthA>.90*.90 or lengthB>.90*.90 then return "apart" end
+  local linked=sq(px-qx,py-qy,pz-qz)<=.135*.135 and
+   sq(px-tx,py-ty,pz-tz)<=.16*.16 and sq(qx-tx,qy-ty,qz-tz)<=.16*.16
+  -- Issue the guest side first. Never reach with the player after a refusal.
+  if d.allow(me,h)~=true or not arm(d,h,right and 3 or 4,tx,ty,tz)
+   or d.allow(me,h)~=true or not arm(d,me,right and 4 or 3,tx,ty,tz) then return "failed" end
+  if linked then return "linked" end
+  return "reaching"
+ end
+ function R.frame(d,me,h,side)
+  local ok,result=pcall(frame,d,me,h,side)
+  if not ok then return "failed" end
+  return result
+ end
+ return R
+end)()
+
+-- Connection's L2 action uses the native social handover for the current hand item.
+-- Only the coordinator can admit the two actors. Never detach, create or delete props.
+companion.give=(function()
+ local Give={}
+ local ITEM="TASK::GET_ITEM_INTERACTION_ITEM_ID"
+ local OPTION="TASK::_HAS_SOCIAL_INTERACTION_OPTION"
+ local PASS="TASK::_HANDOVER_ITEM_TO_PED"
+ local OBJECT="TASK::_GET_ITEM_INTERACTION_ENTITY_FROM_PED"
+ local EMPTY=string.rep("\0",16)
+ local tickets=setmetatable({},{__mode="k"})
+ local active
+ local function read(fn,...)
+  if type(fn)~="function" then return nil end
+  local ok,value=pcall(fn,...)
+  if ok then return value end
+  return nil
+ end
+ local function resolved(d,name)
+  local key=read(d.resolve or (vise and vise.native and vise.native.resolve),name)
+  return type(key)=="string" and key~="" and key~="0x0000000000000000"
+ end
+ local function allowed(d,me,h)
+  return type(d)=="table" and me and h and me~=h and read(d.allow,me,h)==true
+ end
+ local function item(d,ped)
+  local id=read(d.safe,ITEM,"h,b->u32",ped,true)
+  if type(id)=="number" and id>=0 and id<4294967295 and id%1==0 then return id end
+  return nil
+ end
+ local function object(d,ped,id)
+  -- Some VISE builds expose only the interaction item ID. Where a prop handle
+  -- exists, also require the very same instance at selection and receipt.
+  if not resolved(d,OBJECT) then return nil end
+  local ref=read(d.safe,OBJECT,"h,u32->h",ped,id)
+  if type(ref)=="string" and #ref==16 and ref~=EMPTY then return ref end
+  return nil
+ end
+ local function held(d,me,h)
+  if not allowed(d,me,h) or type(d.task)~="function" then return nil end
+  local id=item(d,me)
+  if not id or id==0 or item(d,h)~=0 or not resolved(d,PASS) then return nil end
+  -- Option 1 asks the engine about hand items. Carry slots and loot bags use
+  -- a different transaction and are deliberately excluded.
+  if read(d.safe,OPTION,"h,h,i32->b",me,h,1)~=true then return nil end
+  return id,object(d,me,id)
+ end
+ function Give.offer(d,me,h)
+  if active then return nil end
+  local id,ref=held(d,me,h)
+  if not id then return nil end
+  local offer={label="Give to",kind="item",me=me,h=h,item=id,object=ref}
+  tickets[offer]={me=me,h=h,item=id,object=ref}
+  return offer
+ end
+ function Give.start(d,offer)
+  local original=tickets[offer]
+  if active or not original then return nil,"Offer expired." end
+  -- Spend every outstanding prompt once, including if the host throws after
+  -- dispatching a void native. There is no automatic retry of a write.
+  tickets=setmetatable({},{__mode="k"})
+  local me,h=original.me,original.h
+  local id,ref=held(d,me,h)
+  if not id or id~=original.item or ref~=original.object or offer.me~=me or offer.h~=h
+    or offer.item~=id or offer.object~=ref or not allowed(d,me,h) then
+   return nil,"The item or recipient changed."
+  end
+  local job={me=me,h=h,item=id,object=ref,kind="item"}
+  active={job=job,source=original,elapsed=0}
+  if read(d.task,PASS,"h,h,i32->",me,h,1)~=true then
+   active=nil
+   return nil,"Handover unavailable."
+  end
+  return job,"Offering item."
+ end
+ function Give.cancel(job)
+  if active and active.job==job then active=nil end
+ end
+ function Give.tick(d,job,dt)
+  local check=active
+  if not check or check.job~=job then return "failed","No active handover." end
+  local o=check.source
+  if not allowed(d,o.me,o.h) or type(dt)~="number" or not (dt>=0 and dt<math.huge) then
+   Give.cancel(job)
+   return "failed","Handover interrupted."
+  end
+  check.elapsed=check.elapsed+dt
+  local from,to=item(d,o.me),item(d,o.h)
+  -- A disappearing drink, an accepted command, or a missing read is never
+  -- enough. Check that the original recipient has the item and the player lost it.
+  if check.elapsed<=6 and from==0 and to==o.item
+    and (not o.object or object(d,o.h,to)==o.object) and allowed(d,o.me,o.h) then
+   Give.cancel(job)
+   return "given","Item given."
+  end
+  if check.elapsed>=6 or (to and to~=0 and to~=o.item) or (from and from~=0 and from~=o.item) then
+   Give.cancel(job)
+   return "failed","Handover unconfirmed."
+  end
+  return "pending","Offering item."
+ end
+ return Give
+end)()
+
+-- The coordinator supplies the exact focused actor while L2 is held. On every
+-- unfocused or blocked frame it calls drop, even if the last removal failed.
+companion.prompts=(function()
+ local P={}
+ local api,id,actor,caption,tip,tipAt
+ local armed,fired=false,false
+ local function try(fn,...)
+  if type(fn)~="function" then return nil end
+  local ok,value=pcall(fn,...)
+  if ok then return value end
+  return nil
+ end
+ local function helpers()
+  if api then return api end
+  local found=try(require,"prompt_helpers")
+  if type(found)=="table" and type(found.on)=="function" and type(found.pressed)=="function"
+   and type(found.remove)=="function" and type(found.exists)=="function" then api=found end
+  return api
+ end
+ local function clearTip()
+  if tip~=nil then
+   local ui=vise and vise.gameui
+   try(ui and ui.cancel,tip)
+   tip=nil
+  end
+ end
+ local function hint()
+  local clock=vise and vise.time
+  local now=try(clock and clock.clock)
+  if type(now)~="number" or not (now>=0 and now<math.huge) then now=0 end
+  if tipAt and now<tipAt then return end
+  clearTip()
+  tipAt=now+5
+  local ui=vise and vise.gameui
+  local ticket=try(ui and ui.notice,"tip","Connection",caption.."   /   D-pad Right or G",nil,2)
+  if type(ticket)=="number" then tip=ticket end
+ end
+ function P.drop()
+  -- Invalidate input immediately. An orphaned native prompt must never be
+  -- allowed to trigger an action on a different actor, even during a retry.
+  actor,caption,armed,fired=nil,nil,false,false
+  clearTip()
+  tipAt=nil
+  if id~=nil then
+   if try(api.remove,id)~=true and try(api.exists,id)~=false then return false end
+   id=nil
+  end
+  return true
+ end
+ function P.show(h,label)
+  if type(h)~="string" or h=="" or h==string.rep("\0",16) or type(label)~="string" or not label:find("%S") then
+   P.drop()
+   return false
+  end
+  if actor==h and caption==label then
+   if fired then return true end
+   if id==nil then hint();return true end
+   local live=try(api.exists,id)
+   if live==true then return true end
+   if live==false then id=nil end
+  end
+  if not P.drop() then return false end
+  actor,caption=h,label
+  local helper=helpers()
+  local made=try(helper and helper.on,h,label,0,0,0)
+  if type(made)=="number" and made>=0 and made<math.huge and made%1==0 then
+   id=made
+  else
+   hint()
+  end
+  return true
+ end
+ function P.hit()
+  if not actor or fired then return false end
+  local pressed
+  if id~=nil then
+   local ok,value=pcall(api.pressed,id)
+   if not ok then return false end
+   pressed=value==true
+  else
+   local input=vise and vise.input
+   if not input then return false end
+   pressed=try(input.pad_just_pressed,"DPAD_RIGHT")==true or try(input.just_pressed,71)==true
+    or try(input.pad_is_down,"DPAD_RIGHT")==true or try(input.is_down,71)==true
+  end
+  -- Wait for neutral after acquiring a new target. Both keyboard and
+  -- controller feed the same one-shot action, including overlapping presses.
+  if not armed then armed=not pressed;return false end
+  if not pressed then return false end
+  fired=true
+  return true
+ end
+ return P
+end)()
+
+-- Physical interactions share one input owner. All handles, offers and pose
+-- instructions live only on this outing and are checked before each write.
+companion.touch=(function()
+ local T={}
+ local armed,claimed=false,false
+ local held=0
+ local owner=nil
+ local nextProbe=0
+ local empty=string.rep("\0",16)
+ local function log(j,msg)vise.log("[Connection] touch "..j.id.." "..msg)end
+ local function hint(text)pcall(vise.gameui.notice,"tip","Connection",text,nil,3)end
+ local mask={}
+ for _,name in ipairs({"INPUT_ATTACK","INPUT_MELEE_ATTACK_LIGHT","INPUT_MELEE_ATTACK_HEAVY"}) do
+  table.insert(mask,vise.joaat(name))
+ end
+ local drinks={[0x560BCF31]=true,[0x6761F7F5]=true,[0x6BD13AB5]=true,[0xCFC9952A]=true,[0xDE112231]=true}
+ local function trigger()
+  if pad("R2") or pad("RT") then return true end
+  local ok,v=pcall(vise.input.pad_axis,"RT")
+  if not ok or type(v)~="number" then ok,v=pcall(vise.input.pad_axis,"RIGHT_TRIGGER") end
+  return ok and type(v)=="number" and v>.36
+ end
+ local function eligible(j,me)
+  return j and j==activity and j.me==me and not j.ended and not j.meetingOnly and j.token
+   and (j.kind=="hangout" or j.date or j.roadTrip) and not (j.waiting or j.distress or j.ride or j.enter
+    or j.rideTarget or j.aboard or j.rideGuard or j.scene or j.exchange or j.dateWorld or j.controlLost
+    or (j.date and j.date.work) or companion.partner.checking(j))
+   and (j.phase=="together" or j.phase=="following") and companion.bound(j.id,j.h)
+ end
+ local function authority(j,me,h)
+  return j~=nil and j==activity and not j.ended and not j.controlLost and j.me==me and j.h==h
+   and j.token and companion.me==me and companion.bound(j.id,h)
+   and companion.permit(j)==true and companion.partner.authorized(j,companion)
+ end
+ local function upright(h)
+  return safe("PED::IS_PED_ON_FOOT","h->b",h)==true and safe("PED::IS_PED_GETTING_INTO_A_VEHICLE","h->b",h)==false
+   and safe("PED::GET_VEHICLE_PED_IS_ENTERING","h,b->h",h,false)==empty
+   and safe("PED::IS_PED_DEAD_OR_DYING","h,b->b",h,true)==false and safe("PED::IS_PED_IN_COMBAT","h,h->b",h,empty)==false
+   and safe("PED::IS_PED_RAGDOLL","h->b",h)==false and safe("PED::IS_PED_FALLING","h->b",h)==false
+   and safe("PED::IS_PED_SWIMMING","h->b",h)==false
+ end
+ local function check(j,maxDist)
+  return eligible(j,j.me) and distance(j.me,j.h)<=maxDist and unarmed(j.me)
+   and dateEnv.same(j) and companion.inSight(j.me,j.h) and upright(j.me) and upright(j.h)
+   and not Arrival.danger(j.me,j.h,false) and authority(j,j.me,j.h)
+ end
+ local function same(a,me,h)
+  local j=a.j
+  return owner==a and j==activity and j.token==a.token and j.proxy==a.proxy and h==a.h and me==a.me
+   and j.id==a.id and j.h==h and j.me==me and not j.controlLost and not j.ended and companion.bound(a.id,h)
+ end
+ local function begin(j,k)
+  local a={j=j,id=j.id,token=j.token,me=j.me,h=j.h,proxy=j.proxy,kind=k}
+  owner=a
+  a.d={safe=safe,task=companion.task,pos=pos,resolve=N.resolve,
+   allow=function(me,h)
+    if not same(a,me,h) then return false end
+    if a.kind=="walk" then return not j.formation and a.valid==true and authority(j,me,h) and same(a,me,h) end
+    return check(j,if a.job then 4 else 2.6) and same(a,me,h)
+   end}
+  j.motion=k
+  return a
+ end
+ local function clear()
+  companion.prompts.drop()
+  local a=owner
+  owner=nil
+  if not a then return end
+  local j=a.j
+  if a.job then companion.give.cancel(a.job) end
+  j.motion=nil;j.nextWalk=0;j.nextLeisure=j.t+3;j.still=0;j.stuck=nil;j.mark=nil;j.best=nil
+  if a.kind=="walk" then log(j,"released") end
+ end
+ function T.reset()
+  clear();held=0;armed=false;nextProbe=0
+ end
+ local function gift(j,dt)
+  local a=owner
+  if not a or not a.job then return false end
+  local result=companion.give.tick(a.d,a.job,dt)
+  if result=="pending" then return true end
+  if result=="given" and same(a,j.me,j.h) then
+   local k=if drinks[a.job.item] then "giveDrink" else "gift"
+   companion.moment(j,k)
+   local c=Core.get(state,j.id)
+   if c then Progress.record(c,k,0,gameMinute or state.gameMinute);dirty=true end
+   log(j,"confirmed "..k)
+  else log(j,"handoff unconfirmed") end
+  clear();nextProbe=diagnosticsClock+.6
+  return true
+ end
+ local function offer(j)
+  local a=owner
+  if a and a.kind=="walk" then clear();a=nil end
+  if not a and diagnosticsClock<nextProbe then return false end
+  local focus,invalid=nativeFocus(j.me,false,true)
+  if invalid or focus~=j.h then clear();return false end
+  if not a or diagnosticsClock>=nextProbe then
+   nextProbe=diagnosticsClock+.15
+   local item=safe("TASK::GET_ITEM_INTERACTION_ITEM_ID","h,b->u32",j.me,true)
+   if type(item)~="number" or item<=0 or item>=4294967295 or not check(j,2.6) then clear();return false end
+   if not a then a=begin(j,"offer") end
+   local candidate=companion.give.offer(a.d,j.me,j.h)
+   if not candidate or (a.offer and (candidate.item~=a.offer.item or candidate.object~=a.offer.object)) then
+    clear();return false
+   end
+   a.offer=candidate
+  end
+  if not companion.prompts.show(j.h,if drinks[a.offer.item] then "Give drink" else "Give item") then return false end
+  if companion.prompts.hit() then
+   companion.prompts.drop()
+   if not check(j,2.6) or (j.formation and not companion.partner.detach(j,companion,"activity")) then
+    clear();return true
+   end
+   a.job=companion.give.start(a.d,a.offer)
+   if not a.job then clear();nextProbe=diagnosticsClock+.65;return true end
+   j.motion="gift";log(j,"handoff requested")
+  end
+  return true
+ end
+ local function walk(j,dt)
+  local a=owner
+  if a and a.kind~="walk" then clear();return false end
+  if not a then
+   if not armed or not unarmed(j.me) or distance(j.me,j.h)>5 then return false end
+  end
+  if not claimed then
+   claimed=true
+   for _,key in ipairs(mask) do safe("PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",0,key,false) end
+  end
+  held+=dt
+  if not a then
+   if held<.22 then return true end
+   armed=false
+   local c=Core.get(state,j.id)
+   if not c or not c.matched or not check(j,5) then return false end
+   if Core.score(c)<55 then hint("Hold hands unlocks at 55 points.");return true end
+   if j.handDeclined or (j.date and j.date.declined.hands) then return true end
+   if safe("TASK::GET_ITEM_INTERACTION_ITEM_ID","h,b->u32",j.me,true)~=0
+     or safe("TASK::GET_ITEM_INTERACTION_ITEM_ID","h,b->u32",j.h,true)~=0 then return false end
+   if not j.walkAgreed then
+    local odds=math.clamp(.72+(Core.score(c)-55)*.008+(c.personality=="outgoing" and .06 or 0),.55,.96)
+    if dateEnv.random()>=odds then
+     j.handDeclined=true
+     if j.date then j.date.declined.hands=true end
+     companion.moment(j,"declined");log(j,"offer declined");return true
+    end
+    j.walkAgreed=true
+   end
+   if j.formation and not companion.partner.detach(j,companion,"activity") then return false end
+   if not authority(j,j.me,j.h) then return false end
+   a=begin(j,"walk");a.side=companion.reach.side(a.d,j.me,j.h)
+   a.nextMove=0;a.nextCheck=0;a.gap=0;a.link=0
+   log(j,"walking request")
+  end
+  local me,h=j.me,j.h
+  local speed=safe("ENTITY::GET_ENTITY_SPEED","h->f32",me)
+  if not same(a,me,h) or not unarmed(me) or type(speed)~="number" or not (speed>=0 and speed<=2.4)
+    or j.formation or j.ride or j.rideTarget or j.enter
+    or safe("PED::IS_PED_GETTING_INTO_A_VEHICLE","h->b",me)~=false
+    or safe("PED::IS_PED_GETTING_INTO_A_VEHICLE","h->b",h)~=false then clear();return false end
+  if diagnosticsClock>=a.nextCheck then
+   a.nextCheck=diagnosticsClock+.10
+   a.valid=check(j,5) and safe("TASK::GET_ITEM_INTERACTION_ITEM_ID","h,b->u32",me,true)==0
+    and safe("TASK::GET_ITEM_INTERACTION_ITEM_ID","h,b->u32",h,true)==0
+   if not a.valid then clear();return false end
+  end
+  local stateIK=companion.reach.frame(a.d,me,h,a.side)
+  if stateIK=="failed" then clear();return false end
+  if stateIK=="linked" then
+   if a.link==0 then a.startX,a.startY=pos(me) end
+   a.link+=dt;a.gap=0
+   if a.link>=.65 and not a.verified and a.startX and a.startY then
+    local x,y=pos(me)
+    if x and y and (x-a.startX)^2+(y-a.startY)^2>=.16 and authority(j,me,h) then
+     a.verified=true;log(j,"walking contact confirmed")
+     companion.moment(j,"walkHands")
+     if not j.walkRemembered then
+      j.walkRemembered=true;local c=Core.get(state,j.id)
+      if c then Progress.record(c,"walkHands",0,gameMinute or state.gameMinute);dirty=true end
+     end
+    end
+   end
+  else
+   a.link=0;a.gap+=dt
+   if a.gap>=6 then log(j,"reach not confirmed");clear();return false end
+  end
+  if diagnosticsClock>=a.nextMove and (speed>.10 or stateIK=="apart") then
+   a.nextMove=diagnosticsClock+.90
+   if not check(j,5) or not same(a,me,h) or
+    not companion.task("TASK::TASK_FOLLOW_TO_OFFSET_OF_ENTITY","h,h,v3,f32,i32,f32,b,b,b,b,b->",
+     h,me,a.side*.84,0,0,math.clamp(speed+.35,1.12,2.15),1150,.19,false,false,false,false,false) then
+    clear();return false
+   end
+  end
+  return true
+ end
+ function T.tick(me,dt,blocked)
+  local j=activity
+  if not j and not claimed and not owner then companion.prompts.drop();armed=false;held=0;return false end
+  local down=trigger()
+  if not down then claimed=false
+  elseif claimed and not blocked and unarmed(me) and safe("PED::IS_PED_ON_FOOT","h->b",me)==true then
+   for _,key in ipairs(mask) do safe("PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",0,key,false) end
+  end
+  if not j then if owner then T.reset() else companion.prompts.drop() end;armed=false;held=0;return false end
+  if blocked or not eligible(j,me) or (owner and not same(owner,me,j.h)) then
+   T.reset();return false
+  end
+  if owner and owner.job then return gift(j,dt) end
+  if not down then armed=true;held=0 end
+  if focusHeld() then
+   if down then armed=false end
+   return offer(j)
+  end
+  if owner and owner.kind=="offer" then clear() else companion.prompts.drop() end
+  if down then return walk(j,dt) end
+  clear();return false
+ end
+ return T
+end)()
+
 local function activityView()
  local j=activity
  local c=j and Core.get(state,j.id)
  if not c then return false end
- return {id=j.id,name=c.name,kind=j.kind,date=dateEnv.dates.view(j),
-   token=j.token,companion=companion.partner.label(j),canWait=companion.canWait(j),waiting=j.waiting==true,progress=math.floor(j.seconds),relaxed=if j.date and j.date.work then nil else Outing.canToggle(j,c.id),leisure=j.leisure,phase=j.phase or "waiting",awarded=j.awarded==true}
+ local checking=companion.partner.checking(j)==true
+ local hand=companion.handView(j)
+ local view=companion.handDate(j)
+ return {id=j.id,name=c.name,kind=j.kind,date=view,checking=checking,
+   handState=hand.handState,handHint=hand.handHint,canHold=hand.canHold,
+   token=j.token,companion=companion.partner.label(j),canWait=not checking and companion.canWait(j),waiting=j.waiting==true,progress=math.floor(j.seconds),relaxed=if checking or (pendingInvite and pendingInvite.handJob==j) or (j.date and j.date.work) then nil else Outing.canToggle(j,c.id),leisure=j.leisure,phase=j.phase or "waiting",awarded=j.awarded==true}
 end
 local function snapshot()
  local me=player()
@@ -857,12 +1586,19 @@ local function handle(fn,args,inPerson)
   end
   if alarm then result.canJoin=false;result.arrivalStage="busy"
   elseif result.canJoin and c.meeting then result.canJoin=companion.inSight(me,h) end
+  result.waitingAtVenue=false
   if c.meeting and c.plan and result.meeting and not result.meeting.expired then
-   local j=arrivals.bound
+   local j,b=arrivals.bound,companion.booking
+   if not alarm and h and h==companion.arriving and j and j.waitingHere==true
+    and j.c==c and j.m==c.meeting and j.me==me and j.at==c.meeting.at
+    and b and b.world==state and b.c==c and b.m==c.meeting
+    and companion.represents(c,h) and companion.approved(c,me,h) then
+    result.waitingAtVenue=true
+   end
    if alarm then result.arrivalHint=alarm
    elseif companion.wants(c) then
     if not companion.booking or companion.booking.c~=c then result.arrivalHint="Finish your other meetup first."
-    elseif h and j and j.waitingHere then
+    elseif result.waitingAtVenue then
      result.arrivalHint=c.name.." is waiting at "..c.meeting.place..". Walk up and put your phone away to start."
     elseif h and dist<5 then result.arrivalHint="Get on the same level, in sight, and close the phone to start."
     elseif h and dist<math.huge then result.arrivalHint=c.name.." is "..math.ceil(dist).." m away. Walk up to meet them."
@@ -893,10 +1629,20 @@ local function handle(fn,args,inPerson)
   fn="connection.activity"
  end
  if pendingInvite and table.find({"connection.dance","connection.invite","connection.selfie","connection.activity"},fn) then
-  status="A private invitation is in progress.";return snapshot()
+  status=if pendingInvite.handJob then "Let go first." else "A private invitation is in progress.";return snapshot()
  end
  if (pendingDance or dance.job) and table.find({"connection.dance","connection.invite","connection.selfie","connection.activity"},fn) then
   status="Finish the dance invitation first.";return snapshot()
+ end
+ if fn=="connection.companion" and (args[3]=="hold" or args[3]=="release") then
+  companion.handCommand(args);return snapshot()
+ end
+ if pendingInvite and pendingInvite.handJob and (fn=="connection.date" or fn=="connection.companion" or fn=="connection.regroup") then
+  status="Let go first.";return snapshot()
+ end
+ if (fn=="connection.date" or fn=="connection.companion" or fn=="connection.regroup")
+  and activity and companion.partner.checking(activity) then
+  status="Checking companion. Stay nearby.";return snapshot()
  end
  if fn=="connection.date" then
   local c=Core.get(state,args[1])
@@ -906,6 +1652,10 @@ local function handle(fn,args,inPerson)
  if fn=="connection.swipe" then local c=Core.get(state,args[1]);if c and c.source=="app" and not c.attempted then if args[2]==true then local _,msg=Core.offer(state,c,style,math.random,look(player()));status=msg else c.attempted=true;status="Profile skipped." end;dirty=true end end
  if fn=="connection.route" then
   local c=Core.get(state,args[1])
+  local m=c and c.meeting
+  if args[2]~=nil and (type(args[2])~="number" or not m or m.at~=args[2] or c.plan~=m.kind) then
+   status="Plans changed. Check the latest message.";return snapshot()
+  end
   status=Rendezvous.route(c,Core.meeting(c,gameMinute),N.call)
  end
  if fn=="connection.text" then
@@ -922,14 +1672,20 @@ local function handle(fn,args,inPerson)
  end
  if fn=="connection.cancelPlan" then
   local c=Core.get(state,args[1])
-  local token=args[2]
-  if token~=nil and not ((token=="pending" and c and not c.plan and Core.planPending(c)) or
-    (type(token)=="number" and c and c.meeting and token==c.meeting.at)) then
+  local token,session=args[2],args[3]
+  local running=c and activity and activity.id==c.id;local isDate=running and activity.date~=nil
+  if session~=nil then
+   -- A delayed End click cannot cancel a newer plan or another outing with the same contact.
+   if token~=false or type(session)~="string" or session=="" or not running or activity.token~=session then
+    status="Outing changed. Reopen Plans.";return snapshot()
+   end
+  elseif token~=nil and (running or not ((token=="pending" and c and not c.plan and Core.planPending(c)) or
+    (type(token)=="number" and c and c.meeting and token==c.meeting.at))) then
    status="Plans changed. Check the latest message.";return snapshot()
   end
-  local running=c and activity and activity.id==c.id;local isDate=running and activity.date~=nil
   local datePlan=c and c.dateAccepted and c.plan
-  local ok,msg=Core.cancelPlan(c)
+  local ok,msg
+  if not running or (c.plan==activity.kind and not c.meeting) then ok,msg=Core.cancelPlan(c) end
   if ok and not running and companion.booking and companion.booking.c==c then
    companion.booking=nil;companion.arriving=nil;meetJob=nil
    if arrivals.bound and arrivals.bound.c==c then Arrival.cancel(arrivals);companion.unproject() end
@@ -944,7 +1700,11 @@ local function handle(fn,args,inPerson)
   if activity and companion.canWait(activity) and activity.me==player() and companion.permit(activity) and companion.partner.authorized(activity,companion) and not companion.blocked and not companion.paused then
    local ok,note=companion.partner.command(activity,companion,args[1],args[2],args[3])
    status=note
-   if ok then activity.token=token() end
+   if ok then
+    companion.moment(activity,args[3])
+    activity.token=token()
+    if activity.spaceGuard then activity.spaceGuard.token=activity.token end
+   end
   else status="Finish the current activity first." end
   return snapshot()
  end
@@ -991,10 +1751,11 @@ local function handle(fn,args,inPerson)
        companion.arriving=nil
        companion.formationAvailable=companion.config()
        Beacon.clear(beacon);Outing.begin(activity,c);dateEnv.dates.begin(activity,c)
-      if activity.date then
+      if activity.date or kind=="hangout" then
        dateEnv.social={};dateEnv.nextCheck=diagnosticsClock+15;pcall(vise.events.emit,"connection.ostim.status",{})
       end
       c.meeting=nil;meetJob=nil
+      companion.moment(activity,"meetup")
       status=if activity.date then "Date started. Stop together for date ideas." elseif kind=="drive" then "Get in a car with a free passenger seat." else "Stop together to let them mingle."
       vise.log("[Connection] hangout start "..c.id.." "..kind)
      end
@@ -1087,6 +1848,7 @@ vise.events.on("connection.ostim.result",function(e)
  end
  local q=pendingInvite
  if not q or q.packet.key~=e.key then return end
+ if q.handJob then companion.handResult(q,e);return end
  backend=e.message;status=e.message
  if q.dateTask and not q.sent then return end
  if e.state=="active" then q.active=true;q.startedAt=q.startedAt or diagnosticsClock
@@ -1105,6 +1867,7 @@ vise.events.on("connection.ostim.posecheck.result",function(e)
 end)
 local function stepInvite(me,blocked,phone)
  local q=pendingInvite;if not q then return false end
+ if q.handJob then return companion.stepHand(q,me,blocked,phone) end
  if q.special and not q.active and (not phone or q.sent) then
   local c=Core.get(state,q.id)
   if blocked or activity or not c or q.packet.animation~=companion.bonds.unlocked(c)
@@ -1140,18 +1903,66 @@ local function reviewed(c,h,me,topic)
  return Voice.pick(voiceCatalog,topic,Core.dialogueMood(c,topic),model(h),model(me))
 end
 local Actions=require("connection_actions")
+-- Bind the offer to the precise pair and session shown when the list opened.
+function companion.streetHand(c,me,h)
+ local j=activity
+ if not j or not c or not me or not h or j.ended or j.meetingOnly or j.id~=c.id
+  or j.me~=me or j.h~=h or (j.kind~="hangout" and not j.date)
+  or type(j.token)~="string" or j.token=="" or Core.get(state,c.id)~=c then return end
+ local v=companion.handView(j)
+ if not v then return end
+ local label,op
+ if v.handState=="holding" then label="Let go";op="release"
+ elseif v.handState=="invited" then label="Cancel request";op="release"
+ elseif v.handState=="off" and v.canHold==true then label="Hold hands";op="hold"
+ else return end
+ return {label=label,action="hand",op=op,stage=v.handState,job=j,token=j.token,id=c.id,h=h,me=me}
+end
+function companion.streetSelect(row,c,me,h)
+ if not row or row.job~=activity or row.id~=c.id or row.h~=h or row.me~=me then return end
+ local current=companion.streetHand(c,me,h)
+ if not current or current.token~=row.token or current.stage~=row.stage or current.op~=row.op then return end
+ dispatch("connection.companion",{row.id,row.token,row.op},true)
+end
+function companion.streetActions(c,page,returning,ctx,me,h)
+ local items,title,first=Actions.build(c,page,returning,ctx)
+ if page~="activities" and page~="extras" then return items,title,first end
+ local offer=companion.streetHand(c,me,h)
+ if not offer then return items,title,first end
+ -- Keep Dance on the first page and End on the root. Move one movement
+ -- option to More activities in place of the redundant End action there.
+ local main=items
+ if page=="extras" then main=Actions.build(c,"activities",nil,ctx) end
+ if main[3] and main[3].action=="extras" and page=="activities" then
+  items[2]=offer
+ else
+  for i,r in ipairs(items) do
+   if r.action=="cancelPlan" then
+    table.remove(items,i)
+    if page=="activities" then table.insert(items,2,offer)
+    elseif main[3] and main[3].action=="extras" then table.insert(items,1,main[2]) end
+    break
+   end
+  end
+ end
+ if returning then
+  first=1
+  for i,r in ipairs(items) do if r.action==returning then first=i;break end end
+ end
+ return items,title,first
+end
 local function talkMenu(c,page,returning)
  local me=player();local h=liveFor(c.id,me)
  if not h or not unarmed(me) then closeGroup();return end
  local photo=portraitModels[c.model]
- local items,title,first=Actions.build(c,page,returning,{
+ local items,title,first=companion.streetActions(c,page,returning,{
   canWait=companion.canWait(activity),waiting=activity and activity.waiting==true,
-  core=Core,activity=activity,date=if activity and activity.id==c.id then dateEnv.dates.view(activity) else nil,relaxed=if activity and activity.date and activity.date.work then nil else Outing.canToggle(activity,c.id),
+  core=Core,activity=activity,date=if activity and activity.id==c.id then companion.handDate(activity) else nil,relaxed=if activity and activity.date and activity.date.work then nil else Outing.canToggle(activity,c.id),
   leisure=if activity and activity.id==c.id then activity.leisure else nil,clock=state.clock,playerModel=currentPlayer,canJoin=canJoin(c,me),
   canTalk=Voice.available(voice,c.id,diagnosticsClock),
   canPhoto=photo and string.lower(photo)==photo,
   reviewed=function(k)return reviewed(c,h,me,k)end
- })
+ },me,h)
  groupData=c;groupActions=items;groupOpenedAt=diagnosticsClock
  group=panel.open(page,title,items,first,diagnosticsClock)
  if not group then closeGroup();return end
@@ -1185,6 +1996,7 @@ local function updateDance(me,paused,mission,phone)
   local c=Core.get(state,j.id)
   if c then
     c.lastDance=state.clock;dirty=true;j.remembered=true;dateEnv.finish(j.dateTask,true)
+    if (j.ms or 0)>=4000 then companion.recordInteraction(c,"dance") end
     if (j.ms or 0)>=4000 and Core.sharedDance(c,state.clock) then grade(c,"dance",2) end
    end
  end
@@ -1208,6 +2020,7 @@ local function selfieTick(me,dt)
   apply=function(h,bones)
    if distance(me,h)>2.5 or not vise.anim or not vise.anim.pose then return false end
    local ok,res=pcall(vise.anim.pose.set_many,h,bones,{additive=true,weight=0.75,ttl_ms=250})
+   if ok and res==true and activity and activity.h==h and activity.id==selfie.id then companion.moment(activity,"photo") end
    local t=activity and activity.date and activity.date.work
    if ok and res==true and t and t.pose and t.pose==poseKey and t.actor==h then dateEnv.finish(t,true) end
    return ok and res==true
@@ -1246,6 +2059,10 @@ function dateEnv.start(j,t,c)
   if not voice.job then return false,"No voice response available." end
   voice.job.dateTask=t
   return true,"Talking together"
+ elseif k=="hands" then
+  if not companion.handSafe(j) then return false,"Stop together first." end
+  companion.queueHand(j,t,true)
+  return true,"Offering a hand"
  elseif dateEnv.dates.isScene(k) then
   pendingInvite={id=j.id,h=j.h,me=j.me,by=diagnosticsClock+12,next=0,dateTask=t,
    packet={key=token(),player=hexHandle(j.me),partner=hexHandle(j.h),agreed=true,animation=k}}
@@ -1355,7 +2172,7 @@ local function tickStreet(me)
     end
     return
    end
-   local c=groupData;local action=groupActions[answer].action
+   local c=groupData;local selected=groupActions[answer];local action=selected.action
    local returning=if groupActions[answer].label=="Back" then panel.page else nil
    closeGroup(true)
    diagnostic("group selected",action)
@@ -1363,6 +2180,7 @@ local function tickStreet(me)
     elseif action:sub(1,5)=="date|" then
      local op,ticket=action:match("^date|(%a+)|(%x+)$")
      dispatch("connection.date",{c.id,ticket,op},true)
+   elseif action=="hand" then companion.streetSelect(selected,c,me,h)
    elseif action=="dance" then askDance(c,me,h)
    elseif action=="portrait" then
     if queuePortrait(c,h,me,true) then notify("Keep their face in view.") end
@@ -1485,6 +2303,7 @@ local function tickActivity(me,dt)
  if not j then return end
  companion.me=me
  if not companion.permit(j) then
+  companion.partner.pauseCheck(j)
   j.busyTime=(j.busyTime or 0)+dt
   if j.busyTime>=6 then endActivity("ownership unavailable");status="Contact unavailable. Hangout stopped." end
   return
@@ -1506,6 +2325,9 @@ local function tickActivity(me,dt)
   return
  end
  if j.phase~=j.lastPhase then
+  if j.phase=="riding" and j.aboard then companion.moment(j,"ride")
+  elseif j.phase=="separated" then companion.moment(j,"separated")
+  elseif j.phase=="space" and (j.distress or j.ridePanic) then companion.moment(j,"scared") end
   j.lastPhase=j.phase
   vise.log("[Connection] hangout "..j.id.." "..tostring(j.phase).." "..companion.partner.label(j))
  end
@@ -1515,8 +2337,9 @@ local function tickActivity(me,dt)
   j.markerAt=diagnosticsClock+2
  end
  if j.waiting or j.distress or not companion.partner.authorized(j,companion) then return end
- if j.date then
+ if j.date and not j.motion then
   local ok,why=pcall(dateEnv.dates.tick,j,Core.get(state,j.id),dateEnv)
+  if ok and next(j.date.declined) then companion.moment(j,"declined") end
   if not ok then
    diagnostic("date",tostring(why));dateEnv.finish(j.date.work,false,"Date option unavailable.")
   end
@@ -1653,7 +2476,7 @@ local function rendezvousTick(me,dt,blocked,phoneOpen)
    and safe("PED::IS_PED_IN_COMBAT","h,h->b",me,string.rep("\0",16))==false
  end
  local function heldBy(j,c,h)
-  return j and j.id==c.id and (j.h==h or (j.formation and j.formation.h==h) or (j.rideGuard and j.rideGuard.h==h))
+  return j and j.id==c.id and (j.h==h or (j.formation and j.formation.h==h) or (j.rideGuard and j.rideGuard.h==h) or (j.spaceGuard and j.spaceGuard.h==h))
  end
  Arrival.tick(arrivals,dt,{c=selected,me=me,point=b and b.m,pin=true,proxy=true,preload=true,
   blocked=blocked or not gameMinute or storeBlocked or (selected~=nil and not spawnable(selected)),phoneOpen=phoneOpen,
@@ -1803,7 +2626,7 @@ vise.on_tick(function(dt)
   end
   messagesTick(me,quiet)
  end
-  if activity and activity.date and not paused and not mission and not pendingInvite and diagnosticsClock>=dateEnv.nextCheck then
+  if activity and (activity.date or activity.kind=="hangout") and not paused and not mission and not pendingInvite and diagnosticsClock>=dateEnv.nextCheck then
    dateEnv.nextCheck=diagnosticsClock+20;pcall(vise.events.emit,"connection.ostim.status",{})
   end
  if #requestQueue>0 then
@@ -1812,9 +2635,15 @@ vise.on_tick(function(dt)
   for _,e in ipairs(queue) do local ok,val=pcall(dispatch,e.fn,type(e.args)=="table" and e.args or {});pcall(vise.events.emit,"phone_kit.reply",{id=e.id,ok=ok,v=ok and val or "Request failed"}) end
  end
  if paused or mission then Selfie.cancel(selfie) elseif selfie.id then selfieTick(me,dt) end
- local privateBusy=stepInvite(me,paused or mission,phoneOpen)
+ local privateBusy=stepInvite(me,paused or mission or not mo or not pOK,phoneOpen)
  local dancing=updateDance(me,paused,mission,phoneOpen)
  local busy=paused or phoneOpen or mission or selfie.opened or dancing or privateBusy
+ -- A close interaction suppresses street selection only. The outing's normal safety checks still run.
+ local pairOK,pairBusy=pcall(companion.touch.tick,me,dt,busy or not mo or not pOK or group~=nil or
+  voice.job~=nil or gestures.job~=nil or pendingDance~=nil or dance.job~=nil or selfie.id~=nil or street.pin~=nil)
+ if not pairOK then
+  companion.touch.reset();diagnostic("paired controls",tostring(pairBusy))
+ elseif pairBusy then busy=true end
  if busy then
   Gestures.cancel(gestures)
   gate.latched=true;gate.hide=true;resetStreet();Voice.cancel(voice);SpeechScore.clear(speechScore);speechTarget=nil;speechUntil=0;prevPlayerSpeech=false
@@ -1848,8 +2677,16 @@ vise.on_tick(function(dt)
   companion.paused=paused
   companion.blocked=mission
   companion.suspended=not mo or not pOK or phoneOpen or selfie.opened or dancing or privateBusy or group~=nil or voice.job~=nil or gestures.job~=nil or street.pin~=nil or dance.job~=nil
+  -- A skipped sample breaks the consecutive foot checks. Preserve
+  -- the hold until fresh readings confirm the participant and party.
+  -- Greeting, menu and speech suspend movement. Keep personal space covered.
+  if activity and not mission and not paused and mo and pOK and diagnosticsClock>=(activity.spaceNext or 0) then
+   activity.spaceNext=diagnosticsClock+.20
+   companion.partner.space(activity,companion)
+  end
+  if activity and (mission or paused or companion.suspended) then companion.partner.pauseCheck(activity) end
   if (mission or paused or companion.suspended) and activity and (activity.exchange or activity.scene) then Outing.suspend(activity,companion) end
-  if activity and activity.formation and (mission or ((paused or companion.suspended)
+  if activity and activity.formation and (mission or (not activity.formation.recheck and (paused or companion.suspended)
     and not activity.ride and not activity.enter and not activity.rideTarget)) then
    if companion.permit(activity) then companion.partner.detach(activity,companion,"interruption") end
   end
@@ -1896,4 +2733,4 @@ vise.on_unload(function(reason)
  Beacon.clear(beacon);Gestures.cancel(gestures);endActivity("unload");Arrival.cancel(arrivals);companion.unproject();save();cancelInvite();Dance.cancel(dance)
  if reason~="shutdown" then hidePrompt();closeGroup();pcall(Phone.reset,phoneLink) end
 end)
-vise.log("[Connection] v2.9.6-preview ready. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")
+vise.log("[Connection] v2.9.10-preview ready. Walking hand in hand, handovers and shared moments. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")

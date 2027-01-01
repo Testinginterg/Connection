@@ -1,0 +1,1284 @@
+{
+  "release": "2.9.10-preview",
+  "referenceOnly": true,
+  "notes": [
+    "Keep this reference outside Topics. The builder accepts authored topic files only.",
+    "An asterisk matches any successful ending of that exact pair of stock stories."
+  ],
+  "moments": [
+    {
+      "id": "outing.meetup",
+      "title": "When we met up",
+      "jasonOpener": "I was glad to see you when we met up.",
+      "npcOpenerOrReply": {
+        "creative": "Funny how a place looks different once I spot you in it.",
+        "outgoing": "Hey, good seeing you! I almost waved with both hands.",
+        "reserved": "I was a little nervous till I saw you there.",
+        "competitive": "I was trying to spot you first when we met up.",
+        "relaxed": "It was good meeting up. I could feel my shoulders drop a little."
+      },
+      "recall": {
+        "ask": {
+          "say": "What do you notice first when you see me coming?",
+          "reply": "Your walk. Like you've got all day, even if you don't.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "Made my day a little better.",
+          "reply": "Mine too, Jason.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I never know if I'm supposed to wave.",
+          "reply": "A nod works. I'll know you saw me."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "My dad used to tell me to pick up my feet.",
+          "reply": "I like your pace. I can keep up without thinking about it.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Usually I'm just looking out for traffic.",
+          "reply": "Keep doing that part, please."
+        }
+      }
+    },
+    {
+      "id": "outing.talk",
+      "title": "Talking in person",
+      "jasonOpener": "Still thinking about that talk we had when we were out.",
+      "npcOpenerOrReply": {
+        "creative": "I like getting the whole story in person. Even the parts you tell with your hands.",
+        "outgoing": "I could've kept talking to you out there for hours.",
+        "reserved": "It was easier talking in person than I thought it'd be.",
+        "competitive": "I'll give you this. You're better in person than over text.",
+        "relaxed": "I liked our talk. Didn't feel like I had to fill every second."
+      },
+      "recall": {
+        "ask": {
+          "say": "Anything you wanted to tell me but didn't?",
+          "reply": "There's a story about my first job. I need to do the voices for it.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I like hearing your voice.",
+          "reply": "That came through pretty clear, even in a text.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I hope I didn't talk your ear off.",
+          "reply": "I'd have stopped you. We're good."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "Save that for me. I'll do my old boss right back.",
+          "reply": "Deal. Mine used to whisper when he was mad. Scared me half to death.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Can't do voices over text.",
+          "reply": "Exactly. That one's staying in my pocket."
+        }
+      }
+    },
+    {
+      "id": "outing.drink",
+      "title": "That drink",
+      "jasonOpener": "What'd you think of the drink when we were out?",
+      "npcOpenerOrReply": {
+        "creative": "I keep thinking about the last sip of that drink. That's usually when I make up my mind.",
+        "outgoing": "That drink got me thinking about what I'd order next time.",
+        "reserved": "I liked taking my time with that drink.",
+        "competitive": "I've been trying to rank that drink against my usual.",
+        "relaxed": "I could go for another slow drink like that some time."
+      },
+      "recall": {
+        "ask": {
+          "say": "What's your usual when you can't decide?",
+          "reply": "Something cold with way too much lime. I like the sour part.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I liked having a minute to catch up.",
+          "reply": "Yeah, that was the good part for me too.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I'd probably try something different.",
+          "reply": "Plenty to choose from. No harm in that."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I'd steal a wedge. Always squeeze one over my fries.",
+          "reply": "Now I want fries. Thanks for that.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Too sour for me.",
+          "reply": "More lime for me, then."
+        }
+      }
+    },
+    {
+      "id": "outing.giveDrink",
+      "title": "A drink for you",
+      "jasonOpener": "Was that drink I got you a good pick?",
+      "npcOpenerOrReply": {
+        "creative": "Somebody handing me a drink always feels like a little toast. Thanks, Jason.",
+        "outgoing": "Hey, thanks for getting me that drink. Sweet of you.",
+        "reserved": "I meant to say thanks for the drink. I noticed.",
+        "competitive": "You're making a pretty good case for letting you pick the drinks.",
+        "relaxed": "Thanks for the drink. Nice having somebody take care of that for a change."
+      },
+      "recall": {
+        "ask": {
+          "say": "If you were picking one for me, what would you get?",
+          "reply": "Something you'd swear was too sweet and finish before I sat down.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I liked getting it for you.",
+          "reply": "I liked that you thought of me.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I was guessing a little.",
+          "reply": "You can always ask. I'll tell you what I want."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "You got me. Put a little umbrella in there too.",
+          "reply": "Two. You'd spend the whole time opening and closing them.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "I can handle sweet.",
+          "reply": "I'll remember you said that."
+        }
+      }
+    },
+    {
+      "id": "outing.gift",
+      "title": "A little something",
+      "jasonOpener": "Hope you liked what I handed you when we were out.",
+      "npcOpenerOrReply": {
+        "creative": "I keep picturing that little moment when you held something out for me.",
+        "outgoing": "I liked what you gave me, Jason. Thank you!",
+        "reserved": "I wanted to say thanks for what you handed me. I get a little shy about that.",
+        "competitive": "I'll admit it. You caught me by surprise with that little something.",
+        "relaxed": "Hey, thanks for what you gave me. Nice to know you thought of me."
+      },
+      "recall": {
+        "ask": {
+          "say": "You like surprises or would you rather know first?",
+          "reply": "A little warning helps. Otherwise I forget how to make a normal face.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "Just wanted to do something nice for you.",
+          "reply": "You did.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I never know what to get people.",
+          "reply": "You don't have to buy me anything. I like seeing you."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "My face does that too. My sister won't let me open anything on camera.",
+          "reply": "Good. You know why I need a second.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "I'll ask first next time.",
+          "reply": "That'd suit me fine."
+        }
+      }
+    },
+    {
+      "id": "outing.dance",
+      "title": "Our dance",
+      "jasonOpener": "Caught myself thinking about our dance.",
+      "npcOpenerOrReply": {
+        "creative": "I keep replaying our dance like a little clip with the sound off.",
+        "outgoing": "I'd get back out there and dance with you right now.",
+        "reserved": "I didn't think I'd feel that comfortable dancing with you.",
+        "competitive": "I think I could follow your steps a little quicker next time.",
+        "relaxed": "Dancing with you was nice. I quit thinking about my feet for a minute."
+      },
+      "recall": {
+        "ask": {
+          "say": "What's the first song you'd put on for us?",
+          "reply": "Something with a long intro. Gives me time to get my nerve up.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I liked watching you get into it.",
+          "reply": "I was having a pretty good time with you.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I was doing my best to stay off your toes.",
+          "reply": "I've still got all ten. You're okay."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I could use a few bars myself. We could count each other in.",
+          "reply": "We'd get to three and start laughing. I'd like that.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Just give me a beat I can find.",
+          "reply": "One you can feel through the floor. Got it."
+        }
+      }
+    },
+    {
+      "id": "outing.photo",
+      "title": "Our picture",
+      "jasonOpener": "How do you feel about that picture we took together?",
+      "npcOpenerOrReply": {
+        "creative": "I always wonder what somebody else would guess about us from a picture like that.",
+        "outgoing": "We finally got a picture together! I'd be up for a silly one too.",
+        "reserved": "I'm usually the one taking pictures. It was nice being in one with you.",
+        "competitive": "Taking that picture with you made me want another shot at it.",
+        "relaxed": "I'm glad we took a picture together. I forget to do that sometimes."
+      },
+      "recall": {
+        "ask": {
+          "say": "What's your trick for looking natural with a camera in your face?",
+          "reply": "I look at the person next to me right before it goes off.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "Glad we got one together.",
+          "reply": "Me too. A little something to remember.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I'd rather keep it between us.",
+          "reply": "Absolutely. I won't share it."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I'd start smiling if I caught you doing that.",
+          "reply": "That's a good reason to try it again.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "I'd probably blink.",
+          "reply": "Then we take two."
+        }
+      }
+    },
+    {
+      "id": "outing.hands",
+      "title": "Holding hands",
+      "jasonOpener": "I liked holding your hand. How'd that feel for you?",
+      "npcOpenerOrReply": {
+        "creative": "You know what stuck with me about holding hands? How quiet my head got.",
+        "outgoing": "I liked holding hands with you. There, I said it.",
+        "reserved": "I was a little shy about holding hands. It was nice.",
+        "competitive": "Okay, you got me. Holding hands felt good.",
+        "relaxed": "I liked holding your hand. Simple as that."
+      },
+      "recall": {
+        "ask": {
+          "say": "Were you nervous at first too?",
+          "reply": "A little. Mostly wondering if my palm was sweaty.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I'd like to do that again if you want.",
+          "reply": "I like that you asked. I'd like that too.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "We can take it slow.",
+          "reply": "Yeah. That sounds good to me."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "Mine sure was. I almost wiped it on my jeans.",
+          "reply": "That makes two of us. I'm smiling about it now.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "I didn't notice.",
+          "reply": "Good. I'm gonna stop thinking about it."
+        }
+      }
+    },
+    {
+      "id": "outing.walkHands",
+      "title": "Walking hand in hand",
+      "jasonOpener": "I keep thinking about walking with your hand in mine.",
+      "npcOpenerOrReply": {
+        "creative": "I liked how our steps lined up when we walked holding hands.",
+        "outgoing": "I'd go the long way with you if we got to hold hands again.",
+        "reserved": "Walking hand in hand felt a little easier than standing still.",
+        "competitive": "I usually walk too fast. Holding your hand made me want to slow down.",
+        "relaxed": "That walk holding hands felt easy. I liked it."
+      },
+      "recall": {
+        "ask": {
+          "say": "If we took another walk, where would you head?",
+          "reply": "Somewhere near the water. I like seeing the lights on the other side.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I wasn't in any hurry to get there.",
+          "reply": "Me either. That was the nice part.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "Tell me if you ever need a little space.",
+          "reply": "I will. You can tell me too."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I know a spot where the boats look like they're floating in the sky.",
+          "reply": "Now that's a walk I'd make time for.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Long as there's a sidewalk.",
+          "reply": "Fair. I like my feet dry too."
+        }
+      }
+    },
+    {
+      "id": "outing.ride",
+      "title": "Riding together",
+      "jasonOpener": "How'd that ride feel from your seat?",
+      "npcOpenerOrReply": {
+        "creative": "Riding along with you, I kept making up stories about people in the other cars.",
+        "outgoing": "I like having somebody to talk to on a ride like that.",
+        "reserved": "I get pretty quiet on a ride. I'm usually just looking out the window.",
+        "competitive": "Being the passenger takes practice. I keep wanting my own brake pedal.",
+        "relaxed": "It was nice to sit back and let you handle the road for a bit."
+      },
+      "recall": {
+        "ask": {
+          "say": "What kind of passenger were you as a kid?",
+          "reply": "The one with my forehead against the glass, counting yellow cars.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I liked having you along.",
+          "reply": "Thanks for making room for me.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "Let me know if you want me to slow down.",
+          "reply": "I will. Thanks for asking."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I used to count dogs in the back of pickups.",
+          "reply": "That sounds a lot more fun than waiting on a yellow car.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "I'd have been asleep in ten minutes.",
+          "reply": "I never could sleep through a turn."
+        }
+      }
+    },
+    {
+      "id": "outing.hug",
+      "title": "That hug",
+      "jasonOpener": "Can I tell you something? That hug stayed with me.",
+      "npcOpenerOrReply": {
+        "creative": "That hug felt like taking a breath I didn't know I was holding.",
+        "outgoing": "Hey, I liked that hug. Wanted to tell you before I talked myself out of it.",
+        "reserved": "I'm a little awkward with hugs. I liked ours.",
+        "competitive": "You give a pretty good hug, Jason. I'll give you that.",
+        "relaxed": "That hug was nice. I needed a minute like that."
+      },
+      "recall": {
+        "ask": {
+          "say": "Are you much of a hugger usually?",
+          "reply": "Depends on the person. I like knowing I can let go when I'm ready.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I'm glad we had that moment.",
+          "reply": "So am I.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I hope I gave you enough room.",
+          "reply": "You can always check with me. I appreciate it."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I get that. I like meeting you halfway.",
+          "reply": "That's what made it feel good to me.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Your call every time.",
+          "reply": "Thanks. Means a lot."
+        }
+      }
+    },
+    {
+      "id": "outing.kiss",
+      "title": "About that kiss",
+      "jasonOpener": "I've been thinking about our kiss. How're you feeling about it?",
+      "npcOpenerOrReply": {
+        "creative": "I can picture that kiss a lot clearer than anything around us.",
+        "outgoing": "I've got a smile on my face thinking about that kiss.",
+        "reserved": "Still a little shy about saying it, but I liked our kiss.",
+        "competitive": "I was trying to play it cool about our kiss. Didn't last long.",
+        "relaxed": "I'm glad we kissed. I'm happy to take our time too."
+      },
+      "recall": {
+        "ask": {
+          "say": "Can I ask what you were thinking right after?",
+          "reply": "Honestly? I hoped I wasn't grinning too much.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I liked being that close to you.",
+          "reply": "I liked being close to you too.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "No rush to figure out what comes next.",
+          "reply": "Good. I'd like to let it be a nice memory for a bit."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I was hoping you could see me smiling too.",
+          "reply": "I can picture it now. There goes my grin again.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "No such thing as too much.",
+          "reply": "Good to know."
+        }
+      }
+    },
+    {
+      "id": "outing.sit",
+      "title": "A place to sit",
+      "jasonOpener": "I liked when we stopped to sit a while.",
+      "npcOpenerOrReply": {
+        "creative": "Sitting for a bit changed the whole pace of being out with you.",
+        "outgoing": "That little sit down was a good call. I could people-watch all day.",
+        "reserved": "I liked getting to sit for a minute without having to keep moving.",
+        "competitive": "Turns out I can sit still for a bit with the right company.",
+        "relaxed": "That spot where we sat down was just what I needed."
+      },
+      "recall": {
+        "ask": {
+          "say": "What makes a good spot to sit for you?",
+          "reply": "Enough shade to stay a while and a good view of the dogs going by.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I was happy just being there with you.",
+          "reply": "I could tell. Made it easy to stay a bit.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I wasn't sure if you wanted to get moving.",
+          "reply": "I'll tell you when my legs get restless."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I'd make up names for every dog till you told me to quit.",
+          "reply": "I'd help. Big serious ones get tiny names.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Shade's enough for me.",
+          "reply": "I'll take the side with the view."
+        }
+      }
+    },
+    {
+      "id": "outing.lean",
+      "title": "Taking a breather",
+      "jasonOpener": "I keep thinking of you leaning there, taking a minute.",
+      "npcOpenerOrReply": {
+        "creative": "I could've stayed leaning there sketching the whole place in my head.",
+        "outgoing": "I swear I could've leaned there watching people go by all day.",
+        "reserved": "I liked having a minute to lean back and take it all in.",
+        "competitive": "I was trying to look casual leaning there. How'd I do?",
+        "relaxed": "Leaning back for a bit felt good. My feet appreciated it."
+      },
+      "recall": {
+        "ask": {
+          "say": "Is that your favorite way to watch the world go by?",
+          "reply": "Best spot's a little off to the side, where nobody asks if you're waiting for somebody.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "You looked right at home.",
+          "reply": "Good. Felt that way too.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "Wasn't sure if I should give you a minute.",
+          "reply": "I'll ask if I need one to myself."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I'd take the spot beside you. We could pretend to be waiting on each other.",
+          "reply": "Now that'd be a good answer if anybody asked.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "I hate getting asked that.",
+          "reply": "Right? Sometimes I just want to stand there."
+        }
+      }
+    },
+    {
+      "id": "outing.relax",
+      "title": "An easy minute",
+      "jasonOpener": "I liked taking a break while we were out.",
+      "npcOpenerOrReply": {
+        "creative": "That little pause was my favorite part. Felt like somebody turned the volume down.",
+        "outgoing": "That break was a good call. Sometimes I forget to slow down.",
+        "reserved": "I was glad we got a minute to take it easy.",
+        "competitive": "I usually pack way too much into a day. That break did me good.",
+        "relaxed": "Taking it easy for a while suited me just fine."
+      },
+      "recall": {
+        "ask": {
+          "say": "What helps you switch off when you're on your own?",
+          "reply": "I put a record on and turn my phone face down.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "We should leave a little room for that more often.",
+          "reply": "I'd like that. A little time without a plan.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I didn't know if you were getting bored.",
+          "reply": "I know how to tell you if I am."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I'd have to listen to the whole side before I got up.",
+          "reply": "That's my rule too. Even the song I always skip.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "I'd fall asleep.",
+          "reply": "Sometimes that's the idea."
+        }
+      }
+    },
+    {
+      "id": "outing.socialize",
+      "title": "Meeting people",
+      "jasonOpener": "Saw you chatting with somebody while we were out.",
+      "npcOpenerOrReply": {
+        "creative": "I keep thinking how every stranger I talk to has a whole other life to get back to.",
+        "outgoing": "I liked getting to talk to somebody new while we were out.",
+        "reserved": "I surprised myself talking to somebody I didn't know.",
+        "competitive": "Starting a conversation with somebody new felt pretty good.",
+        "relaxed": "It was nice having a little chat with somebody else out there."
+      },
+      "recall": {
+        "ask": {
+          "say": "How do you get a stranger talking?",
+          "reply": "Ask them where they'd eat if they only had ten bucks. Everybody has an opinion.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I like seeing that side of you.",
+          "reply": "I like having room to do my own thing.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "Wasn't sure if I should come over.",
+          "reply": "You can say hi. I'll introduce you if I know their name."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "Now I want your ten dollar answer.",
+          "reply": "Two tacos and a cold soda. Somewhere I can sit outside.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Ten bucks doesn't go far anymore.",
+          "reply": "That's where the good suggestions come in."
+        }
+      }
+    },
+    {
+      "id": "outing.pool",
+      "title": "At the pool table",
+      "jasonOpener": "Still thinking about that game of pool.",
+      "npcOpenerOrReply": {
+        "creative": "I like the whole little ritual around a pool table. Lining it up, chalk on your fingers.",
+        "outgoing": "I'd play pool with you again. I like a game you can talk through.",
+        "reserved": "I liked our game of pool. Gave me something to do with my hands.",
+        "competitive": "I've been working out my next break since we played pool.",
+        "relaxed": "I could spend a whole afternoon around a pool table like that."
+      },
+      "recall": {
+        "ask": {
+          "say": "Who taught you to play?",
+          "reply": "My cousin. Made me practice shooting straight down the table till the ball came right back.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I liked having you across the table.",
+          "reply": "I liked looking up and seeing you there.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I get a little too serious over a game sometimes.",
+          "reply": "Long as we both get to have fun."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "Show me that one sometime. Mine always drifts left.",
+          "reply": "Start with your elbow. I'll show you what I mean.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "I'd get impatient.",
+          "reply": "I did. Got better anyway."
+        }
+      }
+    },
+    {
+      "id": "outing.basketball",
+      "title": "On the court",
+      "jasonOpener": "I liked getting some time on the court with you.",
+      "npcOpenerOrReply": {
+        "creative": "I can still hear that little echo a basketball makes off the ground.",
+        "outgoing": "I'm up for shooting hoops again sometime. That was fun.",
+        "reserved": "I liked having a basketball to pass back and forth for a while.",
+        "competitive": "I've been thinking about a rematch since we left the court.",
+        "relaxed": "I liked just being out there shooting around."
+      },
+      "recall": {
+        "ask": {
+          "say": "What's the shot you always try when nobody's watching?",
+          "reply": "Back to the basket, over my head. I've made it exactly once.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I'd go shoot around with you again.",
+          "reply": "I'd like that. Bring water.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I might need a day for my legs to recover.",
+          "reply": "Take two. My knees won't mind."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I would've paid to see your face when that went in.",
+          "reply": "You would've seen me looking around for a witness.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Once is plenty.",
+          "reply": "It's enough to keep trying."
+        }
+      }
+    },
+    {
+      "id": "outing.race",
+      "title": "That race",
+      "jasonOpener": "I keep running that race back in my head.",
+      "npcOpenerOrReply": {
+        "creative": "That race had me seeing a finish line everywhere I looked.",
+        "outgoing": "I could talk about that race all day. My heart was going!",
+        "reserved": "I got more into that race than I meant to.",
+        "competitive": "I already know what I'd change if we raced again.",
+        "relaxed": "I liked the race. I liked catching my breath after it too."
+      },
+      "recall": {
+        "ask": {
+          "say": "What goes through your head at the start?",
+          "reply": "Mostly trying to guess when to make my move.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I liked seeing you get into it.",
+          "reply": "You bring that out in me a little.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I might sit the next one out.",
+          "reply": "That's fine. No rematch required."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I get impatient and go too early every time.",
+          "reply": "You just gave away your whole strategy, Jason.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "I just go for it.",
+          "reply": "I can see that."
+        }
+      }
+    },
+    {
+      "id": "outing.separated",
+      "title": "Losing sight of each other",
+      "jasonOpener": "We lost each other for a bit. You okay?",
+      "npcOpenerOrReply": {
+        "creative": "When we got separated I kept trying to picture the last place I saw you.",
+        "outgoing": "Hey, I didn't like losing track of you back there. You all right?",
+        "reserved": "I felt a little lost when we got separated.",
+        "competitive": "I thought I knew exactly where you were. Then I lost sight of you.",
+        "relaxed": "Losing each other for a bit threw me off more than I expected."
+      },
+      "recall": {
+        "ask": {
+          "say": "I'm okay. What would make that easier next time?",
+          "reply": "Pick one place to go back to if we get split up.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I'm okay. I'm sorry we lost each other.",
+          "reply": "Thanks for checking in."
+        },
+        "soft": {
+          "say": "I'm okay. Want a little time to yourself?",
+          "reply": "Yeah. I could use a minute."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I'd pick something we can both see from a long way off.",
+          "reply": "Something tall. A sign works."
+        },
+        "close": {
+          "say": "Let's decide when we get there.",
+          "reply": "Okay. Before we head off anywhere."
+        }
+      }
+    },
+    {
+      "id": "outing.scared",
+      "title": "Checking in",
+      "jasonOpener": "Hey, you seemed shaken up. Do you want to talk?",
+      "npcOpenerOrReply": {
+        "creative": "I keep going over that scare in my head. I'd like a little quiet.",
+        "outgoing": "That scared me. I need to catch my breath before we get into it.",
+        "reserved": "I'm still a little shaken up. I don't want to get into the details.",
+        "competitive": "I thought I could shake that scare off quicker. I need some time.",
+        "relaxed": "That rattled me a bit. I'd like to take it easy."
+      },
+      "recall": {
+        "ask": {
+          "say": "Would you rather I check in later or leave it to you?",
+          "reply": "Let me reach out when I'm ready.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "Okay. Take all the time you need.",
+          "reply": "Thanks for hearing me."
+        },
+        "soft": {
+          "say": "I don't know what to say. I'll give you some space.",
+          "reply": "That's enough for now. Thanks."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I hear you. I'll wait for you to get in touch.",
+          "reply": "I appreciate that, Jason."
+        },
+        "close": {
+          "say": "Okay, your call.",
+          "reply": "Thanks."
+        }
+      }
+    },
+    {
+      "id": "outing.wait",
+      "title": "Waiting for me",
+      "jasonOpener": "How was it waiting for me back there?",
+      "npcOpenerOrReply": {
+        "creative": "While I was waiting for you I started imagining where everybody going past was headed.",
+        "outgoing": "Hey, while I was waiting I realized I had no idea how long you'd be.",
+        "reserved": "I was okay waiting for you. Helps to know how long it'll be.",
+        "competitive": "You know what I do when I'm waiting for somebody? Guess how long they'll take.",
+        "relaxed": "I didn't mind waiting a bit. Had a minute to myself."
+      },
+      "recall": {
+        "ask": {
+          "say": "What if I'm not sure how long I'll be?",
+          "reply": "Give me a rough idea. I can decide if I want to stick around.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "Thanks for giving me a minute.",
+          "reply": "Sure. Thanks for checking.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I hope I didn't keep you too long.",
+          "reply": "I can head off if I need to."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "Fair. Your time matters to me too.",
+          "reply": "That helps. I'll do the same for you.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "I can give you a ballpark.",
+          "reply": "That'll do."
+        }
+      }
+    },
+    {
+      "id": "outing.resume",
+      "title": "Back together",
+      "jasonOpener": "Glad you came along again after waiting.",
+      "npcOpenerOrReply": {
+        "creative": "I liked getting back in step with you after that pause.",
+        "outgoing": "Good to be back with you. I thought of three things to tell you while I waited.",
+        "reserved": "I was glad when it was time to join you again.",
+        "competitive": "I was ready to get moving again by the time you came back.",
+        "relaxed": "It was nice getting back together after a little time apart."
+      },
+      "recall": {
+        "ask": {
+          "say": "What was on your mind while we were apart?",
+          "reply": "Food, mostly. I was trying to remember the name of a place that does late breakfast.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "It felt good having you beside me again.",
+          "reply": "I liked being there.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I never know when to give somebody more time.",
+          "reply": "You can ask me. I'll tell you straight."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I'd go a long way for pancakes at the wrong time of day.",
+          "reply": "That's it. They've got the thin ones with the crispy edges.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Now I'm hungry.",
+          "reply": "Same here."
+        }
+      }
+    },
+    {
+      "id": "outing.declined",
+      "title": "Giving you space",
+      "jasonOpener": "I heard you when you said no. I won't push it.",
+      "npcOpenerOrReply": {
+        "creative": "I'd rather leave that where we left it. I don't need to go back over it.",
+        "outgoing": "Hey, I meant it when I said no. I want us to be clear on that.",
+        "reserved": "I don't want to have to explain why I said no.",
+        "competitive": "I made my mind up about that. I'd like you to respect it.",
+        "relaxed": "I'm good leaving that alone. My answer's still no."
+      },
+      "recall": {
+        "ask": {
+          "say": "Understood. Would you like some space too?",
+          "reply": "Yeah. Let me reach out when I'm ready.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "You don't owe me an explanation.",
+          "reply": "Thanks for understanding."
+        },
+        "soft": {
+          "say": "I wasn't sure what to say. I'll leave it there.",
+          "reply": "Okay. Thanks."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I'll leave you be. Take care of yourself.",
+          "reply": "Thanks, Jason."
+        },
+        "close": {
+          "say": "Got it. I'll wait.",
+          "reply": "Okay."
+        }
+      }
+    },
+    {
+      "id": "outing.drive",
+      "title": "Our drive",
+      "jasonOpener": "What stuck with you about our drive?",
+      "npcOpenerOrReply": {
+        "creative": "I kept thinking our drive needed a soundtrack.",
+        "outgoing": "I liked getting out for that drive. I could make a whole day of it.",
+        "reserved": "I liked having some time away from everything on that drive.",
+        "competitive": "I've been trying to think of a better route than the one we took on our drive.",
+        "relaxed": "I liked being out on the road for a while. Cleared my head."
+      },
+      "recall": {
+        "ask": {
+          "say": "If you got to pick the route, where would we end up?",
+          "reply": "Somewhere with a view and a place to get coffee in a paper cup.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I liked having that time with you.",
+          "reply": "Me too. It went by pretty quick.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I might want to stay closer to home next time.",
+          "reply": "A short drive works for me."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I'd take the coast road and stop when we got hungry.",
+          "reply": "I'd be looking for a little place with a hand-painted sign.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Coffee I can do. Can't promise the view.",
+          "reply": "A bench outside is enough."
+        }
+      }
+    },
+    {
+      "id": "outing.greet",
+      "title": "When we said hi",
+      "jasonOpener": "It was good saying hi in person.",
+      "npcOpenerOrReply": {
+        "creative": "Hearing you say hi put a voice to the words on my screen.",
+        "outgoing": "Hey! It was good seeing you out there.",
+        "reserved": "I liked getting to say hi in person.",
+        "competitive": "I'm calling it now. Next time I get to say hi first.",
+        "relaxed": "Glad we got to say hey. Nice seeing a familiar face."
+      },
+      "recall": {
+        "ask": {
+          "say": "Are you usually the first one to say hi?",
+          "reply": "Depends on how sure I am it's the right person. I've waved at a lot of strangers.",
+          "next": "detail"
+        },
+        "short": {
+          "say": "I was glad to see you too.",
+          "reply": "I'm glad you said something.",
+          "effect": "positive"
+        },
+        "soft": {
+          "say": "I never know if I'm catching somebody at a bad time.",
+          "reply": "A quick hello's fine. I'll tell you if I'm in a hurry."
+        }
+      },
+      "detail": {
+        "follow": {
+          "say": "I pretend I'm fixing my hair if they don't wave back.",
+          "reply": "I'm stealing that. Better than standing there with my hand up.",
+          "effect": "positive"
+        },
+        "close": {
+          "say": "Happens to everybody.",
+          "reply": "That's what I tell myself."
+        }
+      }
+    }
+  ],
+  "callbacks": [
+    {
+      "earlier": "tide.g10",
+      "current": "tide.k04",
+      "ending": "porch.detail",
+      "lines": {
+        "creative": "In my version that little goalie dog gets home with a soccer ball twice his size.",
+        "outgoing": "I'd watch a whole movie about that little goalie at the beach. Long as he gets home.",
+        "reserved": "I think I'd have to know that little beach goalie got home too.",
+        "competitive": "Give me that little goalie dog, a win on penalties and a ride home. Roll credits.",
+        "relaxed": "That dog from the beach could just take his ball home. I'd be happy with that ending."
+      }
+    },
+    {
+      "earlier": "tide.g03",
+      "current": "tide.k02",
+      "ending": "house.spoon",
+      "lines": {
+        "creative": "Imagine if I'd gone to all that trouble and all it picked up was that horn playing two notes.",
+        "outgoing": "I'd give that horn player a spoon too. See if we could get a third note out of them.",
+        "reserved": "Funny. I'd miss those two notes on the horn if they went quiet too.",
+        "competitive": "I bet I could get three notes out of that horn with the right spoon.",
+        "relaxed": "Beats listening to those same two notes on the horn all morning."
+      }
+    },
+    {
+      "earlier": "tide.g06",
+      "current": "tide.k03",
+      "ending": "repair.medal",
+      "lines": {
+        "creative": "Think I could rig it so one of those dashboard dancers holds the visor up.",
+        "outgoing": "Next job's putting a little dancer on the dash so you know which truck's yours.",
+        "reserved": "Might put one of those little dancers on my dash too. Make it easy to find.",
+        "competitive": "I could put a dancer on the dash with one zip tie. Bet you I'd finish first.",
+        "relaxed": "All it'd need now is one of those little dancers on the dash."
+      }
+    },
+    {
+      "earlier": "tide.k03",
+      "current": "tide.f01",
+      "ending": "hood.search",
+      "lines": {
+        "creative": "Or I could make a tiny fishing rod out of one of my sun visor zip ties.",
+        "outgoing": "I can bring the zip ties. Look what I did with that visor.",
+        "reserved": "Wish this one was as easy as my zip tie on the sun visor.",
+        "competitive": "Time me. If a zip tie can fix my visor I can get one bolt out.",
+        "relaxed": "I miss the days when a zip tie through a visor was a whole repair."
+      }
+    },
+    {
+      "earlier": "tide.k03",
+      "current": "tide.f01",
+      "ending": "light.trade",
+      "lines": {
+        "creative": "I'm making a little repair manual. Page one is my visor held up with a zip tie.",
+        "outgoing": "I'll trade you the picture for one of my famous zip tie repairs.",
+        "reserved": "Fair's fair. You can take a picture of my zip tie visor.",
+        "competitive": "Still think my zip tie visor's the better photo.",
+        "relaxed": "A zip tie on a sun visor would've been easier to photograph."
+      }
+    },
+    {
+      "earlier": "tide.k02",
+      "current": "tide.f04",
+      "ending": "hum.tune",
+      "lines": {
+        "creative": "Could've been anything that used to crackle out of that radio on the fridge.",
+        "outgoing": "I bet if we could get that kitchen radio going again I'd sing every word.",
+        "reserved": "Might've been something off that old kitchen radio. I'd like that.",
+        "competitive": "Bet I could name it in two notes if it came on that kitchen radio.",
+        "relaxed": "Probably something from the old kitchen radio. Some of those songs stick."
+      }
+    },
+    {
+      "earlier": "tide.k04",
+      "current": "tide.f05",
+      "ending": "*",
+      "lines": {
+        "creative": "All it needed was a wet dog hopping up on the chair. I'd know he was home.",
+        "outgoing": "If a lost dog had come home and jumped in that chair I'd have called it a great movie.",
+        "reserved": "Kept thinking how nice it'd be if a dog came home and curled up in that chair.",
+        "competitive": "Put a lost dog in that chair and he's home. I could get it down to ten seconds.",
+        "relaxed": "Could've had the dog make it home and fall asleep in the chair. That's my kind of ending."
+      }
+    },
+    {
+      "earlier": "tide.k06",
+      "current": "tide.f06",
+      "ending": "*",
+      "lines": {
+        "creative": "Maybe I could put that blue bear in the stands. One friendly face.",
+        "outgoing": "I should bring that big blue bear to the first game. Give everybody a reason to laugh before I bat.",
+        "reserved": "Helps to remember they laughed at the fair too. I still got the bear.",
+        "competitive": "People laughed at my underhand throw too. Then I went home with the bear.",
+        "relaxed": "Might go knock a few bottles over at the fair first. Get my nerve up."
+      }
+    },
+    {
+      "earlier": "tide.k01",
+      "current": "tide.l02",
+      "ending": "curious.warm",
+      "lines": {
+        "creative": "One extra shot for Wednesday and a cup for Mason. Sounds like the start of a pretty good morning.",
+        "outgoing": "I'm gonna yell Mason the next time I see you in line. You better yell Wednesday back.",
+        "reserved": "I'd know which cup to hand you too. Even if it said Mason.",
+        "competitive": "I bet I can spot Mason's cup before you find Wednesday's.",
+        "relaxed": "Wednesday and Mason could split a table while they wait."
+      }
+    },
+    {
+      "earlier": "tide.k01",
+      "current": "tide.l02",
+      "ending": "unsure.warm",
+      "lines": {
+        "creative": "It was the thought of the two of us answering to Wednesday and Mason.",
+        "outgoing": "Wait till I get to call you Mason across a crowded coffee shop.",
+        "reserved": "Still smiling a little, actually. Hi, Mason.",
+        "competitive": "Bet I can get one back. Morning, Mason.",
+        "relaxed": "Helps that I still think of you as Mason sometimes."
+      }
+    },
+    {
+      "earlier": "tide.k01",
+      "current": "tide.l02",
+      "ending": "personal.blunt",
+      "lines": {
+        "creative": "Save me two spots. One under my name and one under Wednesday, just in case, Mason.",
+        "outgoing": "Look at us, Mason. Already on a first name basis and neither one's right.",
+        "reserved": "You're on mine too. Under Jason. Almost put Mason.",
+        "competitive": "Long as I'm ahead of whoever gets your name right on the first try, Mason.",
+        "relaxed": "I'll put you down as Mason on mine."
+      }
+    },
+    {
+      "earlier": "tide.g01",
+      "current": "tide.l08",
+      "ending": "*",
+      "lines": {
+        "creative": "Now I'm picturing a trail of white fingerprints all over one of those pink pastry boxes.",
+        "outgoing": "If you're carrying one of those pink boxes I might ask for a guava pastry first.",
+        "reserved": "I'd probably check my own shirt too if we split one of those pink boxes.",
+        "competitive": "I'd bet a whole pink box of guava pastries you'd check your shirt twice now.",
+        "relaxed": "I'd be just as bad after one of those guava pastries."
+      }
+    },
+    {
+      "earlier": "tide.f01",
+      "current": "tide.r02",
+      "ending": "*",
+      "lines": {
+        "creative": "And I'd trade in that imaginary flashlight for one with fresh batteries.",
+        "outgoing": "I'll bring a real flashlight this time. You can tell me where to point it.",
+        "reserved": "I'd bring a flashlight. A real one this time.",
+        "competitive": "Give me a real flashlight this time and I'll have the spare out before you hang up.",
+        "relaxed": "I'd grab a real flashlight on the way out. Imaginary one's no good at two in the morning."
+      }
+    },
+    {
+      "earlier": "tide.f06",
+      "current": "tide.r04",
+      "ending": "playful.warm",
+      "lines": {
+        "creative": "I can see it now. One swing at a softball and a whole parade in the car.",
+        "outgoing": "You know how I felt about people watching me swing. Funny how much I'd want you there.",
+        "reserved": "Still nervous about missing that softball. A little less with you there.",
+        "competitive": "Even if I miss every softball they throw I'm calling the ride home a win.",
+        "relaxed": "Takes some of the pressure off that first swing at a softball."
+      }
+    },
+    {
+      "earlier": "tide.r02",
+      "current": "tide.i01",
+      "ending": "*",
+      "lines": {
+        "creative": "I want two rings in the middle of the night to mean good news sometimes too.",
+        "outgoing": "You can call twice for the good stuff too. I wanna hear how happy you sound.",
+        "reserved": "You can call twice for this too, you know. I'd pick up.",
+        "competitive": "For that sound I'd try to beat the second call.",
+        "relaxed": "Call twice if I'm asleep. I'd get up for the good news too."
+      }
+    },
+    {
+      "earlier": "tide.r05",
+      "current": "tide.i03",
+      "ending": "*",
+      "lines": {
+        "creative": "A little turn signal clicking in time and I could almost hear you in the next aisle.",
+        "outgoing": "You know what I'd play over the store speakers? You arguing with that turn signal.",
+        "reserved": "I'd settle for a few seconds of you and that turn signal some days.",
+        "competitive": "Still think twelve seconds of you arguing with a turn signal would beat the store music.",
+        "relaxed": "I'd even be happy to hear you giving that turn signal a hard time."
+      }
+    },
+    {
+      "earlier": "tide.l01",
+      "current": "tide.i04",
+      "ending": "*",
+      "lines": {
+        "creative": "That's the second picture in our little photo booth strip, right there.",
+        "outgoing": "We'd be laughing like that by the second flash in that photo booth.",
+        "reserved": "That's the one I'd want from the photo booth too. Just us laughing.",
+        "competitive": "Still think I could get that laugh out of you by the second shot in the booth.",
+        "relaxed": "I could live with all four pictures from the booth coming out like that."
+      }
+    },
+    {
+      "earlier": "tide.f08",
+      "current": "tide.i04",
+      "ending": "*",
+      "lines": {
+        "creative": "I think I'd put it right next to that bit of ocean through the rainy bus window.",
+        "outgoing": "I'd show you my rainy bus picture first. Get you used to the idea of a little blur.",
+        "reserved": "You'd understand why I kept that rainy bus window picture.",
+        "competitive": "Could give that picture through the rainy bus window a run for its money.",
+        "relaxed": "I kept a picture that's almost all rain on a bus window. A little blur's fine by me."
+      }
+    },
+    {
+      "earlier": "tide.r04",
+      "current": "tide.i06",
+      "ending": "playful.warm",
+      "lines": {
+        "creative": "One yell from the sidelines. Then I'd have to wrap the cowbell in a towel.",
+        "outgoing": "One yell like we talked about. That's gonna take some serious self-control.",
+        "reserved": "I know. One yell so you know I'm there. I remember.",
+        "competitive": "One yell like I asked for from the stands. Better make it a good one.",
+        "relaxed": "Same deal as the bleachers. One yell. Then I can just wave."
+      }
+    },
+    {
+      "earlier": "tide.r08",
+      "current": "tide.i09",
+      "ending": "*",
+      "lines": {
+        "creative": "I still like the idea of sliding you the good toast in complete silence.",
+        "outgoing": "I'd even keep quiet through breakfast. You know what a gift that is.",
+        "reserved": "I like that we could say all that without having to talk before breakfast.",
+        "competitive": "I bet I can get the good slice onto your plate before either of us says a word.",
+        "relaxed": "We could get a lot said before that first word over breakfast."
+      }
+    },
+    {
+      "earlier": "tide.f02",
+      "current": "tide.s05",
+      "ending": "*",
+      "lines": {
+        "creative": "That corner of baked pasta and the bottom of the rice pot. There's a pattern here.",
+        "outgoing": "You know how I want the corner of the baked pasta? Same rule. Give me the crispy bits.",
+        "reserved": "Same reason I like the corner of the baked pasta. That little bit of crunch.",
+        "competitive": "I'd trade you the corner of the pasta for the bottom of the rice pot. That's a big offer.",
+        "relaxed": "I'm easy. Corner of the pasta, bottom of the rice. Whatever sticks."
+      }
+    },
+    {
+      "earlier": "tide.l07",
+      "current": "tide.s09",
+      "ending": "*",
+      "lines": {
+        "creative": "Picture that last song at the club, only this time the person stacking chairs gets a solo too.",
+        "outgoing": "For once I'd be up there dancing before anybody started stacking chairs.",
+        "reserved": "Just you, I think I could start before they turn the lights up and stack the chairs.",
+        "competitive": "Bet I could get you dancing before they started stacking chairs this time.",
+        "relaxed": "Best part is nobody'd be stacking chairs while we danced."
+      }
+    }
+  ]
+}

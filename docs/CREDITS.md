@@ -15,3 +15,7 @@ The [ROME VI ped catalog](https://docs.romevi.net/catalog/peds) is a reference f
 ## Integrations
 
 [Perpetuity Extended](https://github.com/Bessv2/Perpetuity-Extended), Dance With Me, OStimGTA and other external mods remain separate projects. The compatibility hooks in Connection do not install those mods or imply endorsement by their authors. See the [installation guide](INSTALL.md) before enabling optional features.
+
+## Companion controls
+
+The [VI modding SDK](https://github.com/liam-mcelhaney122/gta6-modding-sdk) and [VISE documentation](https://github.com/letilav0/VISE/blob/main/docs/luau-cookbook.md) helped identify controller inputs, bone queries and the hand target interface. Agnar’s **Agii’s Euphoria** provided a reference for the arm identifiers and per-frame targeting used under VISE. **Living Leonida / Crew** provided companion movement examples. These projects remain separate, and the walking interaction can run without their scripts.

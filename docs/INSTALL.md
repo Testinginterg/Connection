@@ -1,8 +1,8 @@
-# Install and use Connection 2.9.6
+# Install and use Connection 2.9.10-preview
 
-Connection adds street conversations, phone messages and outings in GTA VI free roam. Its phone app is called **Plenty of Flakes**. Play as **Jason** to use the 70 new conversation topics across seven relationship tiers.
+Connection adds street conversations, phone messages and outings in GTA VI free roam. Its phone app is called **Plenty of Flakes**. Play as **Jason** to use the 70 relationship topics and follow-up texts about shared moments.
 
-This preview has been tested in an offline simulator. Live venue streaming, actor placement and compatibility with other mods still need in-game verification.
+This preview uses offline simulations for automated checks. Live venue streaming, hand placement, item transfers and compatibility with other mods still need in-game verification.
 
 ## What you need
 
@@ -11,15 +11,16 @@ Install external dependencies separately, following each project's instructions.
 | Component | What it does |
 | --- | --- |
 | **[VISE](https://github.com/letilav0/VISE) with Luau and native support** | Check for `plugins/vise-luau.asi`. Runs `scripts/connection.luau`. Connection needs working native calls, events, input and script storage. |
-| **Connection's own modules** | Keep the full set of `scripts/lib/connection_*.luau` files from this release together. The 2.9.6 conversations come from `connection_packs.luau`. |
+| **Connection's own modules** | Keep the full set of `scripts/lib/connection_*.luau` files from this release together. The reader, original stories and opening variations come from `connection_texts.luau`, `connection_packs.luau` and `connection_variants.luau`. |
 | **[Phone Kit](https://github.com/dazacode/phone-kit)** | Required for Plenty of Flakes. Check for `plugins/phone-kit.asi`, `scripts/phone_kit_runtime.luau` and Phone Kit's SDK files. Keep the UI Kit dependencies for your phone runtime, including `scripts/lib/ui_kit_draw.luau` where required. The app folder alone cannot run the phone host. |
 | **NPC Director and World Nav** | Required for scheduled meetup actors. Check for `scripts/lib/npc_director.luau` and `scripts/lib/world_nav.luau`. Verify that your VISE build exposes `VISE::_CREATE_PED_TRACKED`, `VISE::_CREATE_RESULT` and `VISE::_CREATE_RELEASE`. |
 
 ### Optional features
 
+- **Walking hand in hand** uses the game’s arm targets and live bone positions through VISE. It works independently of the stationary scene provider. **Giving an item** requires game support for that item and recipient. With `scripts/lib/prompt_helpers.luau`, the game can show a prompt on the person. A controller and keyboard fallback is included.
 - **Native list menus** use `scripts/lib/list_menu_helpers.luau` when available. Connection also has a street menu fallback.
 - **Perpetuity Extended** can share resident identity and memory through compatible integration APIs. Connection maintains its own contact history. A partial or outdated integration can block an outing if it cannot confirm control of the actor.
-- **Dance invitations** use a compatible Dance With Me provider and the Connection Dance bridge (`plugins/ConnectionDance.asi`). **Paired animations** use a compatible OStimGTA installation, the Connection OStim bridge (`plugins/ConnectionOStim.asi`) and suitable scenes. Neither bridge is bundled. The public phone app ships with an empty scene catalog. A stock installation of an animation mod alone may lack the required events. An invitation can still be declined.
+- **Dance invitations** use a compatible Dance With Me provider and the Connection Dance bridge (`plugins/ConnectionDance.asi`). **Stationary paired animations**, including the **Hold hands** menu option, use a compatible OStimGTA installation, the Connection OStim bridge (`plugins/ConnectionOStim.asi`) and suitable scenes. Neither bridge is bundled. The public phone app ships with an empty scene catalog. A stock installation of an animation mod alone may lack the required events. An invitation can still be declined.
 - **Other mods** can cooperate through actor reservations and safety checks. Compatibility patches for Perpetuity Extended, NPC Director, Camp Life, Mobile Tuning Network and Panic Spread are separate and **not bundled**. Installing Connection alone leaves those mods unchanged.
 
 Street small talk uses the game’s ambient speech. The separate model-specific voice catalog starts empty. A speech score is insufficient to verify that a particular NPC can play a line.
@@ -27,16 +28,16 @@ Street small talk uses the game’s ambient speech. The separate model-specific 
 ## Install or update
 
 1. End any active outing, close the game and back up the files you will replace. If present, also back up `scripts/.data/connection.json` and any linked mod saves. Keep the backups outside the active scripts folder.
-2. Extract the release and find its `scripts` folder. Merge its contents into the game's existing `scripts` folder. Preserve unrelated files and directories. Replace the Connection files together when updating. If you have a custom scene catalog, preserve your own `scripts/phone_kit/apps/connection/library.js` and portrait directory.
+2. Extract this release into a separate folder. If you wrote custom stories, back up your topic JSON and rebuild it against this release using the [author guide](CONVERSATIONS.md). Find the release’s `scripts` folder. Merge its contents into the game's existing `scripts` folder. Preserve unrelated files and directories. Replace the Connection files together when updating. If you have a custom scene catalog, preserve your own `scripts/phone_kit/apps/connection/library.js` and portrait directory.
 3. Check the paths below. A second `scripts` directory or a repository name between the game folder and the files will prevent discovery.
 
    | File | Location |
    | --- | --- |
    | Main script | `scripts/connection.luau` |
-   | Core and dialogue modules | `scripts/lib/connection_core.luau`, `scripts/lib/connection_texts.luau`, `scripts/lib/connection_packs.luau` |
+   | Core and dialogue modules | `scripts/lib/connection_core.luau`, `scripts/lib/connection_texts.luau`, `scripts/lib/connection_packs.luau`, `scripts/lib/connection_variants.luau` |
    | Phone app | `scripts/phone_kit/apps/connection/app.json`, with `index.html` and the app assets alongside it |
 
-4. Start the game and enter free roam. Look for a `[Connection] v2.9.6` startup line in `vise.log`, then open **Plenty of Flakes** on the phone. Keep only one active copy of the main script.
+4. Start the game and enter free roam. Look for a `[Connection] v2.9.10-preview ready.` startup line in `vise.log`, then open **Plenty of Flakes** on the phone. Keep only one active copy of the main script.
 
 ### Optional portrait setup on Windows
 
@@ -55,9 +56,9 @@ if (!(Test-Path -LiteralPath $live)) {
 
 If a mapping already exists, leave it intact. No pictures are downloaded. Captures depend on the host and visibility of the target. Avoid sharing the photo directory with bug reports.
 
-## Check the meetup patch
+## Check a meetup
 
-Look for `[Connection] meetup patch 2.9.6-p1 ready` in `vise.log`. The main script still reports `v2.9.6-preview`. If you are already running 2.9.6, back up and replace just `scripts/lib/connection_arrival.luau` with the game closed. Leave your saves and plan in place.
+**Plans** distinguishes the booking from the actor and the player. **Scheduled** means the time window has yet to open. **Waiting at venue** means the game has confirmed the contact at the location. **Ready to join** means the player can start the outing. A waypoint by itself only identifies where to go.
 
 A reservation holds the contact. The game still needs a clear spot for the actor. It tries nearby pedestrian locations, checks the ground around sidewalks and can widen the search to 14 metres from the venue. When the player is at the location, it can also check a point near the player within the 18-metre meetup area. Look for the companion marker, which can be a short walk from the original waypoint.
 
@@ -86,6 +87,34 @@ Open **Chats → contact → Plans**. Hangouts and drives unlock at 15 points, s
 4. Use **Plans** or the street menu to **Wait here**, **Come along**, **Stay together** or **Let them mingle** when available. For a drive, take the driver's seat and stay parked with a free passenger seat while they board. Stop safely before ending the ride.
 5. Choose **End hangout**, **End drive** or **End date** to finish. Use **Withdraw invitation** before the reply or **Cancel plan** after acceptance. For an eligible expired booking, **Resume meetup** keeps the same location.
 
+## Companion controls
+
+Start a hangout or date with your matched contact. The person must be your active companion. The confirmation in **Plans** matters even if a similar-looking pedestrian is standing nearby.
+
+### Walk hand in hand
+
+1. At **55 relationship points** or more, close the phone and any open menus. Put your weapon away and make sure neither of you is holding an item. If your companion is waiting, choose **Come along**. If they are exploring, choose **Stay together**.
+2. Walk side by side on level ground, facing the same way. Leave about an arm’s length between you. Release **L2 / LT**, then hold **R2 / RT** while they follow. The contact can decline. If they do, give them space.
+3. Keep walking at a similar pace. The game moves the two nearest arms toward a common point. Sharp turns, crossing sides, stairs or drifting too far apart can break contact. Release **R2 / RT** to let go.
+
+Reaching is an attempt. Connection checks both hand positions before treating the gesture as a shared moment. Different character builds and walking animations can leave a visible gap. The walking control uses VISE and does not require OStimGTA.
+
+### Give an item
+
+Hold an item that the game allows Jason to hand over. Approach within about two metres on foot. Hold **L2 / LT** or the **right mouse button** to focus on your companion. Use **Give drink** or **Give item** as shown. If the game cannot draw the native prompt, wait for the fallback hint, then press **D-pad Right** or **G** once while still focused. Release the action button before trying another item.
+
+Your companion must have empty hands and the game must approve the interaction. A prop in the world, an item stored in a bag or an inventory entry alone cannot trigger it. Stay nearby for up to six seconds. Connection checks that Jason lost the item and that the same companion received it. An unconfirmed handover earns no memory credit.
+
+### Hold hands while standing
+
+Stop within 2.5 metres of each other, on level ground with clear sight. With a compatible scene available, use **Plans → Hold hands** or **Activities → Hold hands** in the street menu. This offer also requires 55 points and agreement. Close the phone to start the scene. Use **Cancel request** while waiting or **Let go** while it plays. With the phone closed, press **L3** or **G** during the scene to let go.
+
+### Follow up in Messages
+
+Each contact can retain up to six recent shared moments. Repeating the same action during one outing counts once. Finish the current chat branch, then open **Messages**. Up to two unused topics about recent events appear before the ordinary tier topics. Giving an item and going for a walk can lead to different questions. A brief greeting or meetup can fill in when there is no more specific event.
+
+A contact can bring up a shared moment in their next eligible message. NPCs start new chats between 8 a.m. and 11 p.m. in game. Quiet periods, a pending answer, the relationship and recent mood still matter. A follow-up can arrive later. Opening the topic list leaves your choices intact.
+
 ## Troubleshooting
 
 | Symptom | Check |
@@ -96,7 +125,16 @@ Open **Chats → contact → Plans**. Hangouts and drives unlock at 15 points, s
 | No street menu | Close the phone, leave missions or combat, release the controls and focus again. The game must register speech for both greetings. |
 | No new messages | Check for a pending reply, cooldown or the 50-text limit per contact per in-game hour. Finish any older conversation first. Check the active protagonist and the installed conversation module. |
 | Contact hasn't arrived | Check **Plans** for a status message. Move closer, look away from the entrance and leave space for a pedestrian. Check the meetup dependencies and any actor-control integrations. If a creation result is uncertain, Connection avoids making another copy. |
+| Plans says **Checking companion** | Stay close and close the phone. Connection checks that the same person can still follow. Another mod taking control can end the outing. |
+| Companion reaches but hands stay apart | Walk more slowly on a clear, level stretch. Release the trigger, line up side by side and try again. During a stationary scene use **Let go** first. |
+| **Hold hands** is unavailable in Plans | Read the hint beside it. Check the score, current activity, consent cooldown and OStimGTA scene support. The walking control is separate. |
+| No **Give drink** or **Give item** prompt | Confirm the outing is active, focus on the intended person and try an item the game allows you to hand over. Both the native prompt and fallback need a valid item. |
+| No **Shared moment** topic | Check that the interaction completed with this contact. Finish any active thread. A moment may have already started a conversation or been replaced by a more recent event. |
 | Log says `save protected` | Exit and preserve the current save. Check storage access and the matching script version before trying again. Avoid deleting the file to clear the warning. |
+
+### What to look for in the log
+
+Search `vise.log` for `[Connection] touch` and `[Connection] moment`. A walking request means the companion is trying to line up. A confirmed contact requires both hands to stay close while Jason moves. A handoff request can still end with `handoff unconfirmed`. A `moment` line identifies a saved event that can later become a conversation. Remove personal details and identifiers before sharing excerpts.
 
 ## Roll back or uninstall
 

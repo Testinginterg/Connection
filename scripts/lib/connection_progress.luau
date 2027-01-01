@@ -134,8 +134,10 @@ local kinds={
 for i,r in ipairs(rewards) do labels[i]=r[1];kinds[r[1]]=i end
 for i,label in ipairs(milestones) do labels[57+i]=label;kinds[label]=57+i end
 labels[64]="Learned a favorite";labels[65]="Shared a preference"
-kinds[labels[64]]=60;kinds[labels[65]]=61
+kinds[labels[64]]=64;kinds[labels[65]]=65
 labels[66]="Conversation bonus"
+labels[67]="Shared a drink";labels[68]="Handed over an item";labels[69]="Walked hand in hand"
+kinds.giveDrink=67;kinds.gift=68;kinds.walkHands=69
 local topics={
  tale_bonus=66,
  music=34,food=35,sports=36,cars=37,travel=38,movies=39,
@@ -187,6 +189,12 @@ function Progress.view(c,includeWins)
  local rows,shown={},{}
  for _,part in ipairs(entries(c)) do
   local id=tonumber(part:sub(1,2))
+  -- Old discovery records used milestone IDs with a zero grade. Decode them only
+  -- when the contact actually knows the corresponding detail. Never rewrite saves.
+  if part:sub(3,3)=="4" then
+   if id==60 and c.learnedLike then id=64
+   elseif id==61 and c.learnedPrivate then id=65 end
+  end
   shown[id]=true
   local stamp=part:sub(4)
   table.insert(rows,{label=labels[id],grade=tonumber(part:sub(3,3))-4,

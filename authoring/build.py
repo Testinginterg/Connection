@@ -1,4 +1,4 @@
-"""Build Connection 2.9.6 conversation files offline. Requires Python 3.10+."""
+"""Build Connection 2.9.10-preview conversation files offline. Requires Python 3.10+."""
 import argparse
 import hashlib
 import tempfile
@@ -69,6 +69,8 @@ def validate(pack):
     check(type(pack["revision"]) is int and 1 <= pack["revision"] <= 9999, "revision must be 1 to 9999")
     check(type(pack["id"]) is str and re.fullmatch(KEY + r"\." + KEY, pack["id"]),
           "id must be two short IDs e.g. boardwalk.spin")
+    check(not pack["id"].startswith("outing."),
+          "The outing. prefix is reserved for confirmed shared moments. Choose another prefix.")
     check(pack["player"] == "Jason", "The player must be Jason")
     check(pack["topic"] in TOPICS, "Unknown topic tag")
     line(pack["title"], "title", 36)
@@ -166,7 +168,8 @@ HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / "scripts" / "lib"
 READER = "connection_texts.luau"
 PACK = "connection_packs.luau"
-READER_HASH = "a2f3b0bfbac2350e822d6eeae0817b3510d4b740a6ec1c04d36854a16860ae63"
+REFERENCE = "Shared-moments.json"
+READER_HASH = "b26309b14ed14321d41ca395bcf82fbea173ebfc8cab8dd0729af0aa5f3f719f"
 PACK_HASH = "8db7e50967088790e9513b1a514e8af1840f290b72811e566a1b08630736a781"
 STOCK = {f"tide.{code}{index:02d}": rank
          for rank, code in enumerate("gkflris", 1) for index in range(1, 11)}
@@ -217,7 +220,7 @@ def reader(base, counts):
     # Only transform the exact release reader. Never patch an already modified one.
     data = (base / READER).read_bytes()
     check(digest(data) == READER_HASH,
-          "Reader mismatch. Use the original 2.9.6 scripts/lib with LF line endings.")
+          "Reader mismatch. Use the original 2.9.10-preview scripts/lib with LF line endings.")
     if sum(counts) == 70:
         return data
     s = data.decode("utf-8")
@@ -240,8 +243,61 @@ def build(source, base):
     return {PACK: data, READER: reader(base, counts)}, counts
 
 
-def write_output(outputs, parent):
-    # Never overwrite a prior build. Create a matched pair in a fresh folder.
+def export_moments(base):
+    """Extract the released conversations as data, without loading Luau or reading any saves."""
+    # These exact text layouts belong to this release. Check both files first.
+    src = reader(base, [10] * len(TIERS)).decode("utf-8")
+    stock = (base / PACK).read_bytes()
+    check(digest(stock) == PACK_HASH, "Catalog mismatch. Use the original 2.9.10-preview scripts/lib.")
+    stamps = {stamp: name for name, stamp in re.findall(
+        r'\["(tide\.[a-z]\d\d)"\]=\{.*?\["stamp"\]="([0-9a-f]{16})"', stock.decode("utf-8"))}
+    check(set(stamps.values()) == set(STOCK), "Incomplete stock ID map")
+
+    def strings(block):
+        return [json.loads(v) for v in re.findall(r'"(?:[^"\\]|\\.)*"', block)]
+
+    catalog = src.split(" local Moments=(function()", 1)[1].split("\n  return M\n", 1)[0]
+    voices = strings(catalog.split("local voices=", 1)[1].splitlines()[0])
+    neutral = set(re.findall(r"(\w+)=true", catalog.split("local sensitive=", 1)[1].splitlines()[0]))
+    moments = []
+    for block in re.findall(r"(?ms)^  add\((.*?)\)$", catalog):
+        words = strings(block)
+        check(len(words) == 18, "Unexpected moment layout")
+        kind, title, opener = words[:3]
+        answers = {}
+        for i, choice in enumerate(("ask", "short", "soft", "follow", "close")):
+            answers[choice] = {"say": words[8 + 2*i], "reply": words[9 + 2*i]}
+        answers["ask"]["next"] = "detail"
+        if kind not in neutral:
+            answers["short"]["effect"] = answers["follow"]["effect"] = "positive"
+        moments.append({"id": "outing." + kind, "title": title, "jasonOpener": opener,
+                        "npcOpenerOrReply": dict(zip(voices, words[3:8])),
+                        "recall": {k: answers[k] for k in ("ask", "short", "soft")},
+                        "detail": {k: answers[k] for k in ("follow", "close")}})
+
+    # Convert the reader's literal, stamp-indexed table to a JSON object.
+    voice_map = src.split(" local callbackVoices=", 1)[1].split(" local callbackLines=", 1)[0]
+    positions = {name: int(n) - 1 for name, n in re.findall(r'\["(\w+)"\]=(\d+)', voice_map)}
+    check(set(positions) == set(voices) == set(PERSONALITIES), "Incomplete voice map")
+    data = src.split(" local callbackLines=", 1)[1].split("\n -- Up to two verified successes", 1)[0]
+    data = re.sub(r'\["([^"]+)"\]=', r'"\1":', data)
+    rules = json.loads(re.sub(r':\{(".*?")\}', r':[\1]', data), object_pairs_hook=unique)
+    callbacks = []
+    for current, sources in rules.items():
+        for earlier, endings in sources.items():
+            for ending, lines in endings.items():
+                callbacks.append({"earlier": stamps[earlier], "current": stamps[current], "ending": ending,
+                                  "lines": {voice: lines[i] for voice, i in positions.items()}})
+    check(len(moments) == 26 and len(callbacks) == 22, "Incomplete reference")
+    reference = {"release": "2.9.10-preview", "referenceOnly": True,
+                 "notes": ["Keep this reference outside Topics. The builder accepts authored topic files only.",
+                           "An asterisk matches any successful ending of that exact pair of stock stories."],
+                 "moments": moments, "callbacks": callbacks}
+    return (json.dumps(reference, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+
+
+def write_output(outputs, parent, *, reference=False):
+    # Keep each build or writing reference separate from all previous outputs.
     out = parent / "Build"
     index = 1
     while out.exists() or out.is_symlink():
@@ -249,7 +305,7 @@ def write_output(outputs, parent):
         out = parent / f"Build-{index}"
     with tempfile.TemporaryDirectory(dir=parent) as tmp:
         dest = Path(tmp) / "payload"
-        lib = dest / "scripts" / "lib"
+        lib = dest if reference else dest / "scripts" / "lib"
         lib.mkdir(parents=True)
         for name, data in outputs.items():
             (lib / name).write_bytes(data)
@@ -260,10 +316,17 @@ def write_output(outputs, parent):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=Path, default=BASE,
-                        help="Pristine 2.9.6 scripts/lib folder in a local release copy")
-    parser.add_argument("--check", action="store_true", help="Validate only, without writing files")
+                        help="Pristine 2.9.10-preview scripts/lib folder in a local release copy")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--check", action="store_true", help="Validate only, without writing files")
+    action.add_argument("--export-moments", action="store_true",
+                        help="Export the stock shared moments and memory callbacks for reading only")
     args = parser.parse_args()
     try:
+        if args.export_moments:
+            out = write_output({REFERENCE: export_moments(args.base)}, HERE, reference=True)
+            print(f"Wrote {out.name}/{REFERENCE} for reference. Keep it outside Topics and the game.")
+            return
         files, counts = build(HERE / "Topics", args.base)
         print(f"Validated {sum(counts)} topics, {len(files[PACK])} bytes.")
         print(" | ".join(f"{tier} {n}" for tier, n in zip(TIERS, counts)))
