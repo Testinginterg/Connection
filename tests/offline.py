@@ -1,4 +1,4 @@
-"""Run isolated 2.9.17 regression cases against the extracted public scripts."""
+"""Run isolated 2.9.18 regression cases against the extracted public scripts."""
 from pathlib import Path
 import argparse
 import subprocess
@@ -91,7 +91,7 @@ def main():
     subprocess.run([args.node, HERE / "private_test.cjs", app], check=True, timeout=30)
     subprocess.run([args.node, HERE / "settings_test.cjs", app], check=True, timeout=30)
     subprocess.run([args.node, HERE / "startup_test.cjs", app], check=True, timeout=30)
-    print("PASS Connection 2.9.17 offline regressions")
+    print("PASS Connection 2.9.18 offline regressions")
 
 
 if __name__ == "__main__":

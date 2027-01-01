@@ -95,7 +95,11 @@ do
  dateEnv.pairReady=gate;dateEnv.pair=gate;dateEnv.ready=gate
  dateEnv.busy=function()return pendingInvite~=nil end
  handles={[who]=c.id}
- local listener,requests,pumps=1,0,0
+ local listener,requests,pumps,cancels=1,0,0,0
+ local events={}
+ vise.log=function(line)
+  if line:find(" emit / ",1,true) then table.insert(events,line) end
+ end
  local result
  vise.events={on=function(event,fn)
   if event=="connection.ostim.result" then result=fn end
@@ -103,7 +107,9 @@ do
   if event=="connection.ostim.request" then
    assert(p.agreed and p.player==player() and p.partner==who)
    requests+=1
-  elseif event=="connection.ostim.pump" then pumps+=1 end
+  elseif event=="connection.ostim.pump" then pumps+=1
+  elseif event=="connection.ostim.cancel" then cancels+=1;return 0 end
+  if listener=="throw" then error("mock native event error") end
   return listener
  end}
  -- BRIDGE
@@ -138,7 +144,69 @@ do
   result({key=q.packet.key,state="ended",message="ended"});assert(not pendingInvite)
  end
  assert(pumps==2)
- for _,why in ipairs({"ended","changed","actor","unsafe","late","missing","failure","timeout"}) do
+ -- A native listener need not increment the Lua delivery count. The bridge
+ -- may answer after several pumps, and only the current key can advance it.
+ for _,special in ipairs({false,true}) do
+  local q=send(reset(special),special)
+  local count,prior,stops=requests,pumps,cancels
+  events={}
+  listener=0
+  assert(stepInvite(player(),false,false) and pendingInvite==q and not q.active)
+  local deadline=q.by
+  result({key="old",state="active",message="stale"})
+  result({state="ready",message="status"})
+  assert(not q.active and not q.providerReplied)
+  diagnosticsClock+=.25
+  assert(stepInvite(player(),false,false) and pumps==prior+1 and pendingInvite==q)
+  result({key=q.packet.key,state="pending",message="preparing"})
+  assert(q.providerReplied and not q.active and q.by==deadline)
+  diagnosticsClock=deadline-.25
+  assert(stepInvite(player(),false,false) and q.by==deadline and requests==count+1)
+  result({key=q.packet.key,state="active",message="playing"})
+  diagnosticsClock+=1
+  assert(stepInvite(player(),false,false) and q.active and pendingInvite==q)
+  result({key=q.packet.key,state="ended",message="finished"})
+  assert(not pendingInvite and cancels==stops and requests==count+1)
+  assert(#events==2 and events[1]=="[Connection] private request emit / 0"
+   and events[2]=="[Connection] private pump emit / 0")
+ end
+ for _,why in ipairs({"silent","pending","actor","throw","false","pump error"}) do
+  local q=send(reset(true),false)
+  local count,stops=requests,cancels
+  events={}
+  listener=0
+  if why=="throw" then listener="throw"
+  elseif why=="false" then listener=false
+  else
+   local start=diagnosticsClock
+   assert(stepInvite(player(),false,false) and pendingInvite==q and q.by==start+15)
+   if why=="actor" then handles[who]=nil
+   elseif why=="pump error" then listener="throw";diagnosticsClock+=.25
+   else
+    result({key=if why=="pending" then q.packet.key else "stale",state="pending",message="waiting"})
+    diagnosticsClock=start+14.75
+    assert(stepInvite(player(),false,false) and q.by==start+15)
+    diagnosticsClock=start+15
+   end
+  end
+  assert(not stepInvite(player(),false,false) and not pendingInvite,why)
+  assert(cancels==stops+1 and requests==count+1,why)
+  if why=="silent" then assert(status=="No reply from the OStim bridge.")
+  elseif why=="pending" then assert(status=="OStim did not start in time.")
+  elseif why=="actor" then assert(status=="Your outing changed.")
+  else
+   assert(status=="OStim bridge unavailable.")
+   if why=="pump error" then assert(#events==2 and events[2]=="[Connection] private pump emit / error")
+   elseif why=="throw" then assert(#events==1 and events[1]=="[Connection] private request emit / error")
+   else assert(#events==1 and events[1]=="[Connection] private request emit / false") end
+  end
+  result({key=q.packet.key,state="active",message="late"})
+  assert(not pendingInvite and status~="late")
+  listener=1;handles[who]=c.id
+ end
+ vise.log=noop
+ print("PASS asynchronous native zero count, one request, silent expiry, actor loss and emit errors")
+ for _,why in ipairs({"ended","changed","actor","unsafe","late","failure","timeout"}) do
   local a=reset(true)
   local q=send(a,false)
   if why=="ended" then activity=nil
@@ -146,7 +214,6 @@ do
   elseif why=="actor" then handles[who]=nil
   elseif why=="unsafe" then ready=false
   elseif why=="late" then diagnosticsClock+=21
-  elseif why=="missing" then listener=0
   elseif why=="failure" then
    assert(stepInvite(player(),false,false))
    result({key=q.packet.key,state="failed",message="provider failed"})

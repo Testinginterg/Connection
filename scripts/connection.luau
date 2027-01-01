@@ -2587,6 +2587,7 @@ vise.events.on("connection.ostim.result",function(e)
  local q=pendingInvite
  if not q or not q.sent or q.packet.key~=e.key then return end
  if q.handJob then companion.handResult(q,e);return end
+ q.providerReplied=true
  backend=e.message;status=e.message
  if not q.dateTask and q.lastState~=e.state then
   q.lastState=e.state
@@ -2646,6 +2647,7 @@ local function stepInvite(me,blocked,phone)
  if not q.active and (blocked or (q.sent and phone) or q.me~=me or diagnosticsClock>=q.by or liveFor(q.id,me)~=q.h or handles[q.h]~=q.id) then
   if q.dateTask then cancelInvite();dateEnv.finish(q.dateTask,false,"Animation cancelled.");return false end
   if diagnosticsClock>=q.by then
+   if q.sent and not q.providerReplied then return stopPrivate("No reply from the OStim bridge.") end
    return stopPrivate(if q.sent then "OStim did not start in time." else "Close the phone within 20 seconds.")
   end
   return stopPrivate("The invitation was interrupted.")
@@ -2656,14 +2658,23 @@ local function stepInvite(me,blocked,phone)
   q.sent=true;q.next=diagnosticsClock+0.25;q.by=diagnosticsClock+15
   status="Checking with OStimGTA..."
   event="connection.ostim.request"
-  if not q.dateTask then vise.log("[Connection] private request sent") end
  elseif diagnosticsClock>=q.next then
   q.next=diagnosticsClock+0.25
   event="connection.ostim.pump"
  end
  if event then
   local ok,n=pcall(vise.events.emit,event,q.packet)
-  if pendingInvite==q and (not ok or n==false or n==0) then
+  -- Native ASI delivery can be asynchronous even when the Lua listener
+  -- count is zero. Keep pumping the same key until a result or the fixed
+  -- start deadline. Never reissue the request or extend that deadline.
+  local pump=event=="connection.ostim.pump"
+  if not q.dateTask and (not pump or not q.loggedPump) then
+   if pump then q.loggedPump=true end
+   local outcome=if not ok then "error" elseif n==false then "false" elseif n==0 then "0"
+    elseif n==true then "true" elseif type(n)=="number" and n>0 then "positive" else "unknown"
+   vise.log("[Connection] private "..(if pump then "pump" else "request").." emit / "..outcome)
+  end
+  if pendingInvite==q and (not ok or n==false) then
    if q.dateTask then cancelInvite();dateEnv.finish(q.dateTask,false,"OStim bridge unavailable.");return false end
    return stopPrivate("OStim bridge unavailable.")
   end
@@ -3534,4 +3545,4 @@ vise.on_unload(function(reason)
  Beacon.clear(beacon);Gestures.cancel(gestures);endActivity("unload");Arrival.cancel(arrivals);companion.unproject();save();cancelInvite();Dance.cancel(dance)
  if reason~="shutdown" then hidePrompt();closeGroup();pcall(Phone.reset,phoneLink) end
 end)
-vise.log("[Connection] v2.9.17 ready. Single passenger exit and developer invitations. Paired walk, handover and companion recovery. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")
+vise.log("[Connection] v2.9.18 ready. Await native bridge reply. Single passenger exit and developer invitations. Paired walk, handover and companion recovery. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")

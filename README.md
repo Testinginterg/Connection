@@ -1,10 +1,14 @@
 # Connection
 
-**2.9.17 · GTA VI single-player · VISE Luau**
+**2.9.18 · GTA VI single-player · VISE Luau**
 
 Meet someone in free roam, exchange numbers or swipe through **Plenty of Flakes**. Take a walk together, offer them a drink and see what they text you about later. The phone and street menus share the same contact and relationship history.
 
 [Download the project ZIP](https://github.com/Testinginterg/Connection/archive/refs/heads/main.zip) · [Install or update](docs/INSTALL.md) · [Controls](docs/INSTALL.md#companion-controls) · [Write a conversation](docs/CONVERSATIONS.md) · [Writers’ references](docs/Connection-Dialogue-References.md)
+
+## Private invitations in 2.9.18
+
+Connection now waits for the native OStim bridge to reply when the initial event returns zero. It sends one invitation and checks the same request for up to 15 seconds. See [how to read the new log entries](docs/2.9.18.md).
 
 ## Outings in 2.9.17
 
@@ -40,7 +44,7 @@ Open **Chats → contact → Profile** to see a new contact’s **First impressi
 
 1. Install [VISE](https://github.com/letilav0/VISE) with Luau and native support. Install [Phone Kit](https://github.com/dazacode/phone-kit) for the app. Scheduled meetups need NPC Director, World Nav and tracked actor support. Check the [dependency list](docs/INSTALL.md#what-you-need).
 2. Close the game, back up your Connection files and save, then merge the entire `scripts` folder into the game folder. Update the script, libraries and phone app together. Keep other mods in place.
-3. Enter free roam as Jason. Look for `[Connection] v2.9.17 ready.` in `vise.log`. Open **Plenty of Flakes → Discover**, or [greet someone twice](docs/INSTALL.md#meet-someone) on foot.
+3. Enter free roam as Jason. Look for `[Connection] v2.9.18 ready.` in `vise.log`. Open **Plenty of Flakes → Discover**, or [greet someone twice](docs/INSTALL.md#meet-someone) on foot.
 4. At 15 relationship points, open **Chats → contact → Plans** and arrange a hangout. After acceptance, set the waypoint. **Waiting at venue** means the contact is there. **Ready to join** means you can start. Close the phone and approach them on foot. See [Make plans](docs/INSTALL.md#make-plans).
 
 ## Try these with your companion
@@ -75,6 +79,7 @@ To read all 26 shared conversations and the 22 rules for referring back to earli
 | 2.9.12 | Tries the native paired walk with the current companion and checks both characters’ movement before recording a shared walk. |
 | 2.9.13 | Removes hourly sending limits, adapts replies to the conversation and gives each new contact a personal first impression. |
 | 2.9.14 | Scores mixed outfits, adjusts future relationship gains for each contact and adds temporary test contacts in Settings. |
+| [2.9.18](docs/2.9.18.md) | Waits for a matching response when a native animation request reports zero. |
 | [2.9.17](docs/2.9.17.md) | Prevents repeated exit commands, adds private invitation tests during outings and supports adjustable playback with an optional OStim source patch. |
 | [2.9.16](docs/2.9.16.md) | Improves the walking approach, adds direct Give controls and lets separated companions catch up on foot. |
 | [2.9.15](docs/2.9.15.md) | Splits save loading across ticks, scans the wardrobe without coroutines and retries the phone’s initial read if Connection is still starting. |
