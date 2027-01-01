@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.s05",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Burnt edges",
+  "topic": "food",
+  "partner": {
+    "minTier": "Soulmates"
+  },
+  "open": {
+    "say": "What's a meal you'd want me to learn by heart if you ever got too tired to tell me what sounded good?",
+    "reply": "Rice with the bottom a little burnt, an egg and half a lime. Leave the pot out. I like scraping it myself.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Who taught you to eat it like that?",
+        "reply": "My grandma. She'd turn the whole layer out on a plate and crack it like glass with the back of a spoon.",
+        "next": "curious"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "That's easy. Letting you scrape my good pot is where I hesitate.",
+        "reply": "Wooden spoon, Jason. I love you enough to respect a pan.",
+        "next": "blunt"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I'd want a grilled cheese cut in triangles. For some reason squares don't taste the same.",
+        "reply": "Triangles are better for dipping. You getting soup with that?",
+        "next": "personal"
+      }
+    ],
+    "curious": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "My favorite sound in a kitchen was a biscuit tin opening.",
+        "reply": "You always knew something good was coming."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Tell me about her while I learn it sometime, if you feel like it.",
+        "reply": "I'd like that. She'd have plenty to say about my technique.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I'd need safety glasses the first time.",
+        "reply": "Stand back. She never did anything halfway."
+      }
+    ],
+    "blunt": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I needed to hear you say that.",
+        "reply": "We can get it engraved on the handle."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "You can have the whole pot. I'll take care of the sink.",
+        "reply": "That sounds like being taken care of twice.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I lost a skillet to a metal fork once.",
+        "reply": "I can feel that sound in my teeth."
+      }
+    ],
+    "personal": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Tomato. Hot enough to make me wait.",
+        "reply": "I've got the whole order now."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "If you're making it, I'm happy either way.",
+        "reply": "Triangles and a warm bowl. I'll remember.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Just a second sandwich to dip it in.",
+        "reply": "An ambitious menu for somebody who's tired."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm saving that order. Love you.",
+    "reply": "Love you. Remember to leave me the crunchy part."
+  },
+  "incoming": "If I'm ever too worn out to decide on dinner, my order is rice with the bottom a little burnt, an egg and half a lime. Leave the pot out so I can scrape it myself.",
+  "call": "Scraped the bottom of a pot today and was glad you know that's my favorite part."
+}

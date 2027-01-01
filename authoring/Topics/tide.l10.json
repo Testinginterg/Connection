@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.l10",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Loud shirt",
+  "topic": "travel",
+  "partner": {
+    "minTier": "Flirty"
+  },
+  "open": {
+    "say": "Little shop by the beach has a shirt with pink sailboats on it. Could I pull that off?",
+    "reply": "I'd see you coming from three blocks away. That has its advantages.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Plenty of time to duck into a store.",
+        "reply": "Or fix my hair in the window. You went straight to the bad one.",
+        "next": "playful"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What color would you actually put me in?",
+        "reply": "Dark green. Rolled sleeves. I've given this about ten seconds of thought, obviously.",
+        "next": "curious"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd like to be the guy you look for in a crowd.",
+        "reply": "Then give me something better to look for than a shirt.",
+        "next": "blunt"
+      }
+    ],
+    "playful": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd be fixing mine in the same window.",
+        "reply": "That would be a funny way to bump into each other.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I once checked my teeth in a car window with somebody inside.",
+        "reply": "I hope they at least smiled back."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Fair. I like the hair one better.",
+        "reply": "So do I."
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Nine more than I usually give it.",
+        "reply": "I believe that about the guy shopping for pink boats."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I could live with you thinking about me for ten seconds.",
+        "reply": "Might have been twelve.",
+        "effect": "positive"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Dark green in this heat?",
+        "reply": "Okay, linen. I'm looking out for you."
+      }
+    ],
+    "blunt": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I've got a little bend in my nose from a busted tailgate.",
+        "reply": "Now I'm curious how close I'd have to get to see it."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'll be the one smiling when I spot you.",
+        "reply": "Yeah. That would do it.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "A whole lot of bad decisions holding a lemonade.",
+        "reply": "See, now I know exactly who you mean."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll leave the boats on the rack for now. Later.",
+    "reply": "They'll be easy to find if you change your mind."
+  },
+  "incoming": "Beach shop's got a shirt with little pink sailboats on it. If you wore that I'd see you coming from three blocks away. Has its advantages.",
+  "call": "Saw a whole family in matching sailboats. You might have missed your cruise."
+}

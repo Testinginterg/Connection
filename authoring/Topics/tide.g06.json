@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "tide.g06",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The other red truck",
+  "topic": "cars",
+  "partner": {
+    "minTier": "Greetings"
+  },
+  "open": {
+    "say": "Almost climbed into somebody else's truck. Same color and everything. Mine doesn't have a little hula dancer on the dash.",
+    "reply": "Please tell me the owner wasn't in it.",
+    "next": "key"
+  },
+  "turns": {
+    "key": [
+      {
+        "id": "owner",
+        "tone": "personal",
+        "say": "He was in the passenger seat eating a sandwich. I apologized to the sandwich.",
+        "reply": "Did he say anything?",
+        "next": "owner"
+      },
+      {
+        "id": "empty",
+        "tone": "blunt",
+        "say": "Nope. Doors were open though.",
+        "reply": "That's brave. My doors stay locked even if I'm just getting gas.",
+        "next": "clue"
+      },
+      {
+        "id": "tilt",
+        "tone": "playful",
+        "say": "Just me and the dancer. She shook her head at me.",
+        "reply": "She probably sees this twice a day.",
+        "effect": "positive"
+      },
+      {
+        "id": "floor",
+        "tone": "unsure",
+        "say": "Hard to tell. Seat was laid all the way back. I didn't stick around to check.",
+        "reply": "Good call. Let somebody get a nap in.",
+        "when": {
+          "personality": "relaxed"
+        }
+      }
+    ],
+    "owner": [
+      {
+        "id": "reply",
+        "tone": "playful",
+        "say": "He said if I was gonna drive, he wanted to stop for fries.",
+        "reply": "Okay, I like him.",
+        "effect": "positive"
+      },
+      {
+        "id": "nod",
+        "tone": "warm",
+        "say": "Just pointed two spaces over with the other half of his sandwich.",
+        "reply": "Knew exactly what happened. Probably beat you to it earlier."
+      }
+    ],
+    "clue": [
+      {
+        "id": "old",
+        "tone": "personal",
+        "say": "My last one had a busted lock. Kept the window down so nobody'd break it for the change in the cup holder.",
+        "reply": "I had somebody take my change once and leave the pennies in a neat little stack.",
+        "effect": "positive"
+      },
+      {
+        "id": "keys",
+        "tone": "curious",
+        "say": "Even if you're standing right there?",
+        "reply": "Especially then. I get distracted trying to round it off to an even dollar."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Gotta head out. Take it easy.",
+    "reply": "Check the dash one more time for me."
+  },
+  "incoming": "I watched a guy nearly get in the wrong truck today. Looked just like you. He spotted the little hula dancer on the dash and froze. I hope nobody was in there.",
+  "call": "Every time I see one of those little dashboard dancers I check what I'm about to get into."
+}

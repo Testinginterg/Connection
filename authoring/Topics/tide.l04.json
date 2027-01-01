@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "tide.l04",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Chalk on your sleeve",
+  "topic": "sports",
+  "partner": {
+    "minTier": "Flirty"
+  },
+  "open": {
+    "say": "How do you tell if somebody at a pool table is flirting or just needs the chalk?",
+    "reply": "If they've got blue fingers and keep coming over to borrow yours, take the hint.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "How many trips before you'd call me on it?",
+        "reply": "Two. On the third I'd set the chalk down and ask your name.",
+        "next": "curious"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I've got a whole box. This could take all night.",
+        "reply": "You'd better have a decent break to go with all that equipment.",
+        "next": "playful"
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd lend you mine just to keep you there a little longer.",
+        "reply": "I'd probably lean on the table and ruin somebody's shot.",
+        "next": "warm"
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Jason. Just saving you the walk.",
+        "reply": "Pleasure doing business with you, Jason."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd come right out and say I wanted to talk.",
+        "reply": "Even better. My feet hurt from standing around.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "Half the time I forget what I'm about to say.",
+        "reply": "Point at the table. I'll know what you meant."
+      }
+    ],
+    "playful": [
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Is scattering three balls and losing the white one decent?",
+        "reply": "Outstanding if I'm playing against you."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'm better at getting out of tight spots.",
+        "reply": "That's the fun part. Especially off the rail."
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Would you rather be on my team?",
+        "reply": "For doubles? Yeah. I want to see what you leave me.",
+        "effect": "positive"
+      }
+    ],
+    "warm": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Blame it on me. I've got a reputation to build.",
+        "reply": "Local man banned for excessive charm."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd move over to the empty table with you.",
+        "reply": "That sounds a little more private. I like it.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I once set off a whole argument sitting on a rail.",
+        "reply": "Some people have money riding on those little stripes."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd still make you take the penalty.",
+        "reply": "Now you're speaking my language. Rack them up.",
+        "when": {
+          "personality": "competitive"
+        }
+      }
+    ]
+  },
+  "wrap": {
+    "say": "That's enough pool advice for me. Thanks.",
+    "reply": "Go easy on the chalk, Jason."
+  },
+  "incoming": "A little pool hall advice for you. If somebody with blue fingers keeps coming over to borrow your chalk, they're probably trying to flirt.",
+  "call": "I keep picturing somebody with bright blue fingers trying to act casual."
+}

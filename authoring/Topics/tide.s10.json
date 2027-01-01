@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.s10",
+  "revision": 1,
+  "player": "Jason",
+  "title": "An ordinary ending",
+  "topic": "movies",
+  "partner": {
+    "minTier": "Soulmates"
+  },
+  "open": {
+    "say": "If somebody made a movie about the way we love each other, where would you want it to end?",
+    "reply": "In the middle of something boring. You asking if we need more paper towels and me reaching for your hand on the way down the aisle.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I like that we keep going after the camera leaves.",
+        "reply": "Yeah. Everybody else gets to go home and we still have half a cart to fill.",
+        "next": "warm"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What do you think people would remember when they walked out?",
+        "reply": "How easy it looked to find each other's hands without checking where they were.",
+        "next": "curious"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Do we at least find out if we needed paper towels?",
+        "reply": "We bought some either way. There's a wall of them back home slowly taking over the kitchen.",
+        "next": "playful"
+      }
+    ],
+    "warm": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "And somebody's forgotten the one thing we came for.",
+        "reply": "That's the sequel. Straight back in through the sliding doors."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I always wonder what people in movies eat the next morning.",
+        "reply": "I hope those two get a really good breakfast."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd want the rest of that day with you more than the movie.",
+        "reply": "I'd take every unfilmed minute of it.",
+        "effect": "positive"
+      }
+    ],
+    "curious": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I notice that when I see people walking. They don't break stride.",
+        "reply": "Like they've got the same song in their heads."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "It takes some work to get that easy.",
+        "reply": "I know. I'd want them to see that part too."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I hope you'd feel how much I love you in that little reach.",
+        "reply": "I can feel it just thinking about it.",
+        "effect": "positive"
+      }
+    ],
+    "playful": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "We're going to have to stop shopping hungry.",
+        "reply": "I'm a little worried about your taste in snacks."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Good. I've always wanted a house with a guest wing.",
+        "reply": "Finally, a comfortable place for a spill."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd take a crowded kitchen if I got to laugh with you in it.",
+        "reply": "I'd make enough room for us to dance.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm happy leaving the two of us right there for now. Love you.",
+    "reply": "Love you. I'd watch that ending again."
+  },
+  "incoming": "I know where I'd end a movie about us. Right in the middle of you asking if we need paper towels and me reaching for your hand on the way down the aisle.",
+  "call": "Had to smile in the paper towel aisle. For a second I could almost see the credits."
+}

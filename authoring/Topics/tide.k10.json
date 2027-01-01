@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "tide.k10",
+  "revision": 1,
+  "player": "Jason",
+  "title": "A little late",
+  "topic": "music",
+  "partner": {
+    "minTier": "Get to Know"
+  },
+  "open": {
+    "say": "Trying to make mornings less miserable. What's the first thing you do when you wake up?",
+    "reply": "I set my alarm seven minutes early so I can listen to one song before I have to get up.",
+    "next": "time"
+  },
+  "turns": {
+    "time": [
+      {
+        "id": "length",
+        "tone": "curious",
+        "say": "Seven minutes for one song?",
+        "reply": "Takes me three to decide what kind of day I'm prepared to have.",
+        "next": "long"
+      },
+      {
+        "id": "snooze",
+        "tone": "personal",
+        "say": "I hit snooze enough times to fit a whole record in there.",
+        "reply": "Do you actually fall back asleep between alarms?",
+        "next": "sleep"
+      },
+      {
+        "id": "harsh",
+        "tone": "blunt",
+        "say": "I'd rather have the sleep.",
+        "reply": "Can't argue with that. Some mornings I skip the music too."
+      },
+      {
+        "id": "ritual",
+        "tone": "warm",
+        "say": "I like the idea of having a little time nobody else gets to touch.",
+        "reply": "Yeah. I don't even look at my messages till the song's over.",
+        "effect": "positive",
+        "when": {
+          "personality": "relaxed"
+        }
+      }
+    ],
+    "long": [
+      {
+        "id": "today",
+        "tone": "curious",
+        "say": "What kind of day did you pick today?",
+        "reply": "Something with horns. I needed a little help getting out the door.",
+        "next": "morning"
+      },
+      {
+        "id": "same",
+        "tone": "unsure",
+        "say": "Think I'd have to pick it the night before.",
+        "reply": "Give yourself two choices. You never know who you're gonna be in the morning.",
+        "effect": "positive"
+      }
+    ],
+    "morning": [
+      {
+        "id": "band",
+        "tone": "playful",
+        "say": "Nothing like getting escorted to the bathroom by a full brass band.",
+        "reply": "Felt very important brushing my teeth, I can tell you that.",
+        "effect": "positive"
+      },
+      {
+        "id": "rough",
+        "tone": "warm",
+        "say": "Hope the day got a little easier once you were out there.",
+        "reply": "It did. Thanks for asking.",
+        "effect": "positive"
+      }
+    ],
+    "sleep": [
+      {
+        "id": "dream",
+        "tone": "personal",
+        "say": "Yeah. Had a whole dream once about getting up and going to work. Mad as hell when I had to do it again.",
+        "reply": "You should've gotten paid for both shifts.",
+        "effect": "positive"
+      },
+      {
+        "id": "awake",
+        "tone": "blunt",
+        "say": "No. Mostly I lie there trying to think of a good excuse.",
+        "reply": "Some days getting up is easier than coming up with one."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll give it a shot. Talk soon.",
+    "reply": "Let me know if it helps."
+  },
+  "incoming": "Been trying something with my mornings. Alarm goes off seven minutes early so I get one song in bed before I have to face the day.",
+  "call": "Used up my seven minutes on a song with a drum solo. Had to get dressed during the encore."
+}

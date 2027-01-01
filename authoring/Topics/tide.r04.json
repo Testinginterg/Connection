@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "tide.r04",
+  "revision": 1,
+  "player": "Jason",
+  "title": "From the bleachers",
+  "topic": "sports",
+  "partner": {
+    "minTier": "Relationship"
+  },
+  "open": {
+    "say": "If I came to watch you play, do I yell your name or sit down and act normal?",
+    "reply": "Yell once so I know you made it. Then please let me miss in peace.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "What about a tasteful banner? Just your face, ten feet high.",
+        "reply": "My mother would steal it on the way out.",
+        "next": "playful"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What helps after a bad game?",
+        "reply": "Give me ten minutes to stew and then ask me what I want to eat.",
+        "next": "curious"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I had a coach who'd whistle every time my feet were wrong. Still hear it.",
+        "reply": "That'd get under my skin. Did anybody ever come just to watch you have fun?",
+        "next": "personal"
+      }
+    ],
+    "playful": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "Mine would've had it up in the window before dinner.",
+        "reply": "That's how you start a neighborhood petition."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Fine. Pocket size.",
+        "reply": "You know, that's actually kind of cute."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd save the big production for the ride home.",
+        "reply": "As long as I get to pick the victory music.",
+        "effect": "positive"
+      }
+    ],
+    "curious": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Ten minutes and a hot meal. I can do that.",
+        "reply": "I'd be a lot easier to live with by dessert.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Can I start looking at menus during the fourth quarter?",
+        "reply": "Only if we're down by enough."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I need a shower before I can even talk about losing.",
+        "reply": "There's something about washing the sweat off."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd want to know exactly where it went wrong.",
+        "reply": "Oh, I'll know. I'll have a whole list by then.",
+        "when": {
+          "personality": "competitive"
+        }
+      }
+    ],
+    "personal": [
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Hard to remember. I hope so.",
+        "reply": "I'd come for that part."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "A neighbor did. Never knew the score. Always knew where I was.",
+        "reply": "I bet you looked for them every time.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "No. Probably why I'd keep my mouth shut for you.",
+        "reply": "You can still give me that first yell."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Got it. I'll spare you the full cheer routine. Later.",
+    "reply": "Much appreciated by everybody in the stands."
+  },
+  "incoming": "If you ever come watch me play, yell my name once so I know you made it. After that please let me miss in peace.",
+  "call": "I can hear exactly how that one shout would sound in my head."
+}

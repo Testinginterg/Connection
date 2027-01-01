@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.r06",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Two checks",
+  "topic": "food",
+  "partner": {
+    "minTier": "Relationship"
+  },
+  "open": {
+    "say": "Waiter at the pier dropped the bill in front of an empty chair. Might be the only way to avoid an argument over who's paying.",
+    "reply": "I like to take turns. Long as nobody's ordering lobster every time it's my turn.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "What if the lobster and I have a special bond?",
+        "reply": "Break it. There are perfectly nice fish on page two.",
+        "next": "playful"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Some weeks I can pay for both of us. Other weeks I'm eating rice.",
+        "reply": "I'd rather know it's a rice week up front. I can do a lot with a skillet and an egg.",
+        "next": "blunt"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Do you keep track of whose turn it is?",
+        "reply": "For about two meals. Then I remember who bought the last coffee and get confused.",
+        "next": "curious"
+      }
+    ],
+    "playful": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Fine. Fish sandwich it is.",
+        "reply": "Page two never lets me down."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I got pinched trying to pick one out as a kid.",
+        "reply": "Sounds like the lobster ended it years ago."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd share the sandwich. You can have the crunchy half.",
+        "reply": "I'm starting to see the appeal of eating with you.",
+        "effect": "positive"
+      }
+    ],
+    "blunt": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What do you put on top?",
+        "reply": "Crispy garlic. Enough for both of us to smell like it."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I like how quick you came up with dinner for two.",
+        "reply": "That part's easy when I like the company.",
+        "effect": "positive"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Would it bother you if it was a few weeks in a row?",
+        "reply": "I'd want to talk about it. We'd still eat."
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "That's how they get you. Tiny little coffees.",
+        "reply": "A whole financial crisis in a paper cup."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I usually just ask when the check comes.",
+        "reply": "Better than me doing math on a napkin."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "If we both feel looked after, I'm good.",
+        "reply": "That's about the only count I care about.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll let the empty chair cover the tip. Catch you later.",
+    "reply": "Best seat in the house."
+  },
+  "incoming": "Waiter at the pier just solved the whole who-pays problem by putting the check in front of an empty chair. I'd rather take turns with you. Long as you don't order lobster every time it's my turn.",
+  "call": "Somebody ordered lobster right behind me. I almost asked whose turn it was to pay."
+}

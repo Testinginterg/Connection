@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "tide.k01",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Somebody else's coffee",
+  "topic": "food",
+  "partner": {
+    "minTier": "Get to Know"
+  },
+  "open": {
+    "say": "Apparently I'm Mason now. It's right here on my coffee cup.",
+    "reply": "Nice to meet you, Mason. Did you make them fix it?",
+    "next": "alias"
+  },
+  "turns": {
+    "alias": [
+      {
+        "id": "kept",
+        "tone": "playful",
+        "say": "Nah. Think I might keep it. You want a new one too?",
+        "reply": "I want something with a little history. Like a name you see painted on a fishing boat.",
+        "next": "rename"
+      },
+      {
+        "id": "fix",
+        "tone": "blunt",
+        "say": "Yeah. I try to catch the guy before he says it a second time.",
+        "reply": "You could write your name on a cup for him next time.",
+        "next": "face"
+      },
+      {
+        "id": "used",
+        "tone": "personal",
+        "say": "No. I got called worse at my first job. Answered to \"hey kid\" for a year.",
+        "reply": "I still turn around when somebody says that. Been a long time since they meant me.",
+        "effect": "positive"
+      },
+      {
+        "id": "quiet",
+        "tone": "unsure",
+        "say": "I'd almost let them throw it out. Hate yelling across a room full of people.",
+        "reply": "I once stood there and waited for everyone else to leave. Then I pointed.",
+        "effect": "positive",
+        "when": {
+          "personality": "reserved"
+        }
+      }
+    ],
+    "rename": [
+      {
+        "id": "boat",
+        "tone": "playful",
+        "say": "How about Miss Behavin'? Faded blue letters, little bit of rust.",
+        "reply": "That was my report card all through fifth grade. I'll take it.",
+        "next": "paint"
+      },
+      {
+        "id": "luck",
+        "tone": "warm",
+        "say": "I'd go with Second Wind. Feels like somebody got another chance.",
+        "reply": "I like that a lot, actually. Think I'd be proud to see that one on the side of a boat.",
+        "effect": "positive"
+      }
+    ],
+    "paint": [
+      {
+        "id": "reason",
+        "tone": "curious",
+        "say": "What'd you do in fifth grade?",
+        "reply": "Learned to whistle through my teeth. Teacher couldn't figure out who it was until picture day.",
+        "effect": "positive"
+      },
+      {
+        "id": "hang",
+        "tone": "blunt",
+        "say": "Alright. I'm putting that in my phone.",
+        "reply": "Make sure you spell it wrong."
+      }
+    ],
+    "face": [
+      {
+        "id": "work",
+        "tone": "warm",
+        "say": "Think I'll just tell him it's good coffee. It is.",
+        "reply": "He'd probably like hearing that. People only speak up when it's bad.",
+        "effect": "positive"
+      },
+      {
+        "id": "habit",
+        "tone": "personal",
+        "say": "My writing's so bad I'd be Marvin by next week.",
+        "reply": "At least you'd have a whole collection of cups."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Anyway, I better get going. Talk later.",
+    "reply": "Enjoy it, whoever you are."
+  },
+  "incoming": "If they put Mason on your coffee cup instead of Jason do you bother making them fix it? I'd be Mason till lunch.",
+  "call": "Nearly called you Mason when I saw your name pop up. Blame that coffee place."
+}

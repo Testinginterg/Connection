@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "tide.i07",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Two rooms over",
+  "topic": "travel",
+  "partner": {
+    "minTier": "In Love"
+  },
+  "open": {
+    "say": "I think I'd like wandering through a museum with you. Lose each other for a couple rooms and see what we both stop for.",
+    "reply": "I'd circle back for you if I found a painting with somebody's dog hiding under a table.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Why's it always the dog that gets your attention?",
+        "reply": "The people are all dressed up looking important and the dog's down there hoping somebody drops a carrot.",
+        "next": "curious"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I'd get stuck at the little model of how the city used to look.",
+        "reply": "Would you try to find your street? I always want to know what used to be where I sleep.",
+        "next": "personal"
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "It's nice to think of you coming back to get me just for that.",
+        "reply": "That's half the fun of loving somebody. You get to go find them when you see something good.",
+        "next": "warm"
+      }
+    ],
+    "curious": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I'm the one checking if the food on the table looks real.",
+        "reply": "Between us we'd have the whole bottom half covered."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Probably the only honest face in the room.",
+        "reply": "That and the kid trying to get out of the stiff collar."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I love how much you see down there.",
+        "reply": "I like getting to point it out to you.",
+        "effect": "positive"
+      }
+    ],
+    "personal": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd look for yours too. See what was between us.",
+        "reply": "Maybe we'd have needed a boat.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Probably a swamp on both ends.",
+        "reply": "Well, that explains the mosquitoes."
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I'd be afraid I liked it better the old way.",
+        "reply": "Easy to love a street with no traffic on it."
+      }
+    ],
+    "warm": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Even if the good thing is a dog the size of a dime.",
+        "reply": "Especially then. You could walk right past it."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd turn around and find you too.",
+        "reply": "That makes me feel very lucky.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I almost did it at a store today. There was a chair shaped like an ear.",
+        "reply": "And now I'm sad I missed it."
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What would make you run all the way back?",
+        "reply": "A sketch underneath the paint. I love seeing the first try.",
+        "when": {
+          "personality": "creative"
+        }
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm gonna let you wander. I liked that little museum trip in my head.",
+    "reply": "If you see a tail under a table, you know who to tell."
+  },
+  "incoming": "I bet we'd lose each other for a few rooms in a museum looking at different things. I'd come find you if I saw a painting with a dog hiding under a table though.",
+  "call": "I keep looking in the corners of pictures now for that little museum dog."
+}

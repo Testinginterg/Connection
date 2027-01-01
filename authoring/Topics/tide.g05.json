@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "tide.g05",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Chalk line",
+  "topic": "sports",
+  "partner": {
+    "minTier": "Greetings"
+  },
+  "open": {
+    "say": "Just saw two kids draw a foul line around a puddle with sidewalk chalk. Might be the first curved basketball court I've seen.",
+    "reply": "I need to know if they're shooting from the dry side or making each other stand in it.",
+    "next": "court"
+  },
+  "turns": {
+    "court": [
+      {
+        "id": "wet",
+        "tone": "playful",
+        "say": "Bet one kid's ankle deep. Probably in brand new white shoes.",
+        "reply": "That walk home is gonna take a while.",
+        "next": "splash"
+      },
+      {
+        "id": "dry",
+        "tone": "warm",
+        "say": "Dry side, I bet. I'd move the line up a little for the small one too.",
+        "reply": "That's decent of you. What if the little one can shoot?",
+        "next": "score"
+      },
+      {
+        "id": "rules",
+        "tone": "unsure",
+        "say": "Depends on who's winning. I'd keep an eye on whoever's holding the chalk.",
+        "reply": "Sounds about right. We used to argue over a crack in the driveway."
+      },
+      {
+        "id": "bet",
+        "tone": "curious",
+        "say": "Dry side. What do you call it if the ball lands in the puddle first and still goes in?",
+        "reply": "Three points and you have to wipe off the ball yourself.",
+        "effect": "positive",
+        "when": {
+          "personality": "competitive"
+        }
+      }
+    ],
+    "splash": [
+      {
+        "id": "laundry",
+        "tone": "personal",
+        "say": "I washed a pair in the sink once and put them in the dryer. Sounded like somebody trying to get out.",
+        "reply": "I can hear that exact noise. Bet you got caught in about a minute.",
+        "effect": "positive"
+      },
+      {
+        "id": "price",
+        "tone": "blunt",
+        "say": "Those shoes cost more than my first set of tires.",
+        "reply": "Well, they were nice while they lasted."
+      }
+    ],
+    "score": [
+      {
+        "id": "miss",
+        "tone": "warm",
+        "say": "Still gets a cheer from me even if it only hits the bottom of the rim.",
+        "reply": "I like that court. I could use a crowd like that.",
+        "effect": "positive"
+      },
+      {
+        "id": "ringer",
+        "tone": "playful",
+        "say": "Three in a row and I'm moving the line back.",
+        "reply": "Kid's probably been hustling you the whole time."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Now I wanna go shoot a few. Talk later.",
+    "reply": "Careful where you stand."
+  },
+  "incoming": "I went past two kids drawing a foul line around a puddle with sidewalk chalk. Didn't get to see the game. Which side do you think they shot from?",
+  "call": "It rained and I thought about those kids with the chalk. Hope they bought the big box."
+}

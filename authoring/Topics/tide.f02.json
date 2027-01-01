@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "tide.f02",
+  "revision": 1,
+  "player": "Jason",
+  "title": "A spare plate",
+  "topic": "food",
+  "partner": {
+    "minTier": "Friendly"
+  },
+  "open": {
+    "say": "Made way too much baked pasta. If I was fixing you a plate, would you want the middle or a corner?",
+    "reply": "Corner. And I expect you to scrape up the brown stuff that's stuck to the pan.",
+    "next": "soup"
+  },
+  "turns": {
+    "soup": [
+      {
+        "id": "divide",
+        "tone": "warm",
+        "say": "I'd give you the whole short end. Two corners.",
+        "reply": "That's a big offer. What are you keeping for yourself?",
+        "next": "corner"
+      },
+      {
+        "id": "fork",
+        "tone": "personal",
+        "say": "I stand at the stove and eat that part with a fork before I even get a plate out.",
+        "reply": "Same. I always leave the fork in the sink like there's no evidence.",
+        "next": "pan"
+      },
+      {
+        "id": "protest",
+        "tone": "blunt",
+        "say": "You can have a corner. Brown stuff's mine.",
+        "reply": "Alright. Appreciate the clear terms."
+      },
+      {
+        "id": "pick",
+        "tone": "playful",
+        "say": "You get one turn with the spatula. Whatever comes up is yours.",
+        "reply": "I hope you know I've been training for this my whole life.",
+        "effect": "positive",
+        "when": {
+          "personality": "competitive"
+        }
+      }
+    ],
+    "corner": [
+      {
+        "id": "middle",
+        "tone": "blunt",
+        "say": "Middle. I like the part where the sauce collects.",
+        "reply": "Look at that. We'd get through a whole pan without a fight.",
+        "effect": "positive"
+      },
+      {
+        "id": "garlic",
+        "tone": "playful",
+        "say": "Every last piece of garlic bread.",
+        "reply": "Oh. I may have agreed to this too fast.",
+        "next": "garlic"
+      }
+    ],
+    "garlic": [
+      {
+        "id": "share",
+        "tone": "warm",
+        "say": "Alright. Half. But you gotta use it to clean the plate.",
+        "reply": "I was raised right, Jason.",
+        "effect": "positive"
+      },
+      {
+        "id": "deal",
+        "tone": "blunt",
+        "say": "Deal's a deal.",
+        "reply": "Fine. Enjoy trying to talk to anybody after that much garlic."
+      }
+    ],
+    "pan": [
+      {
+        "id": "risk",
+        "tone": "curious",
+        "say": "You ever get caught?",
+        "reply": "My friend caught me blowing on the fork once. Couldn't even claim I was washing it."
+      },
+      {
+        "id": "admit",
+        "tone": "playful",
+        "say": "I respect the effort. I just tell people the recipe makes three corners.",
+        "reply": "You know what, I think I'd let you get away with that.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I gotta go. I'll remember that.",
+    "reply": "Save yourself a good piece."
+  },
+  "incoming": "Just so we're clear, if you ever fix me a plate of baked pasta I want a corner. And all the crispy brown stuff stuck to the pan.",
+  "call": "Cut myself a corner piece tonight. Still think the crispy part ought to count as a separate meal."
+}

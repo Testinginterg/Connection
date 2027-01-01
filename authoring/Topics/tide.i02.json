@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "tide.i02",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Inside the cover",
+  "topic": "movies",
+  "partner": {
+    "minTier": "In Love"
+  },
+  "open": {
+    "say": "I found a movie ticket inside a used book. Somebody wrote \"I love you, dummy\" across the back in red pen.",
+    "reply": "Oh, I'd keep that. Somebody had to work up the nerve and then hide behind the dummy part.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Think they knew somebody else would read it one day?",
+        "reply": "I bet they thought that book was staying on the same shelf forever.",
+        "next": "curious"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I get the hiding part. Still feels like a lot to say even when you mean it.",
+        "reply": "You don't owe me those words on a schedule. I'd like to hear them when they come to you.",
+        "next": "unsure"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "How far into a book do you hide something that important?",
+        "reply": "Page three. I have very little faith in people finishing books.",
+        "next": "playful"
+      }
+    ],
+    "curious": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "My dad wrote phone numbers on half the books we had.",
+        "reply": "I wonder how many people tried calling a plumber twenty years late."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I like that it got a little more life with us.",
+        "reply": "Nobody gets to know the names. Just the good part.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Hope the new owner doesn't take it personally.",
+        "reply": "Too late. You're already involved."
+      }
+    ],
+    "unsure": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "They're coming to me now. I love you.",
+        "reply": "I love you. Glad you let me hear it.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to get halfway through and lose my voice.",
+        "reply": "I'd have waited for the other half."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I don't want to make a habit out of saying it by reflex.",
+        "reply": "Me either. I like knowing you're there when you say it."
+      }
+    ],
+    "playful": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Especially ones they bought for the cover.",
+        "reply": "You know exactly which shelf I'm talking about."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd put mine right up front where you'd see it.",
+        "reply": "I'd probably open the book ten times that day.",
+        "effect": "positive"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What if it's a cookbook?",
+        "reply": "Right in the middle of the pancake recipe."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I'd draw a crooked arrow to it in the margin.",
+        "reply": "I'd have to draw one coming back to you.",
+        "when": {
+          "personality": "creative"
+        }
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Gonna leave that one between the pages. Love you.",
+    "reply": "Love you too, dummy."
+  },
+  "incoming": "Found a movie ticket inside a used book. Somebody wrote \"I love you, dummy\" on the back in red pen. I bet it took a lot of nerve and then they hid behind the dummy part.",
+  "call": "I keep thinking how much work that one little word \"dummy\" was doing."
+}

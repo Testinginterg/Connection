@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "tide.g08",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The chicken on the map",
+  "topic": "travel",
+  "partner": {
+    "minTier": "Greetings"
+  },
+  "open": {
+    "say": "Somebody gave me directions that start with \"turn left at the big chicken.\" That mean anything to you?",
+    "reply": "Giant fiberglass rooster. You're looking for the turn just past its tail.",
+    "next": "directions"
+  },
+  "turns": {
+    "directions": [
+      {
+        "id": "road",
+        "tone": "curious",
+        "say": "Is that the dirt road or the paved one?",
+        "reply": "Paved. Dirt road takes you to a guy who sells used washing machines.",
+        "next": "tail"
+      },
+      {
+        "id": "sense",
+        "tone": "warm",
+        "say": "Appreciate it. I always thought people meant a restaurant sign.",
+        "reply": "I did the same thing. Drove right past a twenty foot bird twice.",
+        "effect": "positive"
+      },
+      {
+        "id": "giant",
+        "tone": "unsure",
+        "say": "How big are we talking? There's a lot of chickens around here.",
+        "reply": "Big enough to park a car under. Somebody hung a tire swing off it once.",
+        "next": "size"
+      },
+      {
+        "id": "art",
+        "tone": "playful",
+        "say": "I'm gonna start giving directions by body parts too. Straight ahead till you hit the elbow.",
+        "reply": "Take the second knee on your right. Can't miss it.",
+        "effect": "positive",
+        "when": {
+          "personality": "creative"
+        }
+      }
+    ],
+    "tail": [
+      {
+        "id": "sale",
+        "tone": "personal",
+        "say": "Good to know. Mine walks about a foot across the floor every load.",
+        "reply": "There's your excuse if you miss the turn.",
+        "effect": "positive"
+      },
+      {
+        "id": "trust",
+        "tone": "blunt",
+        "say": "Paved it is. Don't need a washer.",
+        "reply": "Neither did I. He pitched me one anyway."
+      }
+    ],
+    "size": [
+      {
+        "id": "swing",
+        "tone": "curious",
+        "say": "Did you get a turn on it?",
+        "reply": "Nope. Long line of kids and one very determined grandpa.",
+        "effect": "positive"
+      },
+      {
+        "id": "sure",
+        "tone": "playful",
+        "say": "Alright. If I miss that I'm keeping it to myself.",
+        "reply": "I'd respect that."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Alright, I'm putting the phone away. Thanks for the directions.",
+    "reply": "Anytime. Watch that turn."
+  },
+  "incoming": "Had to give directions earlier and heard myself saying to turn left just past the giant fiberglass rooster's tail. Sounded perfectly normal till I said it out loud.",
+  "call": "They repainted that giant chicken. Bright yellow now. You could probably see it from a plane."
+}

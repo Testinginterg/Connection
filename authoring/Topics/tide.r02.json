@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "tide.r02",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Spare tire hours",
+  "topic": "cars",
+  "partner": {
+    "minTier": "Relationship"
+  },
+  "open": {
+    "say": "If I called from the shoulder with a flat at two in the morning, would you be mad I woke you?",
+    "reply": "I'd be mad if you sat there alone for an hour debating it. Call once, then again so it rings through.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Who do you call when it's you out there?",
+        "reply": "Usually my brother. He shows up in slides with the biggest flashlight you've ever seen.",
+        "next": "curious"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I hate asking people to come rescue me.",
+        "reply": "You can have roadside do the lifting. I can just stay on the phone.",
+        "next": "blunt"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Fair warning, I sound terrible when I'm stranded.",
+        "reply": "How terrible? I need to know if I should put my coffee down.",
+        "next": "playful"
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "You can see him coming from the next county.",
+        "reply": "Looks like a prison break every time."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I keep a light in the glove box. Batteries are always dead.",
+        "reply": "My brother would give you a whole lecture."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Add me to that list if you want. I've got shoes.",
+        "reply": "I like having another name I can try.",
+        "effect": "positive"
+      }
+    ],
+    "blunt": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "That might be what I'd want most.",
+        "reply": "I can talk a long time about nothing.",
+        "effect": "positive"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Even if I just sat there listening?",
+        "reply": "Yeah. I'd want to hear you breathe once in a while though."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "Last time I sat on hold for forty minutes listening to a flute.",
+        "reply": "Between me and the flute I think I've got a shot."
+      }
+    ],
+    "playful": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I'd blame every nail in Leonida by name.",
+        "reply": "Coffee's staying on the counter."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I get quiet. Short answers. Comes out mean sometimes.",
+        "reply": "Give me one \"I'm mad at the tire\" and we're good."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Better once I hear a familiar voice.",
+        "reply": "I get that. Especially when it's dark.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I'd probably end up telling you what kind of trucks go by.",
+        "reply": "I'd be counting the different horns in the background.",
+        "when": {
+          "personality": "relaxed"
+        }
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I appreciate knowing I can call. Get some rest when you can.",
+    "reply": "You too. Hope those tires have some life left."
+  },
+  "incoming": "Drove past somebody alone on the shoulder with a flat. If that's ever you, call me. Even at two in the morning. Call twice so it rings through.",
+  "call": "Put the phone down and thought, yeah, I'd want that second call."
+}

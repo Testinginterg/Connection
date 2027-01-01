@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "tide.g03",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Two notes through the wall",
+  "topic": "music",
+  "partner": {
+    "minTier": "Greetings"
+  },
+  "open": {
+    "say": "There's somebody practicing a horn somewhere near me. Same two notes for twenty minutes.",
+    "reply": "Are they at least getting closer?",
+    "next": "sound"
+  },
+  "turns": {
+    "sound": [
+      {
+        "id": "third",
+        "tone": "playful",
+        "say": "They just hit a third one. Scared the hell out of me.",
+        "reply": "Ha. Now I'm rooting for them.",
+        "next": "next"
+      },
+      {
+        "id": "doubt",
+        "tone": "unsure",
+        "say": "I don't know a thing about horns. One of the notes sounds expensive.",
+        "reply": "Good. Somebody's getting their money's worth."
+      },
+      {
+        "id": "lesson",
+        "tone": "curious",
+        "say": "Worse, I think. You ever play anything?",
+        "reply": "Clarinet for about a year. Used to practice in the laundry room with the dryer running.",
+        "next": "instrument"
+      },
+      {
+        "id": "rhythm",
+        "tone": "personal",
+        "say": "No, but I've got a pretty good beat going with my keys on the counter.",
+        "reply": "Keep that up. You two could be ready for a gig by Thursday.",
+        "effect": "positive",
+        "when": {
+          "personality": "creative"
+        }
+      }
+    ],
+    "next": [
+      {
+        "id": "clap",
+        "tone": "warm",
+        "say": "I gave them a little applause out the window.",
+        "reply": "Oh man. Imagine finding out you had an audience this whole time.",
+        "effect": "positive"
+      },
+      {
+        "id": "silence",
+        "tone": "blunt",
+        "say": "And now it's dead quiet.",
+        "reply": "Probably trying to remember what they did."
+      }
+    ],
+    "instrument": [
+      {
+        "id": "why",
+        "tone": "curious",
+        "say": "Trying to drown yourself out?",
+        "reply": "I liked the way it sounded when the dryer was going. Made it feel like somebody was playing bass with me.",
+        "effect": "positive"
+      },
+      {
+        "id": "keep",
+        "tone": "personal",
+        "say": "I got about that far with a guitar. Still know how to tune it.",
+        "reply": "You got further than me. I remember how to put the thing together."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Think I'll go take a walk. Give my ears a break.",
+    "reply": "Here's hoping they get it while you're out."
+  },
+  "incoming": "Can you hear that horn from where you are? Same two notes for twenty minutes. Are they getting any closer?",
+  "call": "Heard a trumpet through a window and waited for that third note like an idiot."
+}

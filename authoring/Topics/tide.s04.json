@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.s04",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Write down the names",
+  "topic": "movies",
+  "partner": {
+    "minTier": "Soulmates"
+  },
+  "open": {
+    "say": "I saw a box of old family films at a yard sale. Every single one just said \"summer.\" Made me want to write names on everything I care about.",
+    "reply": "I'd write down the voices too. The person holding the camera hardly ever gets in the picture.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What would you write next to my name?",
+        "reply": "Jason, behind the camera, trying to get everybody to move six inches to the left so the light hits their faces.",
+        "next": "curious"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "There's a laugh I can hear in my head clear as day. I couldn't tell you what the person was wearing in a single picture.",
+        "reply": "Isn't that strange? I can hear the way my aunt dragged my name out when she knew I was lying.",
+        "next": "personal"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "What if nobody knows who's in them anymore?",
+        "reply": "Then they're still a bunch of people squinting in the sun who meant enough to somebody to get the camera out.",
+        "next": "unsure"
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Everybody except the guy who refuses to take his hat off.",
+        "reply": "He gets his own movie."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I keep thinking about who's going to watch things later.",
+        "reply": "Somebody curious enough to dig through a dusty box, I hope."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd put your name next to mine and say who you are to me.",
+        "reply": "I'd want that written in your own handwriting.",
+        "effect": "positive"
+      }
+    ],
+    "personal": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I wish I could hear all the different ways people who love you say your name.",
+        "reply": "Yours is one of my favorites.",
+        "effect": "positive"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Did it work?",
+        "reply": "Every single time. I'd confess to extra stuff just in case."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "A good voice sticks around.",
+        "reply": "Longer than I knew it could."
+      }
+    ],
+    "unsure": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "You found the kindest way to look at that.",
+        "reply": "I think I'd want someone to do the same for us.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "They'll know which side of the family burns easily.",
+        "reply": "And who insisted they didn't need sunscreen."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to hate standing still for pictures. Now I'm glad somebody made me.",
+        "reply": "It's hard to tell which little moments you'll want back."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Gotta go. Glad we gave the person behind the camera a minute.",
+    "reply": "They deserve to be remembered too. Love you."
+  },
+  "incoming": "Somebody was selling old family films at a yard sale. Every box just said \"summer.\" I'd write down all the names, even the voices. Whoever holds the camera hardly ever gets in the picture.",
+  "call": "Still thinking about those boxes marked summer. I hope somebody recognized a voice."
+}

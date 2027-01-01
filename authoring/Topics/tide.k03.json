@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "tide.k03",
+  "revision": 1,
+  "player": "Jason",
+  "title": "First repair",
+  "topic": "cars",
+  "partner": {
+    "minTier": "Get to Know"
+  },
+  "open": {
+    "say": "What's the first thing you ever fixed on a car by yourself?",
+    "reply": "Sun visor. It kept falling in my face. I poked a hole in it and ran a zip tie through.",
+    "next": "repair"
+  },
+  "turns": {
+    "repair": [
+      {
+        "id": "lasted",
+        "tone": "curious",
+        "say": "How long'd that hold up?",
+        "reply": "Four years. Outlived the transmission.",
+        "next": "years"
+      },
+      {
+        "id": "jury",
+        "tone": "personal",
+        "say": "I used a shoelace to hold a window up once. Had to drive home with one loose boot.",
+        "reply": "You took it right out of the boot?",
+        "next": "wheel"
+      },
+      {
+        "id": "judge",
+        "tone": "blunt",
+        "say": "That's not a repair. You just tied it up.",
+        "reply": "It quit hitting me in the nose. I'm counting it.",
+        "effect": "negative"
+      },
+      {
+        "id": "medal",
+        "tone": "playful",
+        "say": "You win. First thing I fixed took two trips to the parts store and a ride home.",
+        "reply": "I'll take the win. You can keep the receipts.",
+        "effect": "positive",
+        "when": {
+          "personality": "competitive"
+        }
+      }
+    ],
+    "years": [
+      {
+        "id": "good",
+        "tone": "warm",
+        "say": "Four years? I'd have signed my name on it.",
+        "reply": "I should've. That was some of my best work.",
+        "effect": "positive"
+      },
+      {
+        "id": "left",
+        "tone": "curious",
+        "say": "What'd you do with the car?",
+        "reply": "Sold it to a guy who needed two doors. Seeing him drive off with just the doors felt strange."
+      }
+    ],
+    "wheel": [
+      {
+        "id": "choice",
+        "tone": "playful",
+        "say": "Other option was taking it out of the other boot.",
+        "reply": "Don't know what I expected you to say there.",
+        "effect": "positive"
+      },
+      {
+        "id": "rain",
+        "tone": "warm",
+        "say": "Yeah. Rain was coming in and my buddy had his little girl back there.",
+        "reply": "I'd have done the same. Kids in a wet car seat are miserable."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm gonna get cleaned up. Been good talking shop.",
+    "reply": "You too. Get under those fingernails."
+  },
+  "incoming": "Saw a pack of zip ties at the store and remembered my first car repair. Poked a hole in the sun visor and tied it up so it'd quit falling in my face.",
+  "call": "Found a stray zip tie in my glove box. That sun visor would've been proud."
+}

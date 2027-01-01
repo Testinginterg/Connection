@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.l01",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Four frames",
+  "topic": "movies",
+  "partner": {
+    "minTier": "Flirty"
+  },
+  "open": {
+    "say": "The photo booth outside the theater gives you four shots. How long till you'd make me laugh?",
+    "reply": "Second one. First one's for finding out how close I can sit.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Bold of you to think I'd last a whole frame.",
+        "reply": "You'd crack when I fought the curtain. Those things never close.",
+        "next": "playful"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Close is fine. I'd want you to ask first.",
+        "reply": "Fair. I'd rather hear a yes than spend four pictures guessing.",
+        "next": "blunt"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What would you do for the last picture?",
+        "reply": "Look at you. I like seeing where somebody's eyes go when they think it's over.",
+        "next": "curious"
+      }
+    ],
+    "playful": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "Got caught in one once. Just my ear in every picture.",
+        "reply": "Finally, a decent ID photo for your ear."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Let the people in line enjoy the show.",
+        "reply": "They're getting four feet of curtain and one shoe."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd hold it shut for you. Leaves us one hand each.",
+        "reply": "And there goes my concentration.",
+        "effect": "positive"
+      }
+    ],
+    "blunt": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Mine would come pretty quick.",
+        "reply": "I like hearing that, Jason.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I've guessed wrong before. Whole ride home staring out the window.",
+        "reply": "Oof. That's a long ride even on a short street."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I can give you a thumbs up if the flash blinds me.",
+        "reply": "Very clear. Very romantic."
+      }
+    ],
+    "curious": [
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "What if I'm still looking at the lens?",
+        "reply": "Then I get a good picture of your face. I win either way."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd look right back.",
+        "reply": "Good. I can handle three seconds of trouble."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "That's the one I'd keep in my wallet.",
+        "reply": "You'd have to cut me a copy first.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll leave you that second shot. Gotta run.",
+    "reply": "Good. I need time to work on my material."
+  },
+  "incoming": "Saw the photo booth outside the theater. I bet I could make you laugh by the second shot. First one's for figuring out how close I can sit.",
+  "call": "Still think I could get a smile out of you by frame two."
+}

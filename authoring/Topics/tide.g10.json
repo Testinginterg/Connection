@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "tide.g10",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The little dog in goal",
+  "topic": "sports",
+  "partner": {
+    "minTier": "Greetings"
+  },
+  "open": {
+    "say": "There's a dog playing goalie in a soccer game on the beach. About the size of a loaf of bread.",
+    "reply": "How good do you think a dog that size could be?",
+    "next": "goal"
+  },
+  "turns": {
+    "goal": [
+      {
+        "id": "good",
+        "tone": "warm",
+        "say": "Bet he doesn't let one in. Probably takes a minute to get the ball back though.",
+        "reply": "You think he'd take off with it?",
+        "next": "catch"
+      },
+      {
+        "id": "bad",
+        "tone": "blunt",
+        "say": "Terrible. Those little guys just wanna dig a hole in front of the net.",
+        "reply": "Give him a second. He's building a defense.",
+        "next": "defend"
+      },
+      {
+        "id": "whistle",
+        "tone": "playful",
+        "say": "I'd give him two minutes before he stops play to go sniff the ref.",
+        "reply": "Gotta know who you're dealing with.",
+        "effect": "positive"
+      },
+      {
+        "id": "scout",
+        "tone": "curious",
+        "say": "I'm guessing four saves, one bite mark. You signing him?",
+        "reply": "Depends on the bite mark. Ball, yes. Player, maybe.",
+        "effect": "positive",
+        "when": {
+          "personality": "competitive"
+        }
+      }
+    ],
+    "catch": [
+      {
+        "id": "run",
+        "tone": "playful",
+        "say": "Nope. Plants both front paws on top and waits for a belly rub.",
+        "reply": "Good for him. Get paid every time.",
+        "effect": "positive"
+      },
+      {
+        "id": "away",
+        "tone": "personal",
+        "say": "Straight into the ocean. I've played with guys pretty much like that.",
+        "reply": "Bet they weren't half as cute."
+      }
+    ],
+    "defend": [
+      {
+        "id": "moat",
+        "tone": "curious",
+        "say": "You thinking a moat?",
+        "reply": "Exactly. Watch what happens when the tide comes in.",
+        "effect": "positive"
+      },
+      {
+        "id": "off",
+        "tone": "blunt",
+        "say": "I'd sub him out for a kid in swim fins.",
+        "reply": "I don't like that move at all."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll let you go. Have a good one.",
+    "reply": "If you see the goalie tell him I'm a fan."
+  },
+  "incoming": "Somebody at the beach told me there's a dog the size of a loaf of bread playing goalie down there. How good do you think he could be?",
+  "call": "Walked past a soccer net on the sand. Looked for that little goalie."
+}

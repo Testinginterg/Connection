@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "pier.ticket",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The lucky ticket",
+  "topic": "travel",
+  "partner": {
+    "minTier": "Friendly"
+  },
+  "open": {
+    "say": "Found an old ferry ticket in the pocket of my good shirt. You ever keep stuff like that?",
+    "reply": "I've got one tucked inside my phone case. It's from the first time I took the ferry on my own.",
+    "next": "ferry"
+  },
+  "incoming": "Found my first ferry ticket under my phone case. I was so proud of taking that trip by myself. You ever keep little things like that?",
+  "turns": {
+    "ferry": [
+      {
+        "id": "route",
+        "tone": "curious",
+        "say": "Where'd you go that day?",
+        "reply": "Just across the bay. I missed my stop and got a whole sunset cruise for the price of a bus ride.",
+        "next": "sunset"
+      },
+      {
+        "id": "stub",
+        "tone": "personal",
+        "say": "I've got an old ticket too. Can't remember where I went. I remember the guy selling mango slices at the dock.",
+        "reply": "Funny what sticks. I remember a kid trying to whistle back at the boat.",
+        "effect": "positive"
+      },
+      {
+        "id": "photo",
+        "tone": "playful",
+        "say": "That ticket deserves a frame.",
+        "reply": "I might draw a tiny one on the back of my phone case.",
+        "when": {
+          "personality": "creative"
+        }
+      }
+    ],
+    "sunset": [
+      {
+        "id": "stay",
+        "tone": "warm",
+        "say": "I'd have stayed on for another lap.",
+        "reply": "I did. Second time around I even knew which side to sit on.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Gotta run. Glad you kept it.",
+    "reply": "Me too. Talk to you later."
+  },
+  "call": "I finally put that ferry ticket somewhere safe. I kept checking my phone case all day out of habit."
+}

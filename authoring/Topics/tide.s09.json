@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "tide.s09",
+  "revision": 1,
+  "player": "Jason",
+  "title": "A song for an empty room",
+  "topic": "music",
+  "partner": {
+    "minTier": "Soulmates"
+  },
+  "open": {
+    "say": "You ever think about what you'd sing if there was only one person in the audience and you knew they loved you no matter how it sounded?",
+    "reply": "I'd do the one I used to sing into a hairbrush with the door locked. You'd get the whole routine.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "How much furniture are we moving for this?",
+        "reply": "Just the coffee table. There's a turn near the end that needs a little space.",
+        "next": "curious"
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I love the thought of getting to see a part of you that used to need a locked door.",
+        "reply": "I think I wanted somebody to knock and ask to see it. I was just scared they'd laugh.",
+        "next": "warm"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I'd want to sing something back. I'd be shaking through the first verse.",
+        "reply": "I'd sit down on the floor so you could look over my head till you were ready.",
+        "next": "unsure"
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I'll alert the people downstairs.",
+        "reply": "They can have the footwork for free."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I tried turning in socks on tile once and went straight into the couch.",
+        "reply": "That's why I leave the couch where it is."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd move every chair in the room for that turn.",
+        "reply": "And then you'd get to see why I practiced it so much.",
+        "effect": "positive"
+      }
+    ],
+    "warm": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to turn the radio way up to hide my own voice.",
+        "reply": "I'd like to hear you over it someday."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd wait for you to open the door. I'd be glad you did.",
+        "reply": "That's why I picked you for the audience.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I can't promise a straight face if you're having fun.",
+        "reply": "You can laugh with me. I know what that sounds like."
+      }
+    ],
+    "unsure": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd probably look right at you after hearing that.",
+        "reply": "I'd give you the biggest smile.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I'd need the hairbrush for balance.",
+        "reply": "It's yours. Please return it with the same number of bristles."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd start with the loud part and get it over with.",
+        "reply": "Bold opening. I'd be wide awake for the rest."
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Would you come in on the last part with me?",
+        "reply": "I'd wait for a little nod from you and come in loud.",
+        "when": {
+          "personality": "outgoing"
+        }
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I should go. Thanks for letting me picture that show.",
+    "reply": "Love you. You've got the best seat in the house."
+  },
+  "incoming": "If I had an audience of one and it was you, I'd sing the song I used to practice into a hairbrush with the door locked. You'd get the whole routine.",
+  "call": "Found the right hairbrush for my big solo. The round one's too heavy."
+}

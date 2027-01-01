@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "tide.k04",
+  "revision": 1,
+  "player": "Jason",
+  "title": "An ending you can live with",
+  "topic": "movies",
+  "partner": {
+    "minTier": "Get to Know"
+  },
+  "open": {
+    "say": "Do you ever shut a movie off early because you like where it is right then?",
+    "reply": "Soon as the lost dog makes it home. They can do whatever they want with the next twenty minutes.",
+    "next": "movie"
+  },
+  "turns": {
+    "movie": [
+      {
+        "id": "dog",
+        "tone": "curious",
+        "say": "What if the dog comes back with a whole family?",
+        "reply": "I need to see them get inside the house. All of them. Then I'm good.",
+        "next": "porch"
+      },
+      {
+        "id": "end",
+        "tone": "personal",
+        "say": "There's one I stop right when the two brothers get on the bus together.",
+        "reply": "They fall out again, don't they?",
+        "next": "credits"
+      },
+      {
+        "id": "finish",
+        "tone": "blunt",
+        "say": "I gotta know how it ends. Even when I hate it.",
+        "reply": "I'll leave you the remote and go do the dishes."
+      },
+      {
+        "id": "edit",
+        "tone": "playful",
+        "say": "You should hire yourself out. Twenty bucks and your favorite character makes it home.",
+        "reply": "For thirty I'll cut out the part where they lose the dog in the first place.",
+        "effect": "positive",
+        "when": {
+          "personality": "creative"
+        }
+      }
+    ],
+    "porch": [
+      {
+        "id": "detail",
+        "tone": "warm",
+        "say": "I want the shot of the tired one asleep on a clean towel.",
+        "reply": "Yes. Just a little wet nose sticking out.",
+        "effect": "positive"
+      },
+      {
+        "id": "risky",
+        "tone": "playful",
+        "say": "And then you hear scratching at the door.",
+        "reply": "Nope. Everybody's accounted for. We're done."
+      }
+    ],
+    "credits": [
+      {
+        "id": "spoil",
+        "tone": "unsure",
+        "say": "Yeah. Wasn't gonna say in case you wanted to see it.",
+        "reply": "It's alright. I like knowing which parts are gonna hurt.",
+        "next": "trust"
+      },
+      {
+        "id": "memory",
+        "tone": "personal",
+        "say": "Yeah. Dad and I used to make up places that bus might've been headed.",
+        "reply": "I bet I would've liked your version better.",
+        "effect": "positive"
+      }
+    ],
+    "trust": [
+      {
+        "id": "same",
+        "tone": "warm",
+        "say": "I'll give you a heads up if I ever recommend a rough one.",
+        "reply": "Thanks. People usually spend a lot of time telling me it's just a movie.",
+        "effect": "positive"
+      },
+      {
+        "id": "avoid",
+        "tone": "blunt",
+        "say": "Then skip that one. Rest of it's a mess.",
+        "reply": "Good enough for me."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm gonna go pick something to watch. Later.",
+    "reply": "Hope you get a good ending."
+  },
+  "incoming": "I think I figured out how to enjoy those movies about lost dogs. Soon as the dog gets home I shut it off. They can keep the last twenty minutes.",
+  "call": "Saw a dog find its way back home on TV. You know when I turned it off."
+}

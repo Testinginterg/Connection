@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "tide.f04",
+  "revision": 1,
+  "player": "Jason",
+  "title": "A song under your breath",
+  "topic": "music",
+  "partner": {
+    "minTier": "Friendly"
+  },
+  "open": {
+    "say": "What's something small that tells you you're doing okay again?",
+    "reply": "I start humming when I do stuff around the house. Happened the other day for the first time in a while.",
+    "next": "hum"
+  },
+  "turns": {
+    "hum": [
+      {
+        "id": "check",
+        "tone": "warm",
+        "say": "I'm glad it's coming back. Been a rough stretch?",
+        "reply": "A bit. I didn't really want to be around anybody for a while.",
+        "next": "okay"
+      },
+      {
+        "id": "me",
+        "tone": "personal",
+        "say": "For me it's calling somebody back before they have to try me twice.",
+        "reply": "So if I don't hear from you for a bit, should I try again or give you space?",
+        "next": "call"
+      },
+      {
+        "id": "tune",
+        "tone": "curious",
+        "say": "You remember what you were humming?",
+        "reply": "No idea. I was halfway through folding a sheet and I just stopped and listened to myself.",
+        "effect": "positive"
+      },
+      {
+        "id": "care",
+        "tone": "unsure",
+        "say": "I was gonna ask what happened. Figured you'd tell me when you felt like it.",
+        "reply": "Thanks. I like being able to say a little without having to get into all of it.",
+        "effect": "positive",
+        "when": {
+          "personality": "reserved"
+        }
+      }
+    ],
+    "okay": [
+      {
+        "id": "small",
+        "tone": "warm",
+        "say": "You can always send me something dumb if you want a little company without the whole conversation.",
+        "reply": "Even if it's just a picture of a lizard on my screen door?",
+        "next": "space"
+      },
+      {
+        "id": "press",
+        "tone": "blunt",
+        "say": "You could've just said that instead of disappearing on people.",
+        "reply": "I was telling you something that felt good. I don't need a lecture.",
+        "effect": "negative"
+      }
+    ],
+    "space": [
+      {
+        "id": "yes",
+        "tone": "playful",
+        "say": "Especially then. I wanna know if he's got all his toes.",
+        "reply": "I'll get a close-up next time.",
+        "effect": "positive"
+      },
+      {
+        "id": "quiet",
+        "tone": "warm",
+        "say": "Yeah. I'll know what you mean.",
+        "reply": "Good. I can do that.",
+        "effect": "positive"
+      }
+    ],
+    "call": [
+      {
+        "id": "twice",
+        "tone": "personal",
+        "say": "Try again. Even if I don't pick up, I like knowing somebody thought to.",
+        "reply": "Okay. Might leave you a terrible voicemail too.",
+        "effect": "positive"
+      },
+      {
+        "id": "room",
+        "tone": "blunt",
+        "say": "Give me a little time. I'll get back to you.",
+        "reply": "Alright. Thanks for telling me straight."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I gotta go. Glad you told me about that.",
+    "reply": "I'm glad you asked."
+  },
+  "incoming": "You know how sometimes you realize you're doing okay again? Caught myself humming around the house the other day for the first time in a while.",
+  "call": "Caught myself humming again. Didn't even realize I was doing it until somebody joined in."
+}

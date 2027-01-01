@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Plenty of Flakes</title>
+  <link id="pk-style" rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="bar">
+    <button id="back" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="brand">
+      <svg viewBox="0 0 32 24"><path d="M16 22 5 12C-2 4 10-3 16 5 22-3 34 4 27 12Z" fill="currentColor"/><path d="m16 5 1.5 4.5L22 11l-4.5 1.5L16 17l-1.5-4.5L10 11l4.5-1.5Z" fill="white" stroke="none"/></svg>
+      <strong>Plenty of Flakes</strong>
+    </div>
+    <button id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M21 4v6h-6M3 20v-6h6M4.4 8a8.7 8.7 0 0 1 15.7-1l.9 3M3 14l1 3a8.7 8.7 0 0 0 15.6-1"/></svg></button>
+  </header>
+  <main id="content"></main>
+  <footer>
+    <div id="activity" hidden></div>
+    <div id="status" role="status" aria-live="polite">Connecting...</div>
+  </footer>
+  <nav aria-label="Plenty of Flakes">
+    <button data-tab="discover"><svg viewBox="0 0 24 24"><path d="M6.5 3h11a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 22h8"/><path d="M12 15 8.7 12C6 9 9 6.5 12 9c3-2.5 6 0 3.3 3Z"/></svg>Discover</button>
+    <button data-tab="contacts"><svg viewBox="0 0 24 24"><path d="M3 4h18v13H9l-6 4ZM7 9h10M7 12.5h7"/></svg>Chats</button>
+    <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M3 5h4m4 0h10M3 12h11m4 0h3M3 19h5m4 0h9"/><circle cx="9" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg>Settings</button>
+  </nav>
+  <script src="avatar.js"></script>
+  <script src="library.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

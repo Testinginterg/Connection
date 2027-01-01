@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.s02",
+  "revision": 1,
+  "player": "Jason",
+  "title": "When the keys go down",
+  "topic": "cars",
+  "partner": {
+    "minTier": "Soulmates"
+  },
+  "open": {
+    "say": "If you ever heard me drop my keys on the table and go quiet after a hard day, what would you do?",
+    "reply": "Put my hand out where you could take it. You'd get to decide if you felt like talking.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd take it. I might hang on a while.",
+        "reply": "I've got time for that. You can be a whole mess around me and I'll still want you close.",
+        "next": "warm"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Would you want me to do the same for you?",
+        "reply": "Most days. Some days I need to get out of my clothes and wash the whole city off me before anybody comes near.",
+        "next": "curious"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Sometimes I don't want to bring the ugly parts of a day anywhere near you.",
+        "reply": "I can hear about the ugly parts. I just need you to tell me when you want help and when you want me to sit there.",
+        "next": "unsure"
+      }
+    ],
+    "warm": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to wait in the driveway till I had my face right.",
+        "reply": "I hope you get to spend less time out there."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I don't think I knew how much I needed to hear that.",
+        "reply": "Then I'll say it again when you need it.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I might leave a couple knuckle marks.",
+        "reply": "I'll give you the hand I don't write with."
+      }
+    ],
+    "curious": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Fair. You get first shot at the shower.",
+        "reply": "I really appreciate you taking that seriously."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I know that sticky feeling all the way down to my socks.",
+        "reply": "Exactly. Nothing for it but a clean towel."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd be there when you got out if you felt like company.",
+        "reply": "I'd like having that choice.",
+        "effect": "positive"
+      }
+    ],
+    "unsure": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Sitting there is plenty. I want to make room for your day too.",
+        "reply": "We can have a bad day each and still have a decent evening.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'll ask before I unload.",
+        "reply": "I'd appreciate that. I can tell you what I've got in me."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to think I had to fix every bad thing I heard about.",
+        "reply": "That's an exhausting way to love somebody."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "That's enough hard days for one text. I'm glad it's you.",
+    "reply": "I'm glad it's you too. My hand's still out."
+  },
+  "incoming": "If you ever had a day so bad all you could do was drop your keys and go quiet, I'd put my hand out where you could take it. You'd get to decide if you felt like talking.",
+  "call": "Set my keys down a little softer today. Thought about holding your hand."
+}

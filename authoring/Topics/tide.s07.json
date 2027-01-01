@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.s07",
+  "revision": 1,
+  "player": "Jason",
+  "title": "An empty passenger seat",
+  "topic": "cars",
+  "partner": {
+    "minTier": "Soulmates"
+  },
+  "open": {
+    "say": "Sometimes I reach across to move my stuff off the passenger seat when nobody's getting in. Think some part of me likes leaving room for you.",
+    "reply": "That's funny. I do it with my bag at a crowded table. I want the chair next to me free in case you come through the door.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "How big a table are we talking? I need to know how many people I'm disappointing.",
+        "reply": "A whole wedding's worth. There's a line for the chair and you're holding up dinner.",
+        "next": "playful"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to take up every inch of space I could. Never thought I'd like making room this much.",
+        "reply": "I used to sit by the door so I could leave when I wanted. It's nice to have a reason to stay.",
+        "next": "personal"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What would you do if I actually walked in?",
+        "reply": "Probably try to hide how happy I was for about half a second. Then I'd forget and stand up.",
+        "next": "curious"
+      }
+    ],
+    "playful": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Tell them to start without me.",
+        "reply": "Good. Everybody's been eyeing the bread."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "In that case I'll make an entrance through the kitchen.",
+        "reply": "Come out with a tray and they'll forgive you."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd go right to that chair no matter who's there.",
+        "reply": "I love knowing where you'd look for me.",
+        "effect": "positive"
+      }
+    ],
+    "personal": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I want to give you that reason and the seat by the door.",
+        "reply": "You really did hear me there.",
+        "effect": "positive"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Do you still feel like leaving sometimes?",
+        "reply": "Sure. Sometimes it's just a very loud room."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd take the door seat too. Easier on my legs.",
+        "reply": "We might need a corner table."
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I'd stand there pretending I needed a reservation.",
+        "reply": "You're down under \"finally.\""
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd be just as happy coming through the door.",
+        "reply": "I'd want you to let me see it.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I've had days where seeing one familiar face changed the whole thing.",
+        "reply": "I know. That's why I keep the chair open."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll keep that seat open for you. Love you.",
+    "reply": "Love you too. Keep the view out front clear for me."
+  },
+  "incoming": "Caught myself moving my bag off a chair at a crowded table in case you walked in. I'd like to think I have the same spot waiting for me on the seat next to you in the car.",
+  "call": "Had my bag halfway onto a chair today and put it on the floor for you."
+}

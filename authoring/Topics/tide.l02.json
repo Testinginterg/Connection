@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.l02",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The extra cup",
+  "topic": "food",
+  "partner": {
+    "minTier": "Flirty"
+  },
+  "open": {
+    "say": "I caught myself looking for your name on a coffee cup. We didn't even order together.",
+    "reply": "Was it spelled right? I got called Wednesday once. It was Tuesday.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Did you actually answer to Wednesday?",
+        "reply": "They yelled it three times and nobody moved. I went up for a look and there was my extra shot.",
+        "next": "curious"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Feels a little risky admitting I've looked for yours.",
+        "reply": "Why? I'd be pretty happy to get spotted by you in a line full of strangers.",
+        "next": "unsure"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I still check the door every time that little bell goes off.",
+        "reply": "Who's the last person you were actually glad to see come through it?",
+        "next": "personal"
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "That's how you get a new identity for four bucks.",
+        "reply": "For six, apparently. I got oat milk too."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I go by Jay at busy places. Less to mess up.",
+        "reply": "I'm gonna have trouble calling you anything else now."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd know it was yours from that extra shot now.",
+        "reply": "That's a sweet little thing to remember.",
+        "effect": "positive"
+      }
+    ],
+    "unsure": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Because it sounds like I want to see you.",
+        "reply": "Yeah. I picked up on that part."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Good. I like knowing I'd get a smile out of you.",
+        "reply": "You got one out of me just now.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I was hoping to play it cool till at least Thursday.",
+        "reply": "Wednesday sends regrets."
+      }
+    ],
+    "personal": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "My neighbor with the little dog in a backpack.",
+        "reply": "Okay, that's tough competition."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "You'd be high on a pretty short list.",
+        "reply": "I can work with high on the list.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "The guy who fixes the ice machine. It's Vice City.",
+        "reply": "I'll give him July and August. Then he's out."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll keep an eye out for Wednesday. Later.",
+    "reply": "Check the day of the week first."
+  },
+  "incoming": "If you ever look for my name on a cup at the coffee counter, good luck. They called me Wednesday once. It was Tuesday.",
+  "call": "Did a double take at the coffee counter today. Thought I saw your name."
+}

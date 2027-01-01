@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "tide.g04",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The seat behind me",
+  "topic": "movies",
+  "partner": {
+    "minTier": "Greetings"
+  },
+  "open": {
+    "say": "Would you move if there was one other person in a movie theater and they sat right behind you?",
+    "reply": "Absolutely. How long would you give it?",
+    "next": "seat"
+  },
+  "turns": {
+    "seat": [
+      {
+        "id": "previews",
+        "tone": "blunt",
+        "say": "Till the previews start. Then I'm moving.",
+        "reply": "Go sit behind them.",
+        "next": "moved"
+      },
+      {
+        "id": "sound",
+        "tone": "personal",
+        "say": "Two ads. Less if I can hear him working a piece of ice around his mouth.",
+        "reply": "Oh no. Imagine if it's one of those quiet movies.",
+        "next": "noise"
+      },
+      {
+        "id": "still",
+        "tone": "unsure",
+        "say": "I'd probably stay. Don't want the guy to think he smells bad.",
+        "reply": "That's a lot of concern for a guy who could've sat literally anywhere else. You're sweet.",
+        "effect": "positive"
+      },
+      {
+        "id": "plan",
+        "tone": "playful",
+        "say": "About a minute. Then I'm making a very convincing trip to the bathroom.",
+        "reply": "Take your drink. Makes it look like you came back with a refill.",
+        "when": {
+          "personality": "reserved"
+        }
+      }
+    ],
+    "moved": [
+      {
+        "id": "commit",
+        "tone": "playful",
+        "say": "I would. We could be there all night.",
+        "reply": "I think I'd care more about who moved next than the actual movie.",
+        "effect": "positive"
+      },
+      {
+        "id": "peace",
+        "tone": "warm",
+        "say": "Nah. I'd take a clear spot in the middle. He can have the back.",
+        "reply": "Fair enough. Better view anyway."
+      }
+    ],
+    "noise": [
+      {
+        "id": "quiet",
+        "tone": "blunt",
+        "say": "It's always one about a guy alone on a sailboat.",
+        "reply": "I'm sorry but you're gonna hear every last cube.",
+        "effect": "positive"
+      },
+      {
+        "id": "loud",
+        "tone": "warm",
+        "say": "I usually pick one where half the city blows up in the trailer. I'd be alright.",
+        "reply": "Good. I was starting to get mad on your behalf."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Gonna put the phone down. Catch you later.",
+    "reply": "Alright. Good talking to you."
+  },
+  "incoming": "Say you're alone in a movie theater and somebody sits right behind you. How long do you give it before you move? I'd be gone.",
+  "call": "Had a whole row to myself at the movies. Almost sat right behind somebody just to see how it felt."
+}

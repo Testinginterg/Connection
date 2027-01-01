@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.r01",
+  "revision": 1,
+  "player": "Jason",
+  "title": "A proper introduction",
+  "topic": "food",
+  "partner": {
+    "minTier": "Relationship"
+  },
+  "open": {
+    "say": "Guy at the lunch counter asked who had me smiling at my phone. I told him I was seeing somebody. You okay with that?",
+    "reply": "Yeah, I like that. Just let me tell my own friends before the lunch crowd gets to them.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'll leave the introductions to you.",
+        "reply": "Thank you. One of my friends likes to look people up from the table with the brightness all the way up.",
+        "next": "warm"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Is there a word you'd rather I used?",
+        "reply": "Still trying a few on in my head. How does \"my person\" sound to you?",
+        "next": "unsure"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I surprise myself a little saying that out loud. Feels real all of a sudden.",
+        "reply": "Was it nice? Sometimes saying it makes it feel a lot more real.",
+        "next": "personal"
+      }
+    ],
+    "warm": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Tell them to get my good side.",
+        "reply": "I can already hear the zooming in."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I had somebody read me my own parking ticket once.",
+        "reply": "Okay, my friends suddenly seem normal."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "They can ask me directly. I'll tell them if it's any of their business.",
+        "reply": "I like you having a line on that.",
+        "effect": "positive"
+      }
+    ],
+    "unsure": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "A little much for me right now.",
+        "reply": "Thanks for saying it. Seeing each other works fine."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Pretty sweet coming from you.",
+        "reply": "Good. Might try it out loud when nobody's around.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Like I'm about to get a collar with my address on it.",
+        "reply": "Fine, that one's going back in the drawer."
+      }
+    ],
+    "personal": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Yeah. I could hear myself smiling.",
+        "reply": "Now I'm doing it too.",
+        "effect": "positive"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Nice with a little jolt in my stomach.",
+        "reply": "I know that jolt. Takes a second to wear off."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Mostly just good to quit dodging the question.",
+        "reply": "You can leave it at that with anybody who asks."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Anyway, nice having a reason to smile at lunch. Talk soon.",
+    "reply": "You can tell him the feeling's mutual."
+  },
+  "incoming": "If the guy at the lunch counter asks who's got you smiling at your phone, I like the sound of \"I'm seeing somebody.\" Just let me tell my friends before the lunch crowd beats me to it.",
+  "call": "I still like the sound of telling someone I'm seeing you."
+}

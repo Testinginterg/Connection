@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "tide.r07",
+  "revision": 1,
+  "player": "Jason",
+  "title": "One bar left",
+  "topic": "travel",
+  "partner": {
+    "minTier": "Relationship"
+  },
+  "open": {
+    "say": "If I was out in the Keys with one bar of service, what would you want to hear before I lost it?",
+    "reply": "That you got there safe and when I might hear from you again. A picture of the water can wait.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "What if I have no idea when I'll be back in range?",
+        "reply": "A rough guess helps. I just don't want to sit there deciding if I should start worrying.",
+        "next": "unsure"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "So the picture of me holding a coconut gets cut?",
+        "reply": "I said the water could wait. Send the coconut.",
+        "next": "playful"
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd appreciate the same thing coming back my way.",
+        "reply": "I can do that. Sometimes I get somewhere and throw the phone in the bottom of my bag.",
+        "next": "warm"
+      }
+    ],
+    "unsure": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd say don't wait up.",
+        "reply": "That's clear enough for me."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd give you the last town I passed too.",
+        "reply": "I'd like that. I could picture the road.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I do the same thing when somebody's late getting home.",
+        "reply": "Yeah, every weird sound turns into your phone."
+      }
+    ],
+    "playful": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What am I supposed to do with my face?",
+        "reply": "Look proud. That's a fine coconut."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd want one of you laughing when you open it.",
+        "reply": "It would be blurry as hell.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "You're paying for the data.",
+        "reply": "I'll send you the quarter."
+      }
+    ],
+    "warm": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "Mine disappears under the seat every time I brake.",
+        "reply": "At least yours announces where it's going."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Send it when you can. I want you to enjoy the trip too.",
+        "reply": "Thanks. I like having room to go missing for a little while.",
+        "effect": "positive"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I get stuck staring at that last little check mark.",
+        "reply": "I've done that. Makes ten minutes feel like an hour."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I don't need a running commentary.",
+        "reply": "Good. Half of mine would just be road signs.",
+        "when": {
+          "personality": "reserved"
+        }
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll remember that when the bars start dropping. Later.",
+    "reply": "Enjoy the view when you get one."
+  },
+  "incoming": "Service drops so fast down in the Keys. If you ever get down to one bar out there, tell me you made it safe and when I might hear from you again. Picture of the water can wait.",
+  "call": "That one-bar message is a good idea even when the phone's just about dead."
+}

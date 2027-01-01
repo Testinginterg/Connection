@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.i09",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The good plate",
+  "topic": "food",
+  "partner": {
+    "minTier": "In Love"
+  },
+  "open": {
+    "say": "You know what I think love looks like some days? Giving somebody the plate with the nicer piece of toast on it.",
+    "reply": "Or turning the chipped side of the mug away from their mouth. Tiny stuff you do before you even think about it.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Could also throw the mug out. Just a thought.",
+        "reply": "Absolutely not. There's a little frog at the bottom and I like seeing him when I finish my tea.",
+        "next": "playful"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What's something you like having done for you that you'd never think to ask for?",
+        "reply": "When somebody peels the little sticker off a piece of fruit before handing it to me. Feels like being a kid in a good way.",
+        "next": "curious"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I knew somebody who'd cut two perfect halves and let you pick first every time.",
+        "reply": "Which one did you take?",
+        "next": "personal"
+      }
+    ],
+    "playful": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Does he look happy to see you?",
+        "reply": "He looks like he knows why I needed the tea."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Then he's retiring to hold pens.",
+        "reply": "That's a pretty good second career."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd look for another frog mug for you.",
+        "reply": "I'd keep them side by side.",
+        "effect": "positive"
+      }
+    ],
+    "curious": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I can remember a little thing like that.",
+        "reply": "You've already made me feel a little spoiled.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "For me it's somebody leaving the porch light on.",
+        "reply": "Like they're expecting you. Yeah, I get that."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Fair warning, that sticker's ending up on my forehead.",
+        "reply": "I'll try to take you seriously anyway."
+      }
+    ],
+    "personal": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Whichever one had the most butter. I was a menace.",
+        "reply": "I respect how quickly you found a difference."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "The closest one. Seemed polite.",
+        "reply": "You were a better kid than me."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I kept trying to give them the better half back.",
+        "reply": "Sounds exactly like you, honestly.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Gotta get back to it. Hope you get the good plate.",
+    "reply": "Love you. You deserve the good one too."
+  },
+  "incoming": "I think love looks like giving somebody the plate with the better toast. Or turning the chipped side of a mug away from their mouth before you hand it over.",
+  "call": "I noticed myself picking out the best piece of toast today. You got in my head."
+}

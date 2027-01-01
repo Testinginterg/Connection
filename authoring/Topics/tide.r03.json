@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.r03",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The episode ahead",
+  "topic": "movies",
+  "partner": {
+    "minTier": "Relationship"
+  },
+  "open": {
+    "say": "How serious a crime is it to watch ahead on a show we both like?",
+    "reply": "Did we say we'd wait? Because there's liking the same show and then there's a handshake.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "If we gave our word, we wait. Otherwise it's open season.",
+        "reply": "Good. I need the rules clear when that little countdown starts.",
+        "next": "blunt"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I might need a cutoff. Three weeks feels like a long time to dodge spoilers.",
+        "reply": "Three weeks? I'd release you from custody by the second weekend.",
+        "next": "unsure"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What if you saw the ending by accident?",
+        "reply": "I'd tell you I knew. I hate sitting next to somebody doing fake surprise.",
+        "next": "curious"
+      }
+    ],
+    "blunt": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Five seconds to betray everything you hold dear.",
+        "reply": "Four of those are spent looking for the remote."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I like having something saved for two.",
+        "reply": "Same. Especially the ones you have to talk through after.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I've fallen asleep and woken up halfway into the next season.",
+        "reply": "Pretty good defense if there's a witness."
+      }
+    ],
+    "unsure": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "That's generous. I'd still want to hear your theory.",
+        "reply": "I get very loud about a good suspect.",
+        "effect": "positive"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Do I owe you a recap?",
+        "reply": "Just names. I lose track of everybody in a suit."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I'm framing that release.",
+        "reply": "Put it right above the couch."
+      }
+    ],
+    "curious": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I once gasped a full second before the big reveal.",
+        "reply": "You should stick to eating popcorn."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd still watch with you.",
+        "reply": "Good. I can enjoy seeing you figure it out."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "You could squeeze my hand instead. Give me fair warning.",
+        "reply": "That'd be a nice way to ruin a twist.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll let you get back to your screen. No spoilers.",
+    "reply": "My lips are sealed."
+  },
+  "incoming": "My rule on watching shows without each other is it takes a handshake to make it official. Otherwise I'm letting the next episode play.",
+  "call": "Just saw a cliffhanger so good I'd need that handshake in writing."
+}

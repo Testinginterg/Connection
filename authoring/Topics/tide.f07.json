@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "tide.f07",
+  "revision": 1,
+  "player": "Jason",
+  "title": "A little short",
+  "topic": "food",
+  "partner": {
+    "minTier": "Friendly"
+  },
+  "open": {
+    "say": "How was your day? I finally got a minute to sit down.",
+    "reply": "Still thinking about a guy at the store who came up a few bucks short. I paid the difference and he went real quiet. Hope I didn't embarrass him.",
+    "next": "cash"
+  },
+  "turns": {
+    "cash": [
+      {
+        "id": "kind",
+        "tone": "warm",
+        "say": "You did a good thing. What'd he do after that?",
+        "reply": "Put his change in his pocket. Then he waited by the door and held it open for me.",
+        "next": "nod"
+      },
+      {
+        "id": "been",
+        "tone": "personal",
+        "say": "Been that guy. Spent the whole walk home wishing I'd said thanks a little louder.",
+        "reply": "You think it would've been easier if I'd slipped it to the cashier?",
+        "next": "paid"
+      },
+      {
+        "id": "guess",
+        "tone": "unsure",
+        "say": "Hard to tell. Sometimes I go quiet just trying to get my wallet closed and get out of there.",
+        "reply": "Yeah. Maybe he was just ready to go home."
+      },
+      {
+        "id": "ask",
+        "tone": "curious",
+        "say": "Did you make a big deal out of it or just hand it over?",
+        "reply": "Just slid the money across. Don't think anybody behind us even noticed. That helps, actually.",
+        "effect": "positive",
+        "when": {
+          "personality": "reserved"
+        }
+      }
+    ],
+    "nod": [
+      {
+        "id": "thanks",
+        "tone": "warm",
+        "say": "There's your thank you.",
+        "reply": "Yeah. I think you're right.",
+        "effect": "positive"
+      },
+      {
+        "id": "me",
+        "tone": "playful",
+        "say": "Man, I'd be holding doors for you all the way out to the car.",
+        "reply": "One was plenty. He had both hands full of groceries.",
+        "effect": "positive"
+      }
+    ],
+    "paid": [
+      {
+        "id": "honest",
+        "tone": "personal",
+        "say": "Honestly, I'd rather see who helped me out. You remember a face like that.",
+        "reply": "I hadn't thought of it that way. Thanks for telling me.",
+        "effect": "positive"
+      },
+      {
+        "id": "gentle",
+        "tone": "unsure",
+        "say": "Maybe. Depends on the day. Either way you got him home with his food.",
+        "reply": "That's the part I should probably hang on to."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Gotta go. Take it easy on yourself, alright?",
+    "reply": "I'll try. Thanks for listening."
+  },
+  "incoming": "Can I run something by you? A guy at the store came up a few bucks short. I paid the difference and he went real quiet. Hope I didn't embarrass him.",
+  "call": "Saw the guy from the checkout line again. He waved first. Felt good."
+}

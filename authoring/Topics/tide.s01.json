@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.s01",
+  "revision": 1,
+  "player": "Jason",
+  "title": "At the shallow end",
+  "topic": "sports",
+  "partner": {
+    "minTier": "Soulmates"
+  },
+  "open": {
+    "say": "Saw an old couple at the pool. One swam laps and the other walked the shallow end keeping pace. I'd like to be that good at staying close to you.",
+    "reply": "I can see us getting competitive about the last few feet even at eighty.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "At eighty I'm going to claim I won even if you lapped me twice.",
+        "reply": "I'm bringing a witness. Somebody sharp with a stopwatch and absolutely no loyalty to you.",
+        "next": "playful"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Which one of us is walking?",
+        "reply": "Depends whose knees are acting up. I like thinking we could trade places and it wouldn't be a big deal.",
+        "next": "curious"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Thinking that far ahead scares me a little. I still want to do it with you.",
+        "reply": "It scares me too. I let myself picture about a minute of it at a time.",
+        "next": "unsure"
+      }
+    ],
+    "playful": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I know a lifeguard who'd do it for a sandwich.",
+        "reply": "I'm offering two. Can't be too careful."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "You'd win. I've seen enough to know that.",
+        "reply": "I want that in writing with your name at the bottom."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd still reach over and grab your hand at the wall.",
+        "reply": "I'd slow down for that.",
+        "effect": "positive"
+      }
+    ],
+    "curious": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Yeah. Take the pace we can both manage.",
+        "reply": "I think we'd be pretty good at that part.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I want the stairs either way. Those little ladders are awful.",
+        "reply": "We'll race on the way in too then."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to think you had to keep up at all costs.",
+        "reply": "Me too. Then I found out it felt good to wait for somebody."
+      }
+    ],
+    "unsure": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What do you see in that minute?",
+        "reply": "Water on your glasses. Me trying to dry them with an already wet towel."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "A minute's enough. I'm glad I'm in yours.",
+        "reply": "You're right in the middle of it.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "We've already spent thirty seconds arguing about who won.",
+        "reply": "There's plenty of time for the rematch."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm leaving us by the pool in my head for a while. Love you.",
+    "reply": "Love you. I'll be the one in the loud swim cap."
+  },
+  "incoming": "Saw an older couple at the pool. One swam laps and the other walked the shallow end keeping pace. I can see us doing that at eighty and still trying to beat each other to the wall.",
+  "call": "I saw a pair of goggles and thought about beating you to that wall at eighty."
+}

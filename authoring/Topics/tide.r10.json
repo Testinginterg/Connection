@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.r10",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Two stems in a jar",
+  "topic": "travel",
+  "partner": {
+    "minTier": "Relationship"
+  },
+  "open": {
+    "say": "There was a flower cart at the bus stop. Do you like getting flowers out of the blue?",
+    "reply": "Yeah. Two stems in a jar will do me. Big bouquets make people ask what happened.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Any particular kind you'd stop for?",
+        "reply": "Those orange ones that look like somebody crumpled up a little piece of paper.",
+        "next": "curious"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Does it feel like too much if somebody brings them for no reason?",
+        "reply": "Depends if they're standing there waiting for a big reaction. I'm a little shy about gifts.",
+        "next": "unsure"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "What happens if the bus comes with a whole garden on it?",
+        "reply": "Then I'm sitting by the driver so everybody can admire my work.",
+        "next": "playful"
+      }
+    ],
+    "curious": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "My neighbor grows those through a chain link fence.",
+        "reply": "That might be the best place for them."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "A very technical description. The florist will love me.",
+        "reply": "Use your hands a lot. It'll come through."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Think I know the ones. I'll remember the orange.",
+        "reply": "I like you paying attention to the color.",
+        "effect": "positive"
+      }
+    ],
+    "unsure": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd want you to find them when you had a second to yourself.",
+        "reply": "That would be lovely, actually.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I don't need a performance.",
+        "reply": "Good. I can manage a very honest thank you."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I usually get red in the face giving them anyway.",
+        "reply": "We could both stare at the flowers till it passes."
+      }
+    ],
+    "playful": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What goes in the back row?",
+        "reply": "Cactus. Keeps people from putting their feet up."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd buy a ticket just to ride along.",
+        "reply": "I can make room in the shade.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "You're going to need a bigger jar.",
+        "reply": "Finally, a reason to finish those pickles."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll remember the little bunches. Talk soon.",
+    "reply": "I like the thought of you stopping for flowers."
+  },
+  "incoming": "You know that flower cart by the bus stop? I love getting flowers for no reason. Two stems in a jar will do me. Big bouquets make people ask what happened.",
+  "call": "Washed out a jam jar and caught myself sizing it up for two stems."
+}

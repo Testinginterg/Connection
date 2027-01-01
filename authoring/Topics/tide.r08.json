@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.r08",
+  "revision": 1,
+  "player": "Jason",
+  "title": "First one up",
+  "topic": "food",
+  "partner": {
+    "minTier": "Relationship"
+  },
+  "open": {
+    "say": "I love the smell of breakfast. Hate being spoken to before I've eaten any. How do you wake up?",
+    "reply": "Slowly. I'd slide you a piece of toast and keep my mouth shut till you looked human.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Might need a whole loaf on Mondays.",
+        "reply": "I'll leave the bag open. Help yourself.",
+        "next": "playful"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What gets you talking in the morning?",
+        "reply": "Birds. Usually me asking the same one outside my window to please shut up.",
+        "next": "curious"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I get up early even when I could sleep in. I like having a little time to myself.",
+        "reply": "I get it. I used to set two alarms so I could have fifteen minutes to stare at the ceiling.",
+        "next": "personal"
+      }
+    ],
+    "playful": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'll save the two good middle slices for you.",
+        "reply": "You know exactly which ones I like.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Keep the heels. They're all yours.",
+        "reply": "Fine by me. More room for butter."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I once put a loaf in the fridge and milk in the cupboard.",
+        "reply": "I hope you figured it out before lunch."
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "He's doing a sold-out show every sunrise.",
+        "reply": "He's got one song and a lot of confidence."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I've got a truck that backs up at six every day.",
+        "reply": "We could start a very annoying band."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd listen to you argue with a bird over coffee.",
+        "reply": "You'd have to take my side.",
+        "effect": "positive"
+      }
+    ],
+    "personal": [
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "You ever feel guilty doing nothing?",
+        "reply": "Some days. Getting better at it."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd give you the whole fifteen. Maybe make coffee.",
+        "reply": "That would smell a lot better than my alarm sounds.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd fall right back asleep.",
+        "reply": "That's why I had the second one."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "That's enough conversation before breakfast. Later.",
+    "reply": "A quiet little nod back at you."
+  },
+  "incoming": "Somebody tried to talk to me before breakfast. Made me think if it was you and me I'd just slide you a piece of toast and keep quiet till we both looked human.",
+  "call": "Made toast and gave it a very solemn nod for you."
+}

@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "tide.k06",
+  "revision": 1,
+  "player": "Jason",
+  "title": "One clean throw",
+  "topic": "sports",
+  "partner": {
+    "minTier": "Get to Know"
+  },
+  "open": {
+    "say": "I can't hit those milk bottles at the fair to save my life. You ever win anything decent?",
+    "reply": "Big blue bear. I threw underhand and they all laughed right up until the bottles fell.",
+    "next": "aim"
+  },
+  "turns": {
+    "aim": [
+      {
+        "id": "bear",
+        "tone": "curious",
+        "say": "What happened to the bear?",
+        "reply": "Carried it around for three hours. Then this kid on the way out asked if he could hug it.",
+        "next": "home"
+      },
+      {
+        "id": "lesson",
+        "tone": "unsure",
+        "say": "Underhand, huh. You aim low?",
+        "reply": "Bottom row, right in the middle. Pretend you're sliding a beer to somebody at the end of a bar.",
+        "next": "toss"
+      },
+      {
+        "id": "back",
+        "tone": "playful",
+        "say": "Hope you made them carry it for laughing.",
+        "reply": "Made them take turns holding it on the rides.",
+        "effect": "positive"
+      },
+      {
+        "id": "dare",
+        "tone": "blunt",
+        "say": "I get three shots at it. What do I owe you if I miss all three?",
+        "reply": "One funnel cake. Extra sugar. And I get to show you how it's done.",
+        "effect": "positive",
+        "when": {
+          "personality": "competitive"
+        }
+      }
+    ],
+    "home": [
+      {
+        "id": "gave",
+        "tone": "warm",
+        "say": "I've got a feeling you left with both hands free.",
+        "reply": "Yeah. He had to tilt his head sideways to see where he was walking.",
+        "effect": "positive"
+      },
+      {
+        "id": "ask",
+        "tone": "personal",
+        "say": "I had one like that. Used it for a pillow till the seams gave out.",
+        "reply": "This kid could've used mine for a whole bed. He fell asleep on it waiting for his ride."
+      }
+    ],
+    "toss": [
+      {
+        "id": "work",
+        "tone": "playful",
+        "say": "That I can do. Got a lot more experience moving beers around.",
+        "reply": "See? You just needed the right coach.",
+        "effect": "positive"
+      },
+      {
+        "id": "issue",
+        "tone": "blunt",
+        "say": "I've broken a few glasses doing that.",
+        "reply": "Maybe try the ring toss."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Alright, I'm taking notes for next time. Gotta run.",
+    "reply": "Good luck with those bottles."
+  },
+  "incoming": "That bottle game at the fair is back. I won a big blue bear there throwing underhand once. Everybody laughed till the bottles fell.",
+  "call": "That blue bear came up in conversation. Somehow everybody remembers my throw being worse than it was."
+}

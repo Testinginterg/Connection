@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.s06",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The far end of the map",
+  "topic": "travel",
+  "partner": {
+    "minTier": "Soulmates"
+  },
+  "open": {
+    "say": "If you told me you had a chance to go somewhere you'd dreamed about for a long time, I'd want to be the first one helping you pack. Even if I couldn't go.",
+    "reply": "I'd want to hear that you'd miss me too. I can be excited and still need that part.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd miss you the minute I saw you zip the bag.",
+        "reply": "I'd probably have to open it again. I never remember where I put my toothbrush.",
+        "next": "warm"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I'd worry you'd feel bad going if you knew how much.",
+        "reply": "I might. But I don't want to be halfway across the world wondering if you were putting on a brave face.",
+        "next": "unsure"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What's the place that would make it worth being apart for a little while?",
+        "reply": "Somewhere so far north the sun stays out all night. I've wanted to see that since I was little.",
+        "next": "curious"
+      }
+    ],
+    "warm": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "If it was in your hand I'd give you another five minutes anyway.",
+        "reply": "That's the kind of delay I could get behind."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I lose my keys every time I'm trying to leave somewhere I like.",
+        "reply": "Some part of you knows what it's doing."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd stay right there while you looked. Every extra minute counts.",
+        "reply": "I'm glad you'd want the time too.",
+        "effect": "positive"
+      }
+    ],
+    "unsure": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Fair. I'd tell you the hard part too.",
+        "reply": "I'd trust the happy part more that way."
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Would hearing it on the phone be worse?",
+        "reply": "Only if I was already a little homesick. I'd still pick up."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I want us to be able to say both things out loud.",
+        "reply": "I miss you and I'm so glad you went. Yeah, I like those together.",
+        "effect": "positive"
+      }
+    ],
+    "curious": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I want to see a mountain big enough to make my stomach drop.",
+        "reply": "I can picture you looking straight up at it."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd want a picture of your face in the midnight sun.",
+        "reply": "You'd get one with the clock in it for proof.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "So you're packing an eye mask and sixteen pairs of curtains.",
+        "reply": "I'm staying up till breakfast at least once."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Putting the suitcase away for now. I love you.",
+    "reply": "I love you too. Wherever we are."
+  },
+  "incoming": "If I ever got a chance to take a trip I'd dreamed about and you couldn't come, I think I'd need to hear you'd miss me while you helped me pack. Even if we were both happy about it.",
+  "call": "I'd still want you to sneak a note in the suitcase even if you said it all out loud."
+}

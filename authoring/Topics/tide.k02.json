@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "tide.k02",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The best seat in the kitchen",
+  "topic": "music",
+  "partner": {
+    "minTier": "Get to Know"
+  },
+  "open": {
+    "say": "What did your kitchen sound like growing up?",
+    "reply": "Little radio on top of the fridge. We had to wedge a wooden spoon behind it to keep the station.",
+    "next": "house"
+  },
+  "turns": {
+    "house": [
+      {
+        "id": "sound",
+        "tone": "personal",
+        "say": "Ours was dominoes slapping down on the table. Loud enough to wake you up.",
+        "reply": "Was there room for you at the table?",
+        "next": "table"
+      },
+      {
+        "id": "tune",
+        "tone": "curious",
+        "say": "What was on the radio?",
+        "reply": "On Sundays they'd let people call in a dedication. My favorite part was hearing who the songs were for.",
+        "next": "lunch"
+      },
+      {
+        "id": "spoon",
+        "tone": "playful",
+        "say": "Bet somebody got in trouble the minute they started stirring soup.",
+        "reply": "Oh, we had a spoon for soup. The other one belonged to the radio.",
+        "effect": "positive"
+      },
+      {
+        "id": "miss",
+        "tone": "warm",
+        "say": "I like that. Everybody in the house knowing how to get the music back.",
+        "reply": "It's funny what sticks with you. I can picture the little burn on the end of that spoon.",
+        "effect": "positive",
+        "when": {
+          "personality": "relaxed"
+        }
+      }
+    ],
+    "table": [
+      {
+        "id": "watch",
+        "tone": "warm",
+        "say": "Somebody always pulled up a chair. Didn't let me win though.",
+        "reply": "Good. I'd rather get beat sitting with everybody than win at the kids' table.",
+        "effect": "positive"
+      },
+      {
+        "id": "floor",
+        "tone": "blunt",
+        "say": "No. I sat on the floor and picked up what they dropped.",
+        "reply": "Got to see everybody's hand from down there, I bet."
+      }
+    ],
+    "lunch": [
+      {
+        "id": "fave",
+        "tone": "curious",
+        "say": "Any you still remember?",
+        "reply": "One guy called every week for his wife on the late shift. Asked them to play something fast so she'd stay awake on the drive home.",
+        "next": "call"
+      },
+      {
+        "id": "self",
+        "tone": "unsure",
+        "say": "I don't think I could put somebody's name out there like that.",
+        "reply": "Sometimes they'd just say \"for you know who.\" I liked those too."
+      }
+    ],
+    "call": [
+      {
+        "id": "care",
+        "tone": "warm",
+        "say": "That's a good way to ride home with somebody when you can't be there.",
+        "reply": "Yeah. I'd sit there finishing breakfast and picture her drumming on the wheel.",
+        "effect": "positive"
+      },
+      {
+        "id": "host",
+        "tone": "playful",
+        "say": "Hope the guy at the station took that job seriously.",
+        "reply": "He did. You could hear the drums before he even got off the phone."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm off to find something to eat. Good talking to you.",
+    "reply": "You too. Put some music on."
+  },
+  "incoming": "A wooden spoon just reminded me of my kitchen growing up. Used to have to wedge one behind the radio on top of the fridge to keep the station. I can still hear it.",
+  "call": "Radio went fuzzy at work. I went looking for a wooden spoon out of habit."
+}

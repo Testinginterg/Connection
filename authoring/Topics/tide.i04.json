@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.i04",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The blurry one",
+  "topic": "travel",
+  "partner": {
+    "minTier": "In Love"
+  },
+  "open": {
+    "say": "Tourist on the seawall asked me to take a picture of two people. They picked the blurry one where they're leaning into each other laughing. I get it.",
+    "reply": "I do too. You can tell when somebody forgot the camera for a second.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What would you want to be caught doing in a picture like that?",
+        "reply": "Looking at you when you're telling a story with both hands. I bet I look ridiculous.",
+        "next": "curious"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd want to be asked before anybody posted it, though.",
+        "reply": "Oh, absolutely. Some of my favorite pictures are for an audience of one.",
+        "next": "blunt"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I never know what to do with my face when somebody points a camera at me.",
+        "reply": "I'd ask you something dumb right before I pressed the button. Give you something else to worry about.",
+        "next": "unsure"
+      }
+    ],
+    "curious": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd want to see that face more than the view.",
+        "reply": "Well, now I'm going to feel it happening.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I knocked over a salt shaker once trying to explain a roundabout.",
+        "reply": "That is exactly the kind of story I mean."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I can try doing it with my feet if that helps.",
+        "reply": "That would be a video."
+      }
+    ],
+    "blunt": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I like us having a few things just for us.",
+        "reply": "There's something nice about a picture nobody else gets to vote on.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I had somebody tag me asleep on a bus once.",
+        "reply": "I'd be hunting for the delete button."
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Where do you keep the ones you care about?",
+        "reply": "I print a few small enough to slip in a drawer."
+      }
+    ],
+    "unsure": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Like what I think a pelican weighs?",
+        "reply": "Perfect. You're doing the little frown already."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I can manage dumb.",
+        "reply": "That came out a little too easy."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I think I'd smile just knowing what you were up to.",
+        "reply": "Then I wouldn't need the question.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Glad they kept that extra shot. Later, love.",
+    "reply": "Me too. Hope they frame that one."
+  },
+  "incoming": "Two people were picking out their favorite picture on the seawall. They went for the blurry one where they're leaning into each other laughing. I love when somebody forgets there's a camera for a second.",
+  "call": "I caught myself keeping a blurry picture today because of those two on the seawall."
+}

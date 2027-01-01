@@ -1,0 +1,21 @@
+-- Approximate meeting labels. GTA VI Landmarks Data by gtadb.org and contributors, https://map.gtadb.org, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Adapted via the local Camp Life landmark coordinates. Range limited to 220 m.
+return {
+ {-4043.7,-3123.8,200.0,"Paradise RV Park"},
+ {-3476.7,-4496.5,180.0,"Sunrise RV Park"},
+ {-3233.6,6844.6,220,"Mount Kalaga Nationalpark"},
+ {-2800,6150,120.0,"Switchback Point"},
+ {-3715,7040,180.0,"Kalaga-Hütten"},
+ {-2022.9,7286.0,200.0,"Tallaloko Lakeside"},
+ {-2154.3,-5267.1,100.0,"The Captain's Cabins"},
+ {-99.8,5941.3,220,"Richard Barebone State Park"},
+ {-1975.2,4731.9,220,"Lake Leonida"},
+ {-2902.0,6720.9,220,"Kalaga-Stausee"},
+ {-2838.3,5997.7,100.0,"Wasserfall"},
+ {47.6,3511.9,220,"Lake Bonner"},
+ {-4251.4,6544.3,220,"Stone Hills Turm"},
+ {-3845.4,1432.1,220,"Buckskin Swamp"},
+ {-2971.6,-3748.0,220,"Turkey Creek"},
+ {-4904.5,-7184.4,220,"Abismo Key"},
+ {-4529.2,2691.2,200.0,"Höhle bei Emerald Springs"},
+ {-5478.7,4875.9,220,"Manifest Creek"},
+}

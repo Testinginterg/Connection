@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.i10",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Past security",
+  "topic": "travel",
+  "partner": {
+    "minTier": "In Love"
+  },
+  "open": {
+    "say": "I drove past departures and saw somebody run back from the doors for one more hug. Made my chest hurt a little.",
+    "reply": "That's the worst part. You think you're done saying goodbye and you look back.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I don't think I'd be good at watching you go.",
+        "reply": "I might need you to leave first so I could have a little cry in the bathroom.",
+        "next": "unsure"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Do you look back or make yourself keep walking?",
+        "reply": "I always look. I want to know somebody stayed until I was out of sight.",
+        "next": "curious"
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'm glad I get to tell you I love you without having to leave town first.",
+        "reply": "Me too. I'd much rather hear it in the middle of a regular day when there's time to let it sink in.",
+        "next": "warm"
+      }
+    ],
+    "unsure": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I'd be in the car losing it over the parking fee.",
+        "reply": "We'd both have a very convincing excuse."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd go if you asked me to.",
+        "reply": "Thank you. Sometimes I just need privacy for a minute."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd want to hold you through that part too, if you wanted.",
+        "reply": "I might. Depends how hard it hits.",
+        "effect": "positive"
+      }
+    ],
+    "curious": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to wave long after the car turned the corner.",
+        "reply": "I bet somebody was waving back where you couldn't see."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd stay where you could find me.",
+        "reply": "That would mean a lot to me.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I'd be easy to spot. Only guy waving with both arms.",
+        "reply": "I could find you from the plane."
+      }
+    ],
+    "warm": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I mean it on the bad days too.",
+        "reply": "Those might be the days I need to hear it most."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "Sometimes I want to say it while I'm just standing in line buying soap.",
+        "reply": "Now I get to picture that every time I wash my hands.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "No boarding pass required.",
+        "reply": "Good. I'm terrible at packing."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Anyway, I'm glad they got the extra hug. I love you.",
+    "reply": "Love you too. Sending you one of those from here."
+  },
+  "incoming": "Saw somebody run all the way back from the airport doors for one more hug. That's always the hardest part. You think you're done saying goodbye and you look back.",
+  "call": "Walked past a sliding door and thought of those two getting one last hug."
+}

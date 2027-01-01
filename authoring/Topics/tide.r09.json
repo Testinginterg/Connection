@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.r09",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Before the next exit",
+  "topic": "cars",
+  "partner": {
+    "minTier": "Relationship"
+  },
+  "open": {
+    "say": "Saw two people pull into a gas station to finish an argument. Honestly, better than doing it at sixty.",
+    "reply": "I'd want a minute outside the car first. Hard to think straight with a seat belt digging into you.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What would you want me to do while you took a minute?",
+        "reply": "Let me walk around by myself. Maybe get some cold water. I'd come back when I could listen.",
+        "next": "curious"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I go quiet when I'm trying not to say something ugly. Looks like I don't care.",
+        "reply": "That would be hard to read. Could you tell me when that's happening?",
+        "next": "personal"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Whoever's driving gets to call a stop. No debate.",
+        "reply": "Absolutely. I don't want to spend our worst five minutes watching the lane markers disappear.",
+        "next": "blunt"
+      }
+    ],
+    "curious": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I can give you that. I'd want a minute to listen better too.",
+        "reply": "Good. I don't want to have to fight for a little air.",
+        "effect": "positive"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I'd worry you were walking away for good.",
+        "reply": "I'd tell you I was coming back before I went anywhere."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd need a time to check back in.",
+        "reply": "Fair. I'd say ten minutes and go from there."
+      }
+    ],
+    "personal": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Yeah. I can get a couple words out.",
+        "reply": "That's enough for me."
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I could try. Sometimes I don't notice till somebody points it out.",
+        "reply": "Then I'll ask instead of guessing."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd say I care and I need a minute. Both would be true.",
+        "reply": "I'd be glad to hear both parts.",
+        "effect": "positive"
+      }
+    ],
+    "blunt": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I missed a whole exit once arguing about directions.",
+        "reply": "That one almost writes itself."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd rather get there late with you safe.",
+        "reply": "Same here. Even if I'm still mad.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I draw the line at fighting over which pump to use.",
+        "reply": "Whichever side the little arrow says. End of discussion."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Anyway, glad they got off the road. Talk later.",
+    "reply": "I hope they had enough sense to cool down."
+  },
+  "incoming": "Two people pulled off the road to finish an argument at a gas station. Smart. I'd want a minute outside the car first. Hard to think with a seat belt digging into you.",
+  "call": "Been thinking about that gas station. A little space really can help."
+}

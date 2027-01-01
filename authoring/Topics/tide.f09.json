@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "tide.f09",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Two minutes left",
+  "topic": "sports",
+  "partner": {
+    "minTier": "Friendly"
+  },
+  "open": {
+    "say": "You still get excited about a close game or do you have to look away?",
+    "reply": "I turn it down. My neighbor gets the game two seconds ahead of me and I can tell by the noise he makes what's coming.",
+    "next": "noise"
+  },
+  "turns": {
+    "noise": [
+      {
+        "id": "learn",
+        "tone": "curious",
+        "say": "How many different noises does he have?",
+        "reply": "One sharp yell when we score. Long low one when we blow it. Dead silence means he's gone out for ice.",
+        "next": "sound"
+      },
+      {
+        "id": "wrong",
+        "tone": "blunt",
+        "say": "I'd turn it up. What's the fun if you know what's coming?",
+        "reply": "Those two seconds give me a chance to put my drink down.",
+        "next": "volume"
+      },
+      {
+        "id": "both",
+        "tone": "personal",
+        "say": "I used to watch with a guy who stood in front of the TV every time it got close. Had to read his shoulders.",
+        "reply": "Oh I know that one. You can see a loss coming all the way down to the elbows.",
+        "effect": "positive"
+      },
+      {
+        "id": "match",
+        "tone": "playful",
+        "say": "You should go watch with him. Might as well get it live.",
+        "reply": "We've talked about it through the wall. Neither one of us wants to give up the good chair.",
+        "effect": "positive",
+        "when": {
+          "personality": "outgoing"
+        }
+      }
+    ],
+    "sound": [
+      {
+        "id": "empty",
+        "tone": "playful",
+        "say": "Whole building waiting for that man to come back with a bag of ice.",
+        "reply": "He'll yell the score from the stairs if you ask nice.",
+        "effect": "positive"
+      },
+      {
+        "id": "calm",
+        "tone": "warm",
+        "say": "I kind of like that. Feels like you've got company.",
+        "reply": "Yeah. I missed him when he went away for a couple weeks.",
+        "effect": "positive"
+      }
+    ],
+    "volume": [
+      {
+        "id": "floor",
+        "tone": "curious",
+        "say": "What'd you spill?",
+        "reply": "A full glass of grape juice. On a couch I was still making payments on.",
+        "next": "spill"
+      },
+      {
+        "id": "good",
+        "tone": "warm",
+        "say": "You know what, that's a pretty good reason.",
+        "reply": "Learned the hard way."
+      }
+    ],
+    "spill": [
+      {
+        "id": "fix",
+        "tone": "unsure",
+        "say": "Did it come out?",
+        "reply": "It's been under the same cushion for two years. I haven't checked lately."
+      },
+      {
+        "id": "guest",
+        "tone": "playful",
+        "say": "If I'm ever over there I'll know to leave the cushions alone.",
+        "reply": "Thanks. People get real bold when they lose the remote.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll leave you to it. Good talking to you.",
+    "reply": "You too. Here's hoping for a quiet night next door."
+  },
+  "incoming": "You know why I turn the sound down when there's two minutes left in a close game? My neighbor's feed is two seconds ahead and I can tell what's coming by the noise he makes.",
+  "call": "Neighbor was out during the game. Missed my two-second warning more than I thought I would."
+}

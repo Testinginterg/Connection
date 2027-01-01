@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.i05",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Lights out dinner",
+  "topic": "food",
+  "partner": {
+    "minTier": "In Love"
+  },
+  "open": {
+    "say": "Power blinked while I was cooking and I caught myself figuring out what I'd feed you if the whole block went dark.",
+    "reply": "I love that you had a menu in mind. All I could come up with was eating the ice cream before it melts.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "You just got put in charge of the first course.",
+        "reply": "Okay. Two big bowls. The fancy little spoons so it lasts.",
+        "next": "playful"
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd cut up a mango for you and we'd eat it over the sink.",
+        "reply": "That's such a clear picture. I can feel the juice running down my arm already.",
+        "next": "warm"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Do dark houses make you nervous?",
+        "reply": "The first few minutes. Then you can hear everybody on the block opening their windows and talking.",
+        "next": "curious"
+      }
+    ],
+    "playful": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Big spoons. We're racing the heat.",
+        "reply": "You're right. This is an emergency."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I like the idea of making it last with you.",
+        "reply": "We can take our chances with a little melted vanilla.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "We used to drink the bottom half right out of the bowl.",
+        "reply": "As long as nobody sees the little mustache."
+      }
+    ],
+    "warm": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Salt and lime on yours?",
+        "reply": "Yes to lime. Leave me one plain piece too."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "That's why I picked the sink.",
+        "reply": "Look at you thinking two steps ahead."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd have a towel over my shoulder for you.",
+        "reply": "I think I love the towel part most.",
+        "effect": "positive"
+      }
+    ],
+    "curious": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I remember a whole street sitting on folding chairs after a storm.",
+        "reply": "Some of the best conversations happen out there."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd sit by the window with you till it felt okay.",
+        "reply": "I'd like that. No need to fill the silence either.",
+        "effect": "positive"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "The sudden quiet gets me too.",
+        "reply": "It's strange how much space a fridge takes up with just the hum."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Here's hoping the lights stay on. Love you.",
+    "reply": "Love you too. Keep a spoon handy."
+  },
+  "incoming": "Lights blinked on my block. I tried to think of what I'd feed you for dinner if we lost power and all I could come up with was eating the ice cream before it melts.",
+  "call": "If the lights go out I'm still calling the ice cream part of dinner."
+}

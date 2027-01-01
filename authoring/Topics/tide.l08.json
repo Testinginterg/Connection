@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.l08",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Sugar on the collar",
+  "topic": "food",
+  "partner": {
+    "minTier": "Flirty"
+  },
+  "open": {
+    "say": "Be honest. If I had powdered sugar all over my shirt would you tell me right away?",
+    "reply": "I'd give it a minute. You'd be standing there trying to look good for me.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I would be. Is it working?",
+        "reply": "A little too well for somebody covered in breakfast.",
+        "next": "blunt"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I could be saving that for later.",
+        "reply": "I hate that I laughed. What did you get all over yourself?",
+        "next": "playful"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I'd want to know. I'd spend the day wondering who else saw.",
+        "reply": "Okay, I'd tell you quietly. I'm more considerate in person.",
+        "next": "unsure"
+      }
+    ],
+    "blunt": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Wait till you see me with lunch.",
+        "reply": "I draw the line at mustard."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Good. I like getting your attention.",
+        "reply": "You've had it for a minute.",
+        "effect": "positive"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What gave me away?",
+        "reply": "You asked someone who likes you how you look."
+      }
+    ],
+    "playful": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "A guava puff. First bite went straight down the front.",
+        "reply": "The good ones fall apart if you look at them."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Two little donuts and a bad decision to wear black.",
+        "reply": "Those marks are there for life."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "A lemon thing you'd probably like. Nice and sharp.",
+        "reply": "I'll take sharp as a compliment.",
+        "effect": "positive"
+      }
+    ],
+    "unsure": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "A cashier once let me walk around with a price tag on my neck.",
+        "reply": "Now I'm checking the back of mine."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Quietly works. Means you have to lean in.",
+        "reply": "There's the angle I was waiting for.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "You can just point. I'll figure it out by dinner.",
+        "reply": "Dinner's pushing it, Jason."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm gonna check my shirt and head out. Later.",
+    "reply": "Check the sleeves too."
+  },
+  "incoming": "If you had powdered sugar all over your shirt I think I'd wait a minute to tell you. You'd be trying so hard to look good for me.",
+  "call": "I can't look at a pastry case now without wondering what color shirt you're wearing."
+}

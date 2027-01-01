@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "tide.k07",
+  "revision": 1,
+  "player": "Jason",
+  "title": "What lasts a week",
+  "topic": "food",
+  "partner": {
+    "minTier": "Get to Know"
+  },
+  "open": {
+    "say": "Trying to cook once and eat all week. What do you make when you're feeling ambitious?",
+    "reply": "Big pot of black beans. Then I give away half in old butter tubs and I'm cooking again by Wednesday.",
+    "next": "pot"
+  },
+  "turns": {
+    "pot": [
+      {
+        "id": "share",
+        "tone": "curious",
+        "say": "Who gets the butter tubs?",
+        "reply": "Whoever's home next door. We started swapping food the night the power went out.",
+        "next": "door"
+      },
+      {
+        "id": "taste",
+        "tone": "curious",
+        "say": "What goes in the pot besides beans?",
+        "reply": "Onion, garlic, a bay leaf. Little splash of vinegar at the end. My family still argues about that last part.",
+        "next": "seasoning"
+      },
+      {
+        "id": "same",
+        "tone": "personal",
+        "say": "I did the same thing with a pan of baked pasta. One guy brought my dish back full of peaches.",
+        "reply": "Oh, he knows the rules. Never send it back empty.",
+        "effect": "positive"
+      },
+      {
+        "id": "trick",
+        "tone": "playful",
+        "say": "I'd just eat all mine on Monday. No tubs to wash.",
+        "reply": "Now you've got six days to think about what you've done.",
+        "when": {
+          "personality": "relaxed"
+        }
+      }
+    ],
+    "door": [
+      {
+        "id": "start",
+        "tone": "warm",
+        "say": "That's a good neighbor to have. What'd they bring over?",
+        "reply": "Half a melting ice cream cake and two spoons. We ate it on the stairs.",
+        "effect": "positive"
+      },
+      {
+        "id": "shy",
+        "tone": "unsure",
+        "say": "I'd have a hard time knocking that first time.",
+        "reply": "They did the knocking. I would've been in there eating by flashlight.",
+        "effect": "positive"
+      }
+    ],
+    "seasoning": [
+      {
+        "id": "sour",
+        "tone": "blunt",
+        "say": "I'm with the vinegar crowd.",
+        "reply": "I'll tell them the vote's finally tied."
+      },
+      {
+        "id": "divide",
+        "tone": "playful",
+        "say": "Put the bottle on the table and let them fight it out.",
+        "reply": "Tried that. My aunt hid it in her purse.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Better start on dinner. Appreciate the help.",
+    "reply": "Hope you get a few lunches out of it too."
+  },
+  "incoming": "Made a whole pot of black beans to get me through the week. Gave away half in old butter tubs already. I'll be cooking again by Wednesday.",
+  "call": "Good news. One of my bean tubs made it home. Different lid, but I'll take it."
+}

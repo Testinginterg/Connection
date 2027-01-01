@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.i01",
+  "revision": 1,
+  "player": "Jason",
+  "title": "First call",
+  "topic": "cars",
+  "partner": {
+    "minTier": "In Love"
+  },
+  "open": {
+    "say": "The old engine I was helping a guy with finally turned over. There were five people standing there and I still reached for my phone to tell you.",
+    "reply": "Oh, Jason. I like being the one you want to tell. Did it sound good?",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Sounded awful. Beautiful sound.",
+        "reply": "I know that feeling. Like a baby bird with a terrible voice that you raised yourself.",
+        "next": "blunt"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "For half a second, yeah. Then I started hearing all the work we still had to do.",
+        "reply": "You do let yourself enjoy it for a minute sometimes, right?",
+        "next": "personal"
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Best noise I've heard in a while. Next best would be hearing you get excited about something.",
+        "reply": "I got a letter saying a bill I was dreading is paid in full. Read it in the elevator and yelled so loud it echoed.",
+        "next": "warm"
+      }
+    ],
+    "blunt": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "This bird drinks a quart of oil a week.",
+        "reply": "They grow up so fast."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I could feel the thing shaking clear through my shoes.",
+        "reply": "I bet your whole face lit up."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "You just made me laugh as hard as I did when it started.",
+        "reply": "That's exactly what I wanted to hear.",
+        "effect": "positive"
+      }
+    ],
+    "personal": [
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Trying to. I get ahead of myself a lot.",
+        "reply": "Tell me the good part again whenever you need to slow down."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "This is me doing that. Sharing it with you.",
+        "reply": "In that case, give us a minute longer.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I do. I also want the thing to run tomorrow.",
+        "reply": "Fair. We've got two different definitions of finished."
+      }
+    ],
+    "warm": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Bet the whole building's happy for you.",
+        "reply": "The guy getting on at four was very confused."
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Did you read it twice to make sure?",
+        "reply": "Five times. It's still in my bag."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I love that. I know what it's like to get that weight off.",
+        "reply": "My shoulders dropped about two inches.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm glad you got the good news. Gotta go.",
+    "reply": "Glad you called it a win. I'm proud of you."
+  },
+  "incoming": "Heard you got that stubborn old engine running with half the neighborhood watching. Wish I could've seen your face when it turned over. Did it sound good?",
+  "call": "Still wish I could've seen your face when that engine caught."
+}

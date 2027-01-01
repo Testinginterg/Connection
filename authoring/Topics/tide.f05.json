@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "tide.f05",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The first bad review",
+  "topic": "movies",
+  "partner": {
+    "minTier": "Friendly"
+  },
+  "open": {
+    "say": "What's the last thing you pretended to like so you wouldn't hurt a friend's feelings?",
+    "reply": "A short film. Twelve minutes of an empty chair. I told them I needed time to think about it.",
+    "next": "pick"
+  },
+  "turns": {
+    "pick": [
+      {
+        "id": "maker",
+        "tone": "curious",
+        "say": "Did your friend make it?",
+        "reply": "Yeah. Borrowed my chair, too. I had to sit on a cooler for two days.",
+        "next": "friend"
+      },
+      {
+        "id": "meaning",
+        "tone": "playful",
+        "say": "Give it to me straight. Does anybody sit down?",
+        "reply": "Somebody gets close. You see the edge of a pair of pants about nine minutes in.",
+        "next": "end"
+      },
+      {
+        "id": "habit",
+        "tone": "personal",
+        "say": "A buddy played me a song he made once. I told him the drums sounded good. Now I get every version he records.",
+        "reply": "See, that was my mistake too. You say one nice thing and suddenly you're on the team.",
+        "effect": "positive"
+      },
+      {
+        "id": "watch",
+        "tone": "unsure",
+        "say": "I might actually watch that. Did the light move across it or anything?",
+        "reply": "It did. A little square of sunlight went right up the back. You're already better at this than I was.",
+        "effect": "positive",
+        "when": {
+          "personality": "creative"
+        }
+      }
+    ],
+    "friend": [
+      {
+        "id": "fee",
+        "tone": "warm",
+        "say": "You gave up your seat so they could make something. That's a good friend.",
+        "reply": "I did like seeing my name in the credits. First time for that.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Should've told them it bored you.",
+        "reply": "I did eventually. They said that was the point. I still don't know if I believe them."
+      }
+    ],
+    "end": [
+      {
+        "id": "left",
+        "tone": "curious",
+        "say": "You remember the exact minute the pants showed up?",
+        "reply": "Jason, I was looking at the time a lot.",
+        "next": "pants"
+      },
+      {
+        "id": "joke",
+        "tone": "playful",
+        "say": "Best supporting pants.",
+        "reply": "I'm so glad you weren't there. I barely held it together as it was.",
+        "effect": "positive"
+      }
+    ],
+    "pants": [
+      {
+        "id": "clock",
+        "tone": "warm",
+        "say": "Twelve minutes is a long time to stay quiet for somebody you care about.",
+        "reply": "I made it all the way through. That's what I keep telling myself.",
+        "effect": "positive"
+      },
+      {
+        "id": "extra",
+        "tone": "playful",
+        "say": "I bet the pants got a bigger reaction than the chair.",
+        "reply": "Somebody in the back actually sat up."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll let you get back to your day. Thanks for the honest review.",
+    "reply": "Anytime. Keep my name out of it."
+  },
+  "incoming": "Just told a friend I needed time to think about a short film we watched. Twelve minutes of an empty chair. I didn't have the heart to say I hated it.",
+  "call": "Saw a chair by the curb and thought about that movie. I understood the chair better this time."
+}

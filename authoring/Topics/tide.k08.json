@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "tide.k08",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The passenger seat",
+  "topic": "cars",
+  "partner": {
+    "minTier": "Get to Know"
+  },
+  "open": {
+    "say": "What's one thing you always do when you borrow somebody's car?",
+    "reply": "Put the seat back exactly how they had it. Even if they apparently drive with their knees to their chin.",
+    "next": "guest"
+  },
+  "turns": {
+    "guest": [
+      {
+        "id": "gas",
+        "tone": "personal",
+        "say": "I always leave them more gas than I started with.",
+        "reply": "Even if you only borrowed it to move it down the block?",
+        "next": "fuel"
+      },
+      {
+        "id": "memory",
+        "tone": "curious",
+        "say": "How do you remember where it was?",
+        "reply": "Count the clicks when I slide it back. I know how that sounds.",
+        "next": "mark"
+      },
+      {
+        "id": "bad",
+        "tone": "blunt",
+        "say": "Nobody's gonna care about the seat. That's a weird thing to worry about.",
+        "reply": "I care. I hate climbing in and feeling like somebody else lives in there.",
+        "effect": "negative"
+      },
+      {
+        "id": "note",
+        "tone": "warm",
+        "say": "I'd notice that. Nice to get in and have one thing exactly where I left it.",
+        "reply": "That's the whole idea. Half the time I don't even change the station.",
+        "effect": "positive",
+        "when": {
+          "personality": "reserved"
+        }
+      }
+    ],
+    "fuel": [
+      {
+        "id": "brief",
+        "tone": "playful",
+        "say": "Down the block gets you two quarters in the cup holder.",
+        "reply": "I can work with that. I'll put them toward a very small coffee.",
+        "effect": "positive"
+      },
+      {
+        "id": "long",
+        "tone": "blunt",
+        "say": "Nah. But if I had it all day, yeah.",
+        "reply": "Fair. I'd do the same if somebody trusted me with their keys that long."
+      }
+    ],
+    "mark": [
+      {
+        "id": "neat",
+        "tone": "warm",
+        "say": "Sounds like you take care of other people's stuff.",
+        "reply": "Thanks. I borrowed a lot of things getting started. Wanted people to say yes the next time too.",
+        "effect": "positive"
+      },
+      {
+        "id": "own",
+        "tone": "personal",
+        "say": "I take a picture of the radio so I can get it back on their station.",
+        "reply": "You just made me feel a whole lot better about the clicks.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Anyway, thanks. I'll get out of your hair.",
+    "reply": "Take it easy, Jason."
+  },
+  "incoming": "Is there anything you always do when you borrow a car? I put the seat back exactly how they had it. Even if they drive with their knees to their chin.",
+  "call": "Borrowed a car and spent five minutes getting the seat right afterward. I'd be a terrible getaway driver."
+}

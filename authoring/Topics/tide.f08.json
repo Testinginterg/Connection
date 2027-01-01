@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "tide.f08",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The picture that stayed",
+  "topic": "travel",
+  "partner": {
+    "minTier": "Friendly"
+  },
+  "open": {
+    "say": "What's a picture on your phone that wouldn't mean a damn thing to anybody else?",
+    "reply": "One I took through a bus window. Almost all rain with a tiny strip of blue where you can see the ocean.",
+    "next": "sky"
+  },
+  "turns": {
+    "sky": [
+      {
+        "id": "where",
+        "tone": "curious",
+        "say": "Where were you headed?",
+        "reply": "Home. I'd been away a few months and that was the first bit of water I could see from the road.",
+        "next": "trip"
+      },
+      {
+        "id": "mine",
+        "tone": "personal",
+        "say": "Mine's an empty room with a fan in it. First place I had all to myself.",
+        "reply": "You remember what you did that first night?",
+        "next": "room"
+      },
+      {
+        "id": "words",
+        "tone": "warm",
+        "say": "I think I can picture it. Bet it's good just the way it came out.",
+        "reply": "It is. Everybody who sees it tries to wipe the screen.",
+        "effect": "positive"
+      },
+      {
+        "id": "art",
+        "tone": "playful",
+        "say": "Get it printed six feet wide. Make people walk right up to it to find the water.",
+        "reply": "And put a little wet floor sign under it. I can see the whole thing.",
+        "effect": "positive",
+        "when": {
+          "personality": "creative"
+        }
+      }
+    ],
+    "trip": [
+      {
+        "id": "joy",
+        "tone": "curious",
+        "say": "Did it feel like home right away?",
+        "reply": "It did when the doors opened. I'd forgotten what that hot damp air felt like.",
+        "next": "home"
+      },
+      {
+        "id": "route",
+        "tone": "personal",
+        "say": "For me it's when you start seeing bait shops and the prices painted right on the windows.",
+        "reply": "And the ice coolers sweating all over the sidewalk. Yeah, you get it.",
+        "effect": "positive"
+      }
+    ],
+    "home": [
+      {
+        "id": "heat",
+        "tone": "playful",
+        "say": "Like getting hugged by a wet towel somebody left in the sun.",
+        "reply": "Exactly. Missed it a lot more than I thought I would.",
+        "effect": "positive"
+      },
+      {
+        "id": "quiet",
+        "tone": "warm",
+        "say": "Glad you got to come back.",
+        "reply": "Me too. I needed to be here a while."
+      }
+    ],
+    "room": [
+      {
+        "id": "meal",
+        "tone": "personal",
+        "say": "Ate dinner off the lid of a cooler. Put my feet on the wall just because I could.",
+        "reply": "I love that. Nobody around to tell you to wipe the marks off.",
+        "effect": "positive"
+      },
+      {
+        "id": "night",
+        "tone": "blunt",
+        "say": "Sweated. Fan didn't work.",
+        "reply": "Well that explains why it made the picture."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm gonna put my phone away for a bit. Thanks for telling me about that one.",
+    "reply": "Sure. It was nice to have a reason to look at it again."
+  },
+  "incoming": "You got a picture on your phone that wouldn't mean anything to anybody else? Mine's through a bus window. All rain except for a little strip of blue ocean.",
+  "call": "Found that rainy window picture again. There's a second little bit of blue in the corner."
+}

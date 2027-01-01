@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "tide.f01",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Keep me company",
+  "topic": "cars",
+  "partner": {
+    "minTier": "Friendly"
+  },
+  "open": {
+    "say": "You got a minute? Dropped the same bolt down inside the engine bay twice and I need somebody to talk me out of throwing this wrench.",
+    "reply": "I'm here. I'll even hold the imaginary flashlight. Where am I pointing it?",
+    "next": "hood"
+  },
+  "turns": {
+    "hood": [
+      {
+        "id": "beam",
+        "tone": "playful",
+        "say": "A little to your left. Other left. Perfect. Don't move for the next hour.",
+        "reply": "My arm's already tired. Tell me what we're fixing.",
+        "next": "light"
+      },
+      {
+        "id": "tired",
+        "tone": "personal",
+        "say": "At the stool. Think I need to sit down for a minute.",
+        "reply": "Rough day before the bolt, huh?",
+        "next": "rest"
+      },
+      {
+        "id": "help",
+        "tone": "warm",
+        "say": "Right there. Just hearing from you helped. I can put this wrench down now.",
+        "reply": "Good. Be a shame to have to go get that out of a tree too.",
+        "effect": "positive"
+      },
+      {
+        "id": "search",
+        "tone": "curious",
+        "say": "Can you shine it through solid metal? That's about where we're at.",
+        "reply": "Hang on. Let me switch it over to the expensive setting.",
+        "effect": "positive",
+        "when": {
+          "personality": "creative"
+        }
+      }
+    ],
+    "light": [
+      {
+        "id": "part",
+        "tone": "blunt",
+        "say": "Loose battery tray. Five minute job an hour ago.",
+        "reply": "I swear the second you say five minutes, something falls off."
+      },
+      {
+        "id": "trade",
+        "tone": "playful",
+        "say": "At this point? Our friendship. You just moved the light.",
+        "reply": "Oh I'm sorry. I was taking a picture of the guy who dropped the bolt twice.",
+        "effect": "positive"
+      }
+    ],
+    "rest": [
+      {
+        "id": "yes",
+        "tone": "personal",
+        "say": "Yeah. Feels like I've spent all day doing things over.",
+        "reply": "I know that feeling. You want to talk about the rest of it or should I just sit here with you?",
+        "next": "listen"
+      },
+      {
+        "id": "no",
+        "tone": "warm",
+        "say": "Just tired. Glad you picked up though.",
+        "reply": "Me too. Take a second. It's not like that bolt's going anywhere.",
+        "effect": "positive"
+      }
+    ],
+    "listen": [
+      {
+        "id": "company",
+        "tone": "warm",
+        "say": "Sit here a little. That's enough.",
+        "reply": "Okay. I'm here.",
+        "effect": "positive"
+      },
+      {
+        "id": "words",
+        "tone": "unsure",
+        "say": "Maybe later. Don't think I can explain it without getting mad all over again.",
+        "reply": "Later works. You don't owe me the whole story."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Better get back to it. Thanks for sticking around.",
+    "reply": "Anytime. Watch your knuckles."
+  },
+  "incoming": "Hey, Jason. Need an extra hand today? I can even do the thing where you drop a bolt in the engine bay and I hold an imaginary flashlight. Where am I pointing it?",
+  "call": "Dropped a screw under the fridge. Thought of you and that bolt. It's staying there till I move."
+}

@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "tide.f03",
+  "revision": 1,
+  "player": "Jason",
+  "title": "A cheap day off",
+  "topic": "travel",
+  "partner": {
+    "minTier": "Friendly"
+  },
+  "open": {
+    "say": "Say we both got the afternoon off and twenty bucks between us. Where are we going?",
+    "reply": "Water taxi. Ride it all the way to the end and find out what's there.",
+    "next": "leave"
+  },
+  "turns": {
+    "leave": [
+      {
+        "id": "fare",
+        "tone": "curious",
+        "say": "What's the farthest you've actually been on it?",
+        "reply": "Three stops. Last time I was on my way to an interview and all I wanted to do was keep going.",
+        "next": "far"
+      },
+      {
+        "id": "snack",
+        "tone": "playful",
+        "say": "I'm packing sandwiches. You got anything to contribute to this expedition?",
+        "reply": "Two cold oranges and a very big hat.",
+        "next": "bag"
+      },
+      {
+        "id": "choice",
+        "tone": "unsure",
+        "say": "I might have to vote for something on land. I get a little green on those things.",
+        "reply": "We can sit on the dock and judge the people getting off. Just as cheap."
+      },
+      {
+        "id": "sound",
+        "tone": "warm",
+        "say": "Yeah. Just sit in the back and feel the spray hit us every time we turn.",
+        "reply": "That's the seat I had in mind. Nobody trying to sell us anything out there.",
+        "effect": "positive",
+        "when": {
+          "personality": "relaxed"
+        }
+      }
+    ],
+    "far": [
+      {
+        "id": "job",
+        "tone": "curious",
+        "say": "Did you get the job?",
+        "reply": "I did. Spent the first week watching that boat go by through a little square window.",
+        "next": "answer"
+      },
+      {
+        "id": "know",
+        "tone": "personal",
+        "say": "I've had mornings like that. Missed my exit once and took my sweet time turning around.",
+        "reply": "I get it. Sometimes you need to feel like you've got a choice.",
+        "effect": "positive"
+      }
+    ],
+    "answer": [
+      {
+        "id": "look",
+        "tone": "warm",
+        "say": "Hope you got a few afternoons to see it from the other side of the glass.",
+        "reply": "I did. First day off I went down there and waved at the window.",
+        "effect": "positive"
+      },
+      {
+        "id": "stay",
+        "tone": "blunt",
+        "say": "How long'd you last?",
+        "reply": "Six months. I still take the long way around that building."
+      }
+    ],
+    "bag": [
+      {
+        "id": "fruit",
+        "tone": "warm",
+        "say": "Cold oranges on a hot day. You're alright.",
+        "reply": "Wait till you see how clean I can peel one.",
+        "effect": "positive"
+      },
+      {
+        "id": "hat",
+        "tone": "playful",
+        "say": "How big? I'm counting on you for shade now.",
+        "reply": "Sit close and keep your head down. You'll be fine."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Back to work for me. I liked that little trip.",
+    "reply": "Me too. Didn't even spend the twenty."
+  },
+  "incoming": "I've figured out what we could do with a free afternoon and twenty bucks between us. Water taxi. Ride it to the last stop and see what's out there.",
+  "call": "Saw the water taxi pull away and had that same urge to ride it all the way out."
+}

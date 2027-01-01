@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "tide.l09",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Rain check",
+  "topic": "movies",
+  "partner": {
+    "minTier": "Flirty"
+  },
+  "open": {
+    "say": "The drive-in screen went white in the rain. Everybody stayed parked. Good movie or good company?",
+    "reply": "Good company. You can barely hear the sound over the wipers in there.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Would you try to follow the plot?",
+        "reply": "I'd make one up. That guy in the suit is absolutely hiding a second family.",
+        "next": "curious"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd shut off the radio and talk to you.",
+        "reply": "What would you ask me in the dark that you wouldn't ask me here?",
+        "next": "blunt"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I sat through the wrong movie once because I liked who I was with.",
+        "reply": "How far in before you knew?",
+        "next": "personal"
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "And his twin is paying both rents.",
+        "reply": "You just saved the second act."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I always assume the guy in a suit is about to get fired.",
+        "reply": "Maybe that's how the families find out."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd rather listen to your version.",
+        "reply": "I'd get pretty invested if you kept listening.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd cut to the other family. Let them tell it.",
+        "reply": "Good call. Somebody's got a garage full of duplicate gifts.",
+        "when": {
+          "personality": "creative"
+        }
+      }
+    ],
+    "blunt": [
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "If you get nervous around me too.",
+        "reply": "A little. Mostly when you get quiet."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "How do I get my seat to go back up?",
+        "reply": "I'd have to turn a light on for that one."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd ask what made you smile when I said that.",
+        "reply": "You thinking about me in the passenger seat.",
+        "effect": "positive"
+      }
+    ],
+    "personal": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Opening credits. Wrong language.",
+        "reply": "A very committed performance from you."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Twenty minutes. I never told them.",
+        "reply": "Somewhere they still think you love that movie."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Early. I remember their laugh better than anything on the screen.",
+        "reply": "That's a pretty good reason to stay.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm gonna let the rain do its thing. Catch you later.",
+    "reply": "Hope the people in the back row get their ending."
+  },
+  "incoming": "It poured over at the drive-in and every single car stayed put. Has to be good company. Nobody's hearing that movie over the wipers.",
+  "call": "Still betting half those cars would've stayed even if they cut the picture."
+}

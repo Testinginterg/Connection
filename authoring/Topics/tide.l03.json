@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.l03",
+  "revision": 1,
+  "player": "Jason",
+  "title": "One clean turn",
+  "topic": "cars",
+  "partner": {
+    "minTier": "Flirty"
+  },
+  "open": {
+    "say": "Just watched somebody parallel park one-handed with an ice cream cone. Think that'd impress you?",
+    "reply": "Depends. Did they check the mirror or just look over their shoulder all slow for the sidewalk?",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Slow turn. Definitely playing to the crowd.",
+        "reply": "Then I'd pretend to be busy on my phone and miss the whole thing on purpose.",
+        "next": "playful"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What does impress you behind the wheel?",
+        "reply": "Somebody who lets a bus out when everybody else is leaning on the horn.",
+        "next": "curious"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I park better when nobody I like is watching.",
+        "reply": "How bad are we talking? Two tries or do I need to get out and wave you in?",
+        "next": "personal"
+      }
+    ],
+    "playful": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Brutal. What if it was me?",
+        "reply": "I'd give you one little glance over the top."
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Could I get you to put the phone away?",
+        "reply": "An honest smile usually does it.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I tried that once and my sunglasses fell in the gutter.",
+        "reply": "See, that I'd put the phone down for."
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "So all I need is a bus and twelve angry witnesses.",
+        "reply": "And enough patience to sit behind it for six stops."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I like that you notice who's getting boxed in.",
+        "reply": "I used to be on that bus a lot.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'll give them space. I'm still taking the next left.",
+        "reply": "Nobody said you had to follow them to the depot."
+      }
+    ],
+    "personal": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Bring the little orange flags.",
+        "reply": "I'll wear the vest so you know I'm serious."
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Maybe two. Depends how close you stand.",
+        "reply": "I can back up a step if it helps."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "If you're there, I'm already happy I stopped.",
+        "reply": "That's a pretty good recovery.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll quit judging strangers' parking now. Take care.",
+    "reply": "Keep an eye out for the ice cream though."
+  },
+  "incoming": "Somebody just parallel parked with a cone of ice cream in one hand. Couldn't see their face. Think they checked the mirror or did that slow turn for the crowd?",
+  "call": "Every tight parking spot makes me think of that poor melting cone now."
+}

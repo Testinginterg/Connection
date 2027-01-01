@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.l07",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Last song nerves",
+  "topic": "music",
+  "partner": {
+    "minTier": "Flirty"
+  },
+  "open": {
+    "say": "You ever get brave right when they turn the lights on at a club?",
+    "reply": "Yeah. Suddenly I'm ready to dance and some guy's stacking chairs around me.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What's stopping you before that?",
+        "reply": "Those walls of mirrors. I catch myself checking if I look stupid.",
+        "next": "curious"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "The guy with the chairs knows all your moves.",
+        "reply": "He ought to. We've closed enough places together.",
+        "next": "playful"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I spent a whole set once trying to get across ten feet of floor.",
+        "reply": "Did you make it?",
+        "next": "personal"
+      }
+    ],
+    "curious": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd turn us both away from the glass.",
+        "reply": "Oh, that's a nice way around it.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I catch my own eye and forget the beat.",
+        "reply": "It's awful. Like your worst critic showed up."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I say we dance behind the tall guy.",
+        "reply": "Hope he's got stamina."
+      }
+    ],
+    "playful": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "He's had his chance.",
+        "reply": "You sound pretty sure of yourself."
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Think he'd mind if I cut in?",
+        "reply": "He'd hand you a chair first."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd like one song before he starts cleaning up.",
+        "reply": "One song sounds just about right.",
+        "effect": "positive"
+      }
+    ],
+    "personal": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Eventually. The band was loading the van.",
+        "reply": "At least somebody got a hand with the drums."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Yeah. Worth every second I spent worrying.",
+        "reply": "That's the ending I was hoping for.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Nope. I went home mad at myself.",
+        "reply": "I've had that walk to the car too."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm out of here before they stack my chair. Later.",
+    "reply": "Save a little of that nerve."
+  },
+  "incoming": "I always get brave right when the lights come on at a club. Suddenly I'm ready to dance and some guy's stacking chairs around me.",
+  "call": "The second I see a chair go upside down I'm thinking of you now."
+}

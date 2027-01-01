@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.s08",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The second try",
+  "topic": "sports",
+  "partner": {
+    "minTier": "Soulmates"
+  },
+  "open": {
+    "say": "You know that thing in pickup ball where somebody calls a foul on themselves before anybody else can? I wish I was that quick to say I was wrong sometimes.",
+    "reply": "I care a lot more about what happens on the next play. Even with us.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What tells you somebody's really trying after they hurt you?",
+        "reply": "When they remember by themselves the next time. I don't want to have to make the same little speech again.",
+        "next": "curious"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I'm scared I get so busy explaining myself I miss what you're telling me.",
+        "reply": "You can stop in the middle of a sentence, you know. I won't count it against you.",
+        "next": "unsure"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I still need to hear somebody say they're sorry.",
+        "reply": "Me too. I want the words and then I want to see what changes.",
+        "next": "blunt"
+      }
+    ],
+    "curious": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I hear you. You shouldn't have to rehearse it just in case.",
+        "reply": "Thank you. That's exactly what it feels like.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to write things down when I was afraid I'd forget them.",
+        "reply": "I'd rather see you check a note than guess wrong."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Some things take practice. I want to be honest about that.",
+        "reply": "I can tell the difference between trying and shrugging it off."
+      }
+    ],
+    "unsure": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "In the middle of a word, even?",
+        "reply": "I might have to finish that one in my head."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd rather start over and hear you properly.",
+        "reply": "I'd give us both that second try.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I had to talk fast to get a word in where I grew up.",
+        "reply": "There's room for you to take your time here."
+      }
+    ],
+    "blunt": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I want you to know I can give you both.",
+        "reply": "That means a lot to hear from you.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I once got an apology six years late. Still helped.",
+        "reply": "I bet it was good to know you remembered it right."
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "What if I need a while before I can accept one?",
+        "reply": "Then take the time. I'm not keeping a clock on it."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'm gonna keep thinking about that next play. Love you.",
+    "reply": "Love you too. I like being able to talk about the hard parts with you."
+  },
+  "incoming": "Watched somebody call a foul on themselves in a pickup game. I like it when people own up to a mistake. Even with us though, I care a lot more about what happens on the next play.",
+  "call": "Heard somebody call a foul today and thought about what we said about the next play."
+}

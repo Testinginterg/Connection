@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.i03",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The quiet side of a song",
+  "topic": "music",
+  "partner": {
+    "minTier": "In Love"
+  },
+  "open": {
+    "say": "A song came on in the hardware store and I just stood in front of the light bulbs missing you.",
+    "reply": "I get that in the produce aisle sometimes. Staring at twelve kinds of apples wishing you were there to pick one.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I like that it's the small stuff you want me there for.",
+        "reply": "The big stuff's easy to put on a calendar. It's the ten minutes on a Tuesday I can't plan for.",
+        "next": "warm"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Which kind do you always end up buying?",
+        "reply": "The tart green ones. I get two and eat one in the parking lot.",
+        "next": "curious"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I can get stuck on a little laugh in the middle of a song even if I hate the rest.",
+        "reply": "That's worse. You can't put on a whole song for a two-second laugh without feeling a little crazy.",
+        "next": "personal"
+      }
+    ],
+    "warm": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I get it taking out the trash when the sky looks good.",
+        "reply": "You want somebody to look up at the same time."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd take those ten minutes with you.",
+        "reply": "And I'd probably spend nine of them holding your hand.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I can get a lot of shopping done in ten minutes.",
+        "reply": "Please. You got stuck at the light bulbs."
+      }
+    ],
+    "curious": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "That's the only good kind.",
+        "reply": "Finally, somebody with sense."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I buy the red ones because I like the crunch. Half the time they're soft.",
+        "reply": "Heartbreak you can hear from the first bite."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd carry the bag while you ate yours.",
+        "reply": "I'd get a third one for you.",
+        "effect": "positive"
+      }
+    ],
+    "personal": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I've been known to rewind a shopping cart.",
+        "reply": "I'd pay to see you back it into the chorus."
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I did look it up when I got outside.",
+        "reply": "I'd have been disappointed if you hadn't."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd rather hear your laugh again anyway.",
+        "reply": "You got a little one out of me then.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll let you get on with your day. I miss you.",
+    "reply": "Miss you too. Even in the boring aisles."
+  },
+  "incoming": "They played a song in the store with this little laugh right in the middle. I was standing there staring at twelve kinds of apples and all I could think was how much I wanted you there to pick one.",
+  "call": "Saw all those apples again today. I could've used a little help picking one."
+}

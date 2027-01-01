@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "tide.g02",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The long way round",
+  "topic": "travel",
+  "partner": {
+    "minTier": "Greetings"
+  },
+  "open": {
+    "say": "Stuck on the wrong side of a drawbridge. They stopped four lanes of traffic for one little sailboat.",
+    "reply": "Please tell me there's at least a dog on it or something.",
+    "next": "boat"
+  },
+  "turns": {
+    "boat": [
+      {
+        "id": "dog",
+        "tone": "warm",
+        "say": "Gotta be a big yellow one right up front.",
+        "reply": "That's his boat. I don't care who's driving.",
+        "next": "bow"
+      },
+      {
+        "id": "alone",
+        "tone": "blunt",
+        "say": "I bet it's just a guy in a sun hat waving at everybody.",
+        "reply": "Oh I bet that's going over well.",
+        "next": "wave"
+      },
+      {
+        "id": "squint",
+        "tone": "unsure",
+        "say": "Something yellow up front. Dog or a pile of towels, depends how good your eyes are.",
+        "reply": "I'm going with dog. Better day for everybody."
+      },
+      {
+        "id": "race",
+        "tone": "playful",
+        "say": "Forget the dog. Bet there's a guy on a paddleboard gaining on him.",
+        "reply": "Come on paddleboard guy. Do it for all four lanes.",
+        "effect": "positive",
+        "when": {
+          "personality": "competitive"
+        }
+      }
+    ],
+    "bow": [
+      {
+        "id": "water",
+        "tone": "personal",
+        "say": "Had a dog ride in the front of a canoe once. Went in after a duck and took me with him.",
+        "reply": "I knew where that was going the second you said canoe.",
+        "effect": "positive"
+      },
+      {
+        "id": "job",
+        "tone": "playful",
+        "say": "He's got one job and he's doing it asleep.",
+        "reply": "He got the bridge up, didn't he?"
+      }
+    ],
+    "wave": [
+      {
+        "id": "back",
+        "tone": "warm",
+        "say": "Hope there's a kid in the line waving both arms right back.",
+        "reply": "Alright, that got me. I'd wave too.",
+        "effect": "positive"
+      },
+      {
+        "id": "horn",
+        "tone": "blunt",
+        "say": "Bet somebody's leaning on the horn.",
+        "reply": "That ought to get the wind blowing."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Gotta go. Have a good one.",
+    "reply": "You too. Hope all the bridges are down when you need them."
+  },
+  "incoming": "A drawbridge goes up for one little sailboat and four lanes of traffic stop. Who do you picture on that boat? Please tell me there's a dog.",
+  "call": "Got stopped at a bridge. Caught myself looking for a dog on every boat."
+}

@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "tide.k05",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The hand-painted mile",
+  "topic": "travel",
+  "partner": {
+    "minTier": "Get to Know"
+  },
+  "open": {
+    "say": "How far out of your way will you go for a hand-painted sign on the side of the road?",
+    "reply": "I once followed six arrows through an orange grove to a single lawn chair.",
+    "next": "sign"
+  },
+  "turns": {
+    "sign": [
+      {
+        "id": "chair",
+        "tone": "curious",
+        "say": "You sit in it?",
+        "reply": "For ten minutes. Turned out there was a gap in the trees where you could see clear out to the water.",
+        "next": "view"
+      },
+      {
+        "id": "sell",
+        "tone": "unsure",
+        "say": "Maybe somebody was out there selling fruit and you missed them?",
+        "reply": "I thought so too. Then an old guy came down the path carrying a fishing pole.",
+        "next": "owner"
+      },
+      {
+        "id": "no",
+        "tone": "blunt",
+        "say": "That's about five arrows more than I'd follow.",
+        "reply": "You'd have been back on the road before I even got curious."
+      },
+      {
+        "id": "map",
+        "tone": "playful",
+        "say": "I'm telling everybody I know there's a place in the grove with seating for one.",
+        "reply": "Great. Now there's gonna be a waiting list.",
+        "effect": "positive",
+        "when": {
+          "personality": "outgoing"
+        }
+      }
+    ],
+    "view": [
+      {
+        "id": "calm",
+        "tone": "warm",
+        "say": "Ten minutes alone with a view like that sounds pretty good.",
+        "reply": "It was. Didn't realize how long it'd been since I'd sat still.",
+        "effect": "positive"
+      },
+      {
+        "id": "reason",
+        "tone": "curious",
+        "say": "What got you out of the chair?",
+        "reply": "Ants. Had a pretty nice view of them too."
+      }
+    ],
+    "owner": [
+      {
+        "id": "pole",
+        "tone": "curious",
+        "say": "Was it his chair?",
+        "reply": "His wife's. She'd painted the arrows so her friends could find her when she went fishing with him.",
+        "next": "fishing"
+      },
+      {
+        "id": "go",
+        "tone": "personal",
+        "say": "That's when I start explaining myself way too fast.",
+        "reply": "That's exactly what I did. He waited for me to finish and offered me a beer."
+      }
+    ],
+    "fishing": [
+      {
+        "id": "spot",
+        "tone": "playful",
+        "say": "So where do the friends sit?",
+        "reply": "Bring your own chair. He said some days you could barely get to the water.",
+        "effect": "positive"
+      },
+      {
+        "id": "right",
+        "tone": "warm",
+        "say": "I like that she found a way to get her people out there too.",
+        "reply": "Me too. Bet she had more fun than he did."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll keep an eye out for arrows. Catch you later.",
+    "reply": "Let me know if you find anything good."
+  },
+  "incoming": "You ever follow a sign just to see where it takes you? I followed six hand-painted arrows through an orange grove once. Found a single lawn chair.",
+  "call": "Passed an arrow on a piece of plywood today. Almost turned in to look for another lawn chair."
+}

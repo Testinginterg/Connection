@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.i06",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Last across the line",
+  "topic": "sports",
+  "partner": {
+    "minTier": "In Love"
+  },
+  "open": {
+    "say": "They were taking down the finish line by the marina when the last runner came through. One person stayed till the end ringing a cowbell. Made me think of you.",
+    "reply": "Oh, I'd stay. I'd be out in the middle of the road yelling that nobody was going home without them.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I can see you out there. I love that about you.",
+        "reply": "Somebody waited at the top of a hill for me on my first long ride. I still remember the color of their socks.",
+        "next": "warm"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I think I'd hate being seen struggling that hard.",
+        "reply": "Even if it was me standing there? I'd want to know whether to cheer or just wait by the car.",
+        "next": "unsure"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Long as you don't start running next to me with a bell.",
+        "reply": "Please. I'd be on wheels with a speaker strapped to the front.",
+        "next": "playful"
+      }
+    ],
+    "warm": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What color?",
+        "reply": "Orange with little fried eggs on the sides. Hard to forget."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I remember a guy walking his bike just so I wouldn't have to walk alone.",
+        "reply": "I bet he knew what that hill felt like."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I like hearing about the people who were good to you.",
+        "reply": "I don't tell those stories enough.",
+        "effect": "positive"
+      }
+    ],
+    "unsure": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "By the car. Keep the engine running.",
+        "reply": "Air on high. Understood."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "You I could handle. I'd want you there.",
+        "reply": "Then I'd be easy to find.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to walk the last block home so nobody saw me out of breath.",
+        "reply": "That sounds like a long last block."
+      }
+    ],
+    "playful": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd still be glad to see your face.",
+        "reply": "I might even turn the volume down for you.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd take a shortcut through the parking lot.",
+        "reply": "I'll be right there by the exit."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Do I get to pick the music for my public humiliation?",
+        "reply": "Only if you keep moving."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Gotta go. I'm glad somebody stayed.",
+    "reply": "Me too. I hope that runner heard every last clang."
+  },
+  "incoming": "One person stayed ringing a cowbell at the marina till the last runner came in. I'd be out in the road yelling that nobody was going home without them.",
+  "call": "I heard a bell on a bike and thought of that last runner at the marina."
+}

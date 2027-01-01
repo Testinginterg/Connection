@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "tide.g07",
+  "revision": 1,
+  "player": "Jason",
+  "title": "No room on the cone",
+  "topic": "food",
+  "partner": {
+    "minTier": "Greetings"
+  },
+  "open": {
+    "say": "Hi. Jason here. Quick question. If you got ice cream coming through the bottom of a cone, what's the move?",
+    "reply": "Bite the end off. You have a straw now.",
+    "next": "melt"
+  },
+  "turns": {
+    "melt": [
+      {
+        "id": "tried",
+        "tone": "warm",
+        "say": "That works? How many cones have you been through?",
+        "reply": "I used to work a summer window. They'd give us all the broken ones.",
+        "next": "straw"
+      },
+      {
+        "id": "disaster",
+        "tone": "blunt",
+        "say": "Could've used that trick last time. I had ice cream in my shoe.",
+        "reply": "Hope you were wearing sandals."
+      },
+      {
+        "id": "catch",
+        "tone": "unsure",
+        "say": "What if it's two scoops? I don't trust myself. Got a backup plan?",
+        "reply": "Ask for a cup. Say it real nice and they'll usually give you another scoop.",
+        "next": "save"
+      },
+      {
+        "id": "trade",
+        "tone": "playful",
+        "say": "I'm passing that along to the kids next time. Their dad's gonna love me.",
+        "reply": "You better leave before he gets the bill for laundry.",
+        "effect": "positive",
+        "when": {
+          "personality": "outgoing"
+        }
+      }
+    ],
+    "straw": [
+      {
+        "id": "favorite",
+        "tone": "curious",
+        "say": "What'd you still want to eat after a whole summer of that?",
+        "reply": "Lemon. We ran out every day by two. Hard to get sick of something you can't have.",
+        "effect": "positive"
+      },
+      {
+        "id": "pay",
+        "tone": "personal",
+        "say": "I did a summer washing dishes. Best I ever got was a baked potato.",
+        "reply": "Man, they could've at least thrown in some butter."
+      }
+    ],
+    "save": [
+      {
+        "id": "got",
+        "tone": "playful",
+        "say": "I'm pretty sure I can get a bowl just by looking helpless.",
+        "reply": "Works on me every time.",
+        "effect": "positive"
+      },
+      {
+        "id": "enough",
+        "tone": "blunt",
+        "say": "Two's plenty. I'll take the cup though.",
+        "reply": "Yeah, probably smart."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Thanks. I gotta run.",
+    "reply": "Enjoy your next cone."
+  },
+  "incoming": "Just saw a neat trick for when your ice cream starts coming through the bottom of the cone. Bite the end off and use it like a straw.",
+  "call": "Saw somebody order a cone and asked for a cup for them. Look what you've done to me."
+}

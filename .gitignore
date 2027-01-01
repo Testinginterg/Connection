@@ -1,0 +1,17 @@
+# Local author builds and caches
+authoring/Build*/
+__pycache__/
+*.py[cod]
+*.bak
+*.log
+*.zip
+
+# Keep local play and mod data out of the repository
+scripts/.data/
+scripts/vise_exports/
+scripts/phone_kit/apps/connection/photos/
+plugins/
+backups/
+.vscode/
+.DS_Store
+Thumbs.db

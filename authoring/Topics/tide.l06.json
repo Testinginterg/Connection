@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.l06",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Across the channel",
+  "topic": "travel",
+  "partner": {
+    "minTier": "Flirty"
+  },
+  "open": {
+    "say": "The water taxi ran past with one person on it. I'd take the long way across if you were on there.",
+    "reply": "I'd save you the dry seat. That's about as generous as I get on a boat.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "And let you get soaked? What a gentleman I'd be.",
+        "reply": "You could block the spray. You've got shoulders.",
+        "next": "playful"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Where do you sit when you have the whole boat?",
+        "reply": "Back corner. I like watching the wake knock all the little boats around.",
+        "next": "curious"
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'll take it. Probably the nicest offer I've had all week.",
+        "reply": "Slow week or am I getting somewhere?",
+        "next": "warm"
+      }
+    ],
+    "playful": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "So that's what you noticed.",
+        "reply": "Among other things."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd take the wet side for you.",
+        "reply": "I'd scoot over. There's room.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "There's a stain on my boots from trying that.",
+        "reply": "Salt water leaves receipts."
+      }
+    ],
+    "curious": [
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Doesn't looking back make you queasy?",
+        "reply": "Only if I read my phone. Learned that fast."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I watch the houses till I can't see into the yards anymore.",
+        "reply": "I always count how many people own the same ugly umbrella."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Back corner sounds good. We'd get to talk.",
+        "reply": "Yeah, where the wind won't steal half a sentence.",
+        "effect": "positive"
+      }
+    ],
+    "warm": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "You're beating a free tire check by a mile.",
+        "reply": "High praise in this town."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "You're getting somewhere.",
+        "reply": "Good. I was hoping for that one.",
+        "effect": "positive"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "A little of both, if I'm honest.",
+        "reply": "I'll take the part I like."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Back to dry land for me. Talk later.",
+    "reply": "Watch that first step off the dock."
+  },
+  "incoming": "A water taxi just went by with one person on it and a whole lot of spray coming over the side. I'd save you the dry seat if we were on there.",
+  "call": "Saw a boat take a wave over the side and thought of your dry seat."
+}

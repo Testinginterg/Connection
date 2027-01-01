@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "tide.s03",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The other window",
+  "topic": "music",
+  "partner": {
+    "minTier": "Soulmates"
+  },
+  "open": {
+    "say": "If you could make one room exactly yours, what would I hear coming through the window?",
+    "reply": "A record starting up and the squeak of a big old chair. I'd need a second window so I could wave you around to the door.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Is there room in there for somebody to sit and listen?",
+        "reply": "One more chair. Side by side so we can both look out at the street when the light gets good.",
+        "next": "curious"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "Mine would have a workbench by the window. I'd like to look up and see you waving.",
+        "reply": "You'd get a wave with both hands if I could see you making something.",
+        "next": "personal"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd knock even if I knew I could walk right in.",
+        "reply": "I love you for that. I want to have somewhere to go be alone and still be glad when I see you.",
+        "next": "blunt"
+      }
+    ],
+    "curious": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd like sitting that way with you. Looking out at the same thing.",
+        "reply": "We could watch a whole neighborhood go by like that.",
+        "effect": "positive"
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "You know I'd be making up names for the neighbors.",
+        "reply": "I'll have biographies ready by the second record."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I get the chair that doesn't squeak.",
+        "reply": "Absolutely. I've grown attached to the noisy one."
+      }
+    ],
+    "personal": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Anything you'd want me to make?",
+        "reply": "A low shelf for the records so I can flip through them on the floor."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I'd finally have to finish a project.",
+        "reply": "I'm a patient audience. Mostly."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd want you to be the first person I showed.",
+        "reply": "I'd be interested even when it's still in pieces.",
+        "effect": "positive"
+      }
+    ],
+    "blunt": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I want that for both of us.",
+        "reply": "Good. That makes it easier to ask for.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to share a room where even the door was missing.",
+        "reply": "A door starts looking pretty luxurious after that."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Two knocks means I brought snacks.",
+        "reply": "I'll get up for that one."
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Would you feel okay asking me to come back later?",
+        "reply": "With you, yeah. I trust you to hear me.",
+        "when": {
+          "personality": "reserved"
+        }
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll let the record play. Good talking to you, love.",
+    "reply": "There's a little wave from the other window for you."
+  },
+  "incoming": "I figured out my dream room. A record player, a big old squeaky chair by the window and a second window so I could wave you around to the door.",
+  "call": "I keep looking at corner windows now and wondering where the record player would fit."
+}

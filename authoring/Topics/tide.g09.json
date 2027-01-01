@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "tide.g09",
+  "revision": 1,
+  "player": "Jason",
+  "title": "One more song",
+  "topic": "music",
+  "partner": {
+    "minTier": "Greetings"
+  },
+  "open": {
+    "say": "Just sat in a parking lot for four minutes waiting for a song to finish. You do that too?",
+    "reply": "Yeah. Sometimes I shut the engine off and forget that shuts the radio off too.",
+    "next": "lot"
+  },
+  "turns": {
+    "lot": [
+      {
+        "id": "find",
+        "tone": "curious",
+        "say": "You ever figure out what it was when that happens?",
+        "reply": "Once I called the station. Guy made me hum it.",
+        "next": "lost"
+      },
+      {
+        "id": "battery",
+        "tone": "personal",
+        "say": "I killed a battery sitting in a driveway listening to a game once.",
+        "reply": "Please say it was your driveway.",
+        "next": "jump"
+      },
+      {
+        "id": "trick",
+        "tone": "warm",
+        "say": "On mine you get till you open the door. Saved me a couple times.",
+        "reply": "See, whoever came up with that actually likes music.",
+        "effect": "positive"
+      },
+      {
+        "id": "quiet",
+        "tone": "unsure",
+        "say": "Sometimes I think I just want a minute before I walk in somewhere.",
+        "reply": "Yeah. Nobody asks you for anything while you're sitting in the car.",
+        "effect": "positive",
+        "when": {
+          "personality": "reserved"
+        }
+      }
+    ],
+    "lost": [
+      {
+        "id": "luck",
+        "tone": "curious",
+        "say": "Did he get it?",
+        "reply": "Right away. Then he asked me to do it again on the air. That's when I hung up.",
+        "effect": "positive"
+      },
+      {
+        "id": "nerve",
+        "tone": "playful",
+        "say": "I'd have to really love that song to go through with that.",
+        "reply": "I was three days in. I'd have gone down there in person."
+      }
+    ],
+    "jump": [
+      {
+        "id": "own",
+        "tone": "blunt",
+        "say": "Mine. Had a charger in the shed.",
+        "reply": "Could've been worse then."
+      },
+      {
+        "id": "work",
+        "tone": "personal",
+        "say": "My boss's. Had to go back and knock after I'd already said goodbye twice.",
+        "reply": "That third goodbye must've been something.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Gotta put the phone down. Catch you later.",
+    "reply": "Alright. Hope the next one's a good one."
+  },
+  "incoming": "Just sat through a whole song in a parking lot. Usually I shut the engine off and forget it kills the radio too. You do that?",
+  "call": "Got tricked into sitting through a second song in the parking lot. They played two good ones back to back."
+}

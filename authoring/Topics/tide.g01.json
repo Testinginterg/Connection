@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "tide.g01",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The pink box",
+  "topic": "food",
+  "partner": {
+    "minTier": "Greetings"
+  },
+  "open": {
+    "say": "Hey, it's Jason. Got a food question. Half the people in this line are leaving with a little pink box. What am I getting?",
+    "reply": "Look at the bottom. If there's a grease spot coming through, you want the guava ones.",
+    "next": "order"
+  },
+  "turns": {
+    "order": [
+      {
+        "id": "filling",
+        "tone": "curious",
+        "say": "Guava by itself or the ones with cheese?",
+        "reply": "Cheese. Get ready for that first bite though. The outside cools off about an hour before the middle does.",
+        "next": "cheese"
+      },
+      {
+        "id": "proof",
+        "tone": "playful",
+        "say": "Saw a guy with a pink box and a stain down his whole shirt. Good enough for me.",
+        "reply": "I admire a man who's willing to go first.",
+        "effect": "positive"
+      },
+      {
+        "id": "savory",
+        "tone": "blunt",
+        "say": "I was hoping for something with meat in it.",
+        "reply": "Then ask for the little meat pies. They hide them behind the coffee machine.",
+        "next": "pie"
+      },
+      {
+        "id": "crowd",
+        "tone": "unsure",
+        "say": "That place gets so crowded. How do you get anybody's attention in there?",
+        "reply": "Lady with the pencil in her hair. She saw you come in. She knows exactly who's next.",
+        "effect": "positive",
+        "when": {
+          "personality": "outgoing"
+        }
+      }
+    ],
+    "cheese": [
+      {
+        "id": "wait",
+        "tone": "warm",
+        "say": "Appreciate the warning. You probably just saved me a week of eating soup.",
+        "reply": "Wish somebody'd done that for me. I had a blister on the roof of my mouth at my own birthday dinner.",
+        "effect": "positive"
+      },
+      {
+        "id": "first",
+        "tone": "personal",
+        "say": "That's how I eat pizza. Two bites, then spend the whole ride home sucking on ice.",
+        "reply": "Well, I tried."
+      }
+    ],
+    "pie": [
+      {
+        "id": "tip",
+        "tone": "curious",
+        "say": "How'd you find those?",
+        "reply": "Watched the guy delivering the milk walk straight back there and point. I got in line behind him.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Appreciate the tip. I'll let you go.",
+    "reply": "Grab a napkin when you order."
+  },
+  "incoming": "Hey Jason. Little bakery tip if you're hungry. Look for the pink boxes with a grease spot on the bottom. That's how you find the good guava pastries.",
+  "call": "Saw a lady carrying two of those pink boxes. Had them balanced on her arms like a bride."
+}

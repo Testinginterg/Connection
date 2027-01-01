@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "id": "tide.l05",
+  "revision": 1,
+  "player": "Jason",
+  "title": "On the air",
+  "topic": "music",
+  "partner": {
+    "minTier": "Flirty"
+  },
+  "open": {
+    "say": "Radio guy's taking dedications. How much trouble would I be in if I said your name?",
+    "reply": "Give me a heads up so I can turn it up and tell everyone in the car to shut up.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "How many witnesses am I dealing with?",
+        "reply": "At least one person who'd imitate your voice for the rest of the drive.",
+        "next": "playful"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I might freeze when they put me through.",
+        "reply": "Tell the guy to read it out. You get ten seconds of courage and he does the rest.",
+        "next": "unsure"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What kind of song would you hope for?",
+        "reply": "Something I can sing badly with the windows down. Give me a big finish.",
+        "next": "curious"
+      }
+    ],
+    "playful": [
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What part would they get wrong?",
+        "reply": "You'd sound like you sell mattresses on late night TV."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Let them. I know what I said.",
+        "reply": "Okay, I like the nerve."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "As long as you heard it the first time.",
+        "reply": "I'd be listening so hard I'd miss my exit.",
+        "effect": "positive"
+      }
+    ],
+    "unsure": [
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I used to write down what to say before I called about a job.",
+        "reply": "That's exactly the energy I want in a dedication."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Dear hiring manager, please play something slow.",
+        "reply": "Your application has moved to the next round."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd want you to hear me say it myself.",
+        "reply": "Then I'd turn it up a little more.",
+        "effect": "positive"
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Apologies to the next lane.",
+        "reply": "They can roll their windows up."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I always take the high part and pay for it the next day.",
+        "reply": "Two terrible voices might cancel each other out.",
+        "effect": "positive"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I had a slow one in mind. Too much?",
+        "reply": "A little. I'd still listen to the whole thing."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd want the whole car singing by the last chorus.",
+        "reply": "Good, I'll put the loud ones in the back.",
+        "when": {
+          "personality": "outgoing"
+        }
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I'll let the DJ get back to work. Catch you later.",
+    "reply": "Keep my name off the traffic report at least."
+  },
+  "incoming": "The radio guy's taking dedications. If you ever call in and say my name, give me a heads up so I can turn it up and tell everyone in the car to shut up.",
+  "call": "Heard a dedication go out to somebody's dentist. The bar's pretty low for you now."
+}

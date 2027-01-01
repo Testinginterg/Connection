@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.r05",
+  "revision": 1,
+  "player": "Jason",
+  "title": "A little off key",
+  "topic": "music",
+  "partner": {
+    "minTier": "Relationship"
+  },
+  "open": {
+    "say": "I started recording a song off the radio for you and got twelve seconds of me arguing with the turn signal.",
+    "reply": "I'd keep that part. I like hearing you when you're not thinking about how you sound.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "Even when I'm losing an argument to a piece of plastic?",
+        "reply": "Especially then. You get this very serious little pause.",
+        "next": "unsure"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "What's the last voice recording you actually kept?",
+        "reply": "My aunt calling from the market to ask how many limes. There's a whole brass band behind her.",
+        "next": "curious"
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "You'd get a lot of me singing the wrong words, then.",
+        "reply": "I like hearing the part where somebody realizes and just keeps going.",
+        "next": "warm"
+      }
+    ],
+    "unsure": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "That's when I wait for a response.",
+        "reply": "I hope you got an apology."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I do it with the microwave too.",
+        "reply": "I'm learning a lot about your home life."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I like that you know the pause.",
+        "reply": "I pay attention when it's you.",
+        "effect": "positive"
+      }
+    ],
+    "curious": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "She's got expensive taste in hold music.",
+        "reply": "And still wants the limes three for a dollar."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd keep that too. A whole place in one little call.",
+        "reply": "Exactly. I can smell the fruit when I hear it.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I've got one of a buddy trying to say goodbye to six people at once.",
+        "reply": "One of those calls that ends five times."
+      }
+    ],
+    "warm": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "Once I'm in, I'm finishing the song.",
+        "reply": "That's the right attitude."
+      },
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "I prefer to think the singer got it wrong.",
+        "reply": "Brave of you to take it up with the artist."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Makes it easier to sing around you.",
+        "reply": "Good. I'd hate to miss your version.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "We'll let the signal have the last word. Talk soon.",
+    "reply": "It better be keeping time."
+  },
+  "incoming": "I just pictured you recording a song off the radio for me and getting twelve seconds of you arguing with the turn signal instead. I'd keep that part. I like hearing you when you're not thinking about how you sound.",
+  "call": "A car started clicking next to me and I almost expected your voice to come in."
+}

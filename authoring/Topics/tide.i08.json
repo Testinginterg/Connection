@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "id": "tide.i08",
+  "revision": 1,
+  "player": "Jason",
+  "title": "The sound of a short text",
+  "topic": "music",
+  "partner": {
+    "minTier": "In Love"
+  },
+  "open": {
+    "say": "I read a two-word text in the wrong voice today and spent an hour mad at somebody who wasn't mad at me. You ever do that with me?",
+    "reply": "Sometimes. When I get \"all good\" I have to remind myself I can't actually hear you saying it.",
+    "next": "answer"
+  },
+  "turns": {
+    "answer": [
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "If I'm mad I'll tell you. You shouldn't have to work it out from two words.",
+        "reply": "That's a relief. I can make a whole bad evening out of a period in the wrong place.",
+        "next": "blunt"
+      },
+      {
+        "id": "curious",
+        "tone": "curious",
+        "say": "Would a voice message help when it's something important?",
+        "reply": "Yeah. Even hearing you take a breath before you start tells me a lot.",
+        "next": "curious"
+      },
+      {
+        "id": "unsure",
+        "tone": "unsure",
+        "say": "I don't always know how to say I need a little comfort without sounding dramatic.",
+        "reply": "You can ask me to say something nice. I have a pretty long list.",
+        "next": "unsure"
+      }
+    ],
+    "blunt": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "My punctuation has a terrible reputation.",
+        "reply": "Your commas have been lovely so far."
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I had a boss who used a period like a slammed door.",
+        "reply": "That explains why I brace for it."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "Ask me if you're worried. I won't hold it against you.",
+        "reply": "I feel better knowing I can.",
+        "effect": "positive"
+      }
+    ],
+    "curious": [
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd want to hear yours too. I miss the little pauses.",
+        "reply": "You'd get a lot of those. I think out loud.",
+        "effect": "positive"
+      },
+      {
+        "id": "personal",
+        "tone": "personal",
+        "say": "I erase half of mine because I hear myself swallow.",
+        "reply": "Most human sound in the world. Leave it in."
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I'd rather call if it's serious.",
+        "reply": "Me too. Then I get to answer while it's still fresh."
+      }
+    ],
+    "unsure": [
+      {
+        "id": "playful",
+        "tone": "playful",
+        "say": "Alphabetical or in order of importance?",
+        "reply": "In order of how red I can make your face."
+      },
+      {
+        "id": "warm",
+        "tone": "warm",
+        "say": "I'd like one now if you've got it.",
+        "reply": "You make it easy to tell you the awkward stuff. I love you for that.",
+        "effect": "positive"
+      },
+      {
+        "id": "blunt",
+        "tone": "blunt",
+        "say": "I think I'd just say I'm having a rough time.",
+        "reply": "I'd understand that right away."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "Anyway, glad we talked it through. Love you.",
+    "reply": "Love you. Read that in my softest voice."
+  },
+  "incoming": "Every once in a while I read \"all good\" and it sounds like somebody's mad at me. Even with you I have to remind myself I can't hear your voice in those two words.",
+  "call": "I nearly sent \"all good\" on its own and had to laugh after our talk."
+}

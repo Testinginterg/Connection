@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "tide.f10",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Something good to report",
+  "topic": "music",
+  "partner": {
+    "minTier": "Friendly"
+  },
+  "open": {
+    "say": "Tell me something good. Even if it's just a little thing.",
+    "reply": "I got all the way through a song on this borrowed keyboard without stopping. First time.",
+    "next": "proud"
+  },
+  "turns": {
+    "proud": [
+      {
+        "id": "part",
+        "tone": "curious",
+        "say": "Where were you getting stuck?",
+        "reply": "There's a bit where my left hand's supposed to keep going and my right hand has to wait. They hate being apart.",
+        "next": "hands"
+      },
+      {
+        "id": "hear",
+        "tone": "warm",
+        "say": "I'd like to hear it sometime if you feel like playing it for somebody.",
+        "reply": "I tried recording it for you. Soon as I hit that red button I forgot how to start.",
+        "next": "share"
+      },
+      {
+        "id": "time",
+        "tone": "personal",
+        "say": "I know that feeling. You get to the end and sit real still like moving might undo it.",
+        "reply": "That's exactly what I did. Sat there with my hands in the air like a fool.",
+        "effect": "positive"
+      },
+      {
+        "id": "club",
+        "tone": "playful",
+        "say": "Alright. Big night for the folks next door.",
+        "reply": "First time my neighbor's heard the ending. Might send me flowers.",
+        "effect": "positive",
+        "when": {
+          "personality": "relaxed"
+        }
+      }
+    ],
+    "hands": [
+      {
+        "id": "beat",
+        "tone": "playful",
+        "say": "Sounds like you got one hand with a job and the other one keeps coming by to visit.",
+        "reply": "Yes. And the second it shows up nobody gets any work done.",
+        "effect": "positive"
+      },
+      {
+        "id": "slow",
+        "tone": "curious",
+        "say": "How'd you get past it?",
+        "reply": "Played it so slow I could hear the clock ticking in between. Took me a week to get it back up to speed."
+      }
+    ],
+    "share": [
+      {
+        "id": "easy",
+        "tone": "warm",
+        "say": "No rush. I'll take the messy version too.",
+        "reply": "Even the part where I stop to tell the keyboard how I feel about it?",
+        "next": "record"
+      },
+      {
+        "id": "pressure",
+        "tone": "blunt",
+        "say": "Come on. If you can play it once you can play it again.",
+        "reply": "I was pretty happy about the once, actually.",
+        "effect": "negative"
+      }
+    ],
+    "record": [
+      {
+        "id": "mess",
+        "tone": "playful",
+        "say": "That's the part I wanna hear twice.",
+        "reply": "I'll make sure you get the full speech.",
+        "effect": "positive"
+      },
+      {
+        "id": "choice",
+        "tone": "warm",
+        "say": "All of it. Or keep it for yourself. I'm proud of you either way.",
+        "reply": "Thanks, Jason. That means a lot.",
+        "effect": "positive"
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I gotta take off. Glad I got to hear the good news.",
+    "reply": "Me too. Felt good to tell somebody."
+  },
+  "incoming": "Jason, I got all the way through a song on this borrowed keyboard without stopping. First time I've done it. Had to tell somebody.",
+  "call": "Got through that keyboard song again. This time I let the last note ring out a little."
+}

@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "tide.f06",
+  "revision": 1,
+  "player": "Jason",
+  "title": "Room on the team",
+  "topic": "sports",
+  "partner": {
+    "minTier": "Friendly"
+  },
+  "open": {
+    "say": "Anything you'd try if you knew nobody was gonna give you a hard time about it?",
+    "reply": "I keep looking at this sign for a softball team. I want to play. Just hate the idea of everybody watching me miss.",
+    "next": "join"
+  },
+  "turns": {
+    "join": [
+      {
+        "id": "ease",
+        "tone": "warm",
+        "say": "I'd throw you a few easy ones first if you wanted. No crowd.",
+        "reply": "You any good at throwing easy ones?",
+        "next": "swing"
+      },
+      {
+        "id": "clumsy",
+        "tone": "personal",
+        "say": "First game I ever played I ran right past second base and into the outfield.",
+        "reply": "How far did you get before you figured it out?",
+        "next": "try"
+      },
+      {
+        "id": "dismiss",
+        "tone": "blunt",
+        "say": "It's a bunch of people playing after work. Get over it.",
+        "reply": "Yeah, that's exactly the kind of thing I don't want to hear out there.",
+        "effect": "negative"
+      },
+      {
+        "id": "bet",
+        "tone": "playful",
+        "say": "Take a good swing and hit it right at the first person who laughs.",
+        "reply": "I'd have to make contact first. I like having a target though.",
+        "effect": "positive",
+        "when": {
+          "personality": "competitive"
+        }
+      }
+    ],
+    "swing": [
+      {
+        "id": "maybe",
+        "tone": "unsure",
+        "say": "First two might get away from me. Then you'll have something to laugh at.",
+        "reply": "That'd help, actually. I could live with us both being bad at it.",
+        "effect": "positive"
+      },
+      {
+        "id": "skill",
+        "tone": "blunt",
+        "say": "Yeah. Used to do it for a kid down the street.",
+        "reply": "Good. Same speed you'd throw to the kid, please."
+      }
+    ],
+    "try": [
+      {
+        "id": "catch",
+        "tone": "playful",
+        "say": "Far enough that the guy in center field told me to head back.",
+        "reply": "I would've kept running till I got to my car.",
+        "next": "run"
+      },
+      {
+        "id": "coach",
+        "tone": "personal",
+        "say": "Coach came out to get me. Walked me back with his arm around my shoulder like we'd planned it.",
+        "reply": "See, I could use somebody like that in my corner.",
+        "effect": "positive"
+      }
+    ],
+    "run": [
+      {
+        "id": "keys",
+        "tone": "warm",
+        "say": "I'd have to come get you. Still need somebody to play second.",
+        "reply": "That might be the nicest thing anybody's said to me all week.",
+        "effect": "positive"
+      },
+      {
+        "id": "fast",
+        "tone": "playful",
+        "say": "Keep that kind of speed up and they'll find a spot for you.",
+        "reply": "Fine. I'll be the one who goes after the foul balls."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "I gotta run. Keep me posted about that team.",
+    "reply": "I will. Glad I told you."
+  },
+  "incoming": "There's this sign for a softball team I keep looking at. I'd love to play. I just hate the idea of everybody watching me miss.",
+  "call": "Passed the softball field. I stayed to watch an inning this time instead of walking right by."
+}

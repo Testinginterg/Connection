@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "tide.k09",
+  "revision": 1,
+  "player": "Jason",
+  "title": "A voice you know",
+  "topic": "movies",
+  "partner": {
+    "minTier": "Get to Know"
+  },
+  "open": {
+    "say": "There's a guy in every other movie whose name I can never remember. He's always handing somebody a set of keys.",
+    "reply": "I think I know him. Little guy who clears his throat before he says anything?",
+    "next": "voice"
+  },
+  "turns": {
+    "voice": [
+      {
+        "id": "yes",
+        "tone": "warm",
+        "say": "That's him. Where'd you see him last?",
+        "reply": "He was a driving instructor. First time I ever saw him take the keys away.",
+        "next": "keys"
+      },
+      {
+        "id": "else",
+        "tone": "unsure",
+        "say": "Maybe? I'm picturing somebody tall in a cheap suit.",
+        "reply": "Oh. You mean the guy who runs a motel every time there's a storm.",
+        "next": "shoes"
+      },
+      {
+        "id": "clue",
+        "tone": "playful",
+        "say": "Could be. How many guys are working the imaginary front desk in this town?",
+        "reply": "Three. And one of them only works Christmas.",
+        "effect": "positive"
+      },
+      {
+        "id": "act",
+        "tone": "personal",
+        "say": "Yeah. I like watching him when he's got no lines. Always looks like he's waiting for his shift to end.",
+        "reply": "That's the part I like too. He'll check his watch while two people are falling in love in front of him.",
+        "effect": "positive",
+        "when": {
+          "personality": "creative"
+        }
+      }
+    ],
+    "keys": [
+      {
+        "id": "film",
+        "tone": "curious",
+        "say": "Was he any good with a bigger part?",
+        "reply": "He was great. Kept his foot on a brake pedal that wasn't there the whole movie.",
+        "effect": "positive"
+      },
+      {
+        "id": "title",
+        "tone": "blunt",
+        "say": "Haven't seen that one.",
+        "reply": "I found it on a night I couldn't sleep. I was wide awake by the end."
+      }
+    ],
+    "shoes": [
+      {
+        "id": "storm",
+        "tone": "playful",
+        "say": "That's the guy. One room left and the phone lines are down.",
+        "reply": "Exactly. You can tell how bad it's gonna get by how wet his shirt is.",
+        "effect": "positive"
+      },
+      {
+        "id": "vague",
+        "tone": "personal",
+        "say": "Could be. I tend to fall asleep once they get to the motel.",
+        "reply": "You're missing most of the good stuff. That's when the lights go out."
+      }
+    ]
+  },
+  "wrap": {
+    "say": "If I figure out his name I'll let you know. Gotta go.",
+    "reply": "Please do. This is gonna bother me."
+  },
+  "incoming": "You know that actor who's always handing somebody a set of keys? Little guy who clears his throat before he talks? Can't remember his name.",
+  "call": "Heard that little throat clear from the other room. Knew who it was before I got to the TV."
+}
