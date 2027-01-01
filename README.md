@@ -1,10 +1,14 @@
 # Connection
 
-**2.9.6 preview · GTA VI single-player · VISE Luau**
+**2.9.6 preview · Meetup patch p1 · GTA VI single-player · VISE Luau**
 
 Meet someone on the street, exchange numbers or find a match in **Plenty of Flakes**. A contact can start a conversation, remember a detail from an earlier exchange and make plans with you. The phone and street menus share the same contact and relationship history.
 
 [Download the project ZIP](https://github.com/Testinginterg/Connection/archive/refs/heads/main.zip) · [Installation and troubleshooting](docs/INSTALL.md) · [Controls and first meetup](docs/INSTALL.md#meet-someone) · [Write a conversation](docs/CONVERSATIONS.md) · [Writers’ references](docs/Connection-Dialogue-References.md)
+
+## Meetup fix for 2.9.6
+
+If a contact never appears near a shop, install the latest `scripts/lib/connection_arrival.luau`. On a complete 2.9.6 installation this is the only changed runtime file. The new search can place your contact on a clear, level sidewalk near an entrance when the ordinary path points too far away. An existing reservation can resume without sending another invitation.
 
 ## Start playing
 

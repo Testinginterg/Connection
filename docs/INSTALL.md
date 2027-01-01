@@ -55,6 +55,19 @@ if (!(Test-Path -LiteralPath $live)) {
 
 If a mapping already exists, leave it intact. No pictures are downloaded. Captures depend on the host and visibility of the target. Avoid sharing the photo directory with bug reports.
 
+## Check the meetup patch
+
+Look for `[Connection] meetup patch 2.9.6-p1 ready` in `vise.log`. The main script still reports `v2.9.6-preview`. If you are already running 2.9.6, back up and replace just `scripts/lib/connection_arrival.luau` with the game closed. Leave your saves and plan in place.
+
+A reservation holds the contact. The game still needs a clear spot for the actor. It tries nearby pedestrian locations, checks the ground around sidewalks and can widen the search to 14 metres from the venue. When the player is at the location, it can also check a point near the player within the 18-metre meetup area. Look for the companion marker, which can be a short walk from the original waypoint.
+
+| Log entry | What it tells you |
+| --- | --- |
+| `pin search` | The last scan had no usable position. For example, `farSnap` means the game returned a spot too far away, `noFooting` means the ground could not be verified and `visible` means the spot was on screen. |
+| `tracked proxy requested` | The game received a creation request. Wait for a confirmed actor before expecting the marker. |
+| `tracked venue actor linked` | The verified actor is linked to the contact. |
+| `automatic start` | The outing has begun. |
+
 ## Meet someone
 
 **On the phone**, open **Discover**. Choose **Like** or **Pass**, or swipe right or left. Open a match in **Chats**. In **Messages**, read the opening line before selecting a topic. Short choices send immediately. Longer choices open a preview with **Go back** and **Send message**. Replies take time. Your available responses depend on the current exchange and can vary with the contact's interests and personality. Finish the topic or use its wrap-up option to move on.

@@ -1,6 +1,7 @@
 -- Scheduled ambient contacts only. The director's ordinary spawn_async scans the
 -- surrounding crowd. Use only a request-scoped VISE result, then track for release.
 local Arrival={}
+if vise and vise.log then pcall(vise.log,"[Connection] meetup patch 2.9.6-p1 ready") end
 local ok,Director=pcall(require,"npc_director")
 local ZERO=string.rep("\0",16)
 -- Non-conflicting civilian leisure/general population entries in the local ROME VI
@@ -440,12 +441,71 @@ end
 local function hidden(x,y,z)
  return call("GRAPHICS::GET_SCREEN_COORD_FROM_WORLD_COORD","v3,buf,buf->b",x,y,z+1,buffer.create(4),buffer.create(4))==false
 end
+-- VISE can return the same point well inside a building for every sidewalk
+-- sample. An exterior entrance can also overlap the building's volume.
+local function outdoor(room)
+ return room==0 or room==-1
+end
+local function roomMatches(x,y,z,room)
+ local volume=call("INTERIOR::GET_INTERIOR_AT_COORDS","v3->i32",x,y,z+.85)
+ if not outdoor(room) then return volume==room end
+ if outdoor(volume) then return true end
+ return num(volume) and volume>0
+   and call("INTERIOR::IS_COLLISION_MARKED_OUTSIDE","v3->b",x,y,z+.85)==true
+   and outdoor(call("INTERIOR::GET_INTERIOR_FROM_COLLISION","v3->i32",x,y,z+.85))
+end
+local function surface(x,y,z,g,n)
+ if call("MISC::GET_GROUND_Z_AND_NORMAL_FOR_3D_COORD","v3,buf,buf->b",x,y,z,g,n)~=true then return nil end
+ local h,nz=buffer.readf32(g,0),buffer.readf32(n,8)
+ if num(h) and num(nz) and nz>=.90 and nz<=1.01 then return h end
+end
+local function sidewalk(x,y,z,reference)
+ -- The zero vector means no nearby mesh. Do not use it as a position.
+ -- Require a real safe coordinate, supported by a level patch of ground.
+ local g,n=buffer.create(4),buffer.create(32)
+ local h=surface(x,y,z+1.5,g,n)
+ if not h or math.abs(h-reference)>1.6 or math.abs(z-h)>1.45 then return nil end
+ for i=0,3 do
+  local side=surface(x+.65*math.cos(i*math.pi/2),y+.65*math.sin(i*math.pi/2),h+1.7,g,n)
+  if not side or math.abs(side-h)>.33 then return nil end
+ end
+ return h
+end
+local function probe(p,me,mx,my,mz,room,localPoint,cx,cy,cz,x,y,strict,limit,slot)
+ local safe=call("PATH::GET_SAFE_COORD_FOR_PED","v3,b,buf,i32->b",x,y,cz,strict,slot,0)
+ if safe~=true then return nil,if safe==false then "noPoint" else "pathUnavailable" end
+ local u,v,w=buffer.readf32(slot,0),buffer.readf32(slot,4),buffer.readf32(slot,8)
+ if not num(u) or not num(v) or not num(w) or math.abs(w-cz)>1.6 then return nil,"floor" end
+ if (u-p.x)^2+(v-p.y)^2>(limit+.65)^2 or (u-cx)^2+(v-cy)^2>(if localPoint then 5.4^2 else (limit+.65)^2) then return nil,"farSnap" end
+ local a,b,z=call("PATH::_FIND_CLOSEST_NAVMESH_POINT","v3,f32,i32->v3",u,v,w,1,0)
+ local mode=if strict then "path" else "entrance"
+ if (a==0 and b==0 and z==0) or (a==nil and b==nil and z==nil) then
+  if not outdoor(room) or (u-x)^2+(v-y)^2>4^2 then return nil,"noMesh" end
+  a,b,z=u,v,sidewalk(u,v,w,cz)
+  if not z then return nil,"noFooting" end
+  mode="sidewalk"
+ elseif not num(a) or not num(b) or not num(z) or (a-u)^2+(b-v)^2>.65^2 or math.abs(z-w)>.4 or math.abs(z-cz)>1.6 then
+  return nil,"meshMismatch"
+ end
+ local radius=(a-p.x)^2+(b-p.y)^2
+ local away=(a-mx)^2+(b-my)^2
+ if away<3.2^2 or radius>limit^2 or (localPoint and away+(z+.2-mz)^2>=4.75^2) then return nil,"range" end
+ if not roomMatches(a,b,z,room) then return nil,"room" end
+ if call("PATH::IS_POINT_ON_ROAD","v3->b",a,b,z)~=false then return nil,"road" end
+ if call("MISC::IS_POSITION_OCCUPIED","v3,f32,b,b,b,b,b,h,b->b",a,b,z+1,1.7,false,true,true,false,false,me,false)~=false then return nil,"occupied" end
+ if not hidden(a,b,z) then return nil,"visible" end
+ local water=buffer.create(4)
+ local wet=call("WATER::GET_WATER_HEIGHT_NO_WAVES","v3,buf->b",a,b,z+.5,water)
+ if wet~=false and not (wet==true and buffer.readf32(water,0)<z-.1) then return nil,"water" end
+ return a,b,z+.2,math.atan2(a-p.x,p.y-b),math.floor(math.sqrt(radius)+.5),mode
+end
 local function landing(q,c,localOnly)
  local p=c.meeting
  local mx,my,mz=coords(q.me)
  if not mx then return end
  call("STREAMING::REQUEST_COLLISION_AT_COORD","v3->",p.x,p.y,p.z)
- local nearby=(mx-p.x)^2+(my-p.y)^2+(mz-p.z)^2<=18^2
+ local distance=(mx-p.x)^2+(my-p.y)^2+(mz-p.z)^2
+ local nearby=distance<=18^2
  local aroundPlayer=nearby and (localOnly or q.scan%2==1)
  local base=q.scan*2.399963
  q.scan+=1
@@ -454,31 +514,34 @@ local function landing(q,c,localOnly)
  if aroundPlayer then
   cx,cy,cz=mx,my,mz
   room=call("INTERIOR::GET_INTERIOR_FROM_ENTITY","h->i32",q.me)
-  if not num(room) or room<0 or (room>0 and call("INTERIOR::IS_INTERIOR_READY","i32->b",room)~=true) then return end
+  if not num(room) or room< -1 or (room>0 and call("INTERIOR::IS_INTERIOR_READY","i32->b",room)~=true) then
+   if q.scan<=2 or q.scan%14==0 then log(c,"pin search / player room unavailable") end
+   return
+  end
  end
- local slot=buffer.create(16)
+ local slot=buffer.create(32)
+ local rejected={}
+ -- Bound each scan. Try the ordinary path first, then alternate safe points.
+ -- A clear entrance can be a little farther from an approximate shop pin.
  for i=0,4 do
+  local wide=not aroundPlayer and q.scan>3 and i>=3
   local angle=base+1.256637*i
-  local r=if aroundPlayer then 3.95 else 2.6+((q.scan+i)%4)*1.1
+  local r=if aroundPlayer then 3.95 elseif wide then 9+((q.scan+i)%3)*2 else 2.6+((q.scan+i)%4)*1.1
+  local limit=if aroundPlayer then 18 elseif wide then 14 else 7
   local x,y=cx+r*math.sin(angle),cy+r*math.cos(angle)
-  if call("PATH::GET_SAFE_COORD_FOR_PED","v3,b,buf,i32->b",x,y,cz,true,slot,0)~=true then continue end
-  local u,v,w=buffer.readf32(slot,0),buffer.readf32(slot,4),buffer.readf32(slot,8)
-  if not num(u) or not num(v) or not num(w) or math.abs(w-cz)>1.6 then continue end
-  local a,b,z=call("PATH::_FIND_CLOSEST_NAVMESH_POINT","v3,f32,i32->v3",u,v,w,1,0)
-  if not num(a) or not num(b) or not num(z) or (a==0 and b==0 and z==0)
-   or (a-u)^2+(b-v)^2>.65^2 or math.abs(z-w)>.4 or math.abs(z-cz)>1.6 then continue end
-  local away=(a-mx)^2+(b-my)^2
-  local radius=(a-p.x)^2+(b-p.y)^2
-  if away<3.2^2 or radius>(if aroundPlayer then 18^2 else 7^2) then continue end
-  if aroundPlayer and away+(z+.2-mz)^2>=4.75^2 then continue end
-  if call("INTERIOR::GET_INTERIOR_AT_COORDS","v3->i32",a,b,z+.85)~=room
-   or call("PATH::IS_POINT_ON_ROAD","v3->b",a,b,z)~=false
-   or call("MISC::IS_POSITION_OCCUPIED","v3,f32,b,b,b,b,b,h,b->b",a,b,z+1,1.7,false,true,true,false,false,q.me,false)~=false
-   or not hidden(a,b,z) then continue end
-  local water=buffer.create(4)
-  local wet=call("WATER::GET_WATER_HEIGHT_NO_WAVES","v3,buf->b",a,b,z+.5,water)
-  if wet~=false and not (wet==true and buffer.readf32(water,0)<z-.1) then continue end
-  return a,b,z+.2,math.atan2(a-p.x,p.y-b),math.floor(math.sqrt(radius)+.5)
+  local a,b,z,heading,radius,mode=probe(p,q.me,mx,my,mz,room,aroundPlayer,cx,cy,cz,x,y,i==0 or (i==3 and q.scan%2==0),limit,slot)
+  if a then
+   q.target={x=a,y=b,z=z}
+   log(c,"pin verified / "..mode.." / "..radius.." m from pin / scan "..q.scan)
+   return a,b,z,heading,radius
+  end
+  rejected[b]=(rejected[b] or 0)+1
+ end
+ if q.scan<=2 or q.scan==4 or q.scan%15==0 then
+  local rows={}
+  for reason,hits in pairs(rejected) do table.insert(rows,reason.."="..hits) end
+  table.sort(rows)
+  log(c,"pin search / "..(if aroundPlayer then "local" else "venue").." / "..math.ceil(math.sqrt(distance)).." m / scan "..q.scan.." / "..table.concat(rows,", "))
  end
 end
 local function permitted(a,c,me,h)
@@ -506,7 +569,9 @@ function Arrival.waitAtPin(a,c,me,h,dt,ref)
  local x,y,z=coords(h)
  if not x then return false end
  q.wait-=math.clamp(dt,0,.6)
- local near=(x-p.x)^2+(y-p.y)^2<=7.5^2 and math.abs(z-p.z)<=2
+ local target=q.target
+ local near=((x-p.x)^2+(y-p.y)^2<=7.5^2 and math.abs(z-p.z)<=2)
+  or (target~=nil and (x-target.x)^2+(y-target.y)^2<2^2 and math.abs(z-target.z)<=1.5 and (x-p.x)^2+(y-p.y)^2<=18^2)
  if q.wait>0 then return near end
  q.wait=3
  if not near then
