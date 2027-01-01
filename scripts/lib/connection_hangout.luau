@@ -171,17 +171,44 @@ local function left(j,d)
  return (known or not j.token) and v==nil and d.safe("PED::IS_PED_ON_FOOT","h->b",j.h)==true
   and d.safe("PED::IS_PED_GETTING_INTO_A_VEHICLE","h->b",j.h)==false
 end
--- Never infer that a successful task call means somebody is in or out.
-local function leave(j,d)
+-- Keep the terminal request bound to the original outing, even after
+-- detaching the native group removes its identity snapshot.
+local function sameRelease(j,q)
+ return q==j.endingRide and q.me==j.me and q.h==j.h and q.id==j.id and q.token==j.token
+  and q.proxy==j.proxy and q.car==j.ride and q.model==j.model and q.outfit==j.outfit
+end
+local function exitSeat(j,d)
  local v=j.ride
  if not v or j.meetingOnly or j.t<j.nextExit or not d.valid(v) or vehicle(d,j.h)~=v
-    or not seated(d,j.h,v) or not parked(d,v) or not rideSafe(j,d) then return false end
+    or not seated(d,j.h,v) or not parked(d,v) or not rideSafe(j,d) then return nil end
  local slot=cabin(j,d,v,false,true)
+ if slot==nil or (j.token and (not j.aboard or not driverClear(j,d,v,j.releaseAge~=nil)
+   or not parked(d,v))) then return nil end
+ return slot
+end
+-- Manual End is terminal. A grouped passenger can be ordered back into
+-- the driver's car by native follow AI between two exit observations.
+local function leave(j,d)
+ local q,v=j.endingRide,j.ride
+ if q and (q.sent or not sameRelease(j,q)) then return false end
+ local slot=exitSeat(j,d)
  if slot==nil then return false end
- if j.token then
-  if not j.aboard or not driverClear(j,d,v,j.releaseAge~=nil) or not parked(d,v) then return false end
-  if d.trace then d.trace("ride",j.id.." passenger exit while stopped, seat="..slot) end
+ if q then
+  if not sameRelease(j,q) or j.seat~=slot then return false end
+  if j.formation then
+   if not d.partner or not d.partner.detach or not d.partner.detach(j,d,"end ride")
+     or j.formation or not sameRelease(j,q) then return false end
+   -- Detach may take several native calls or itself start a dismount.
+   if exitSeat(j,d)~=slot or not sameRelease(j,q) then return false end
+  end
+  if j.formation or not available(j,d) or d.safe("PED::IS_PED_GETTING_INTO_A_VEHICLE","h->b",j.h)~=false
+    or d.safe("PED::GET_VEHICLE_PED_IS_ENTERING","h,b->h",j.h,false)~=NONE
+    or not parked(d,v) then return false end
+  -- A void native may already have dispatched when its wrapper reports
+  -- failure. Spend this request once, then only observe the passenger.
+  q.sent=true;j.parkedRelease=0
  end
+ if j.token and d.trace then d.trace("ride",j.id.." passenger exit while stopped, seat="..slot) end
  j.aboard=true;j.seat=slot;j.nextExit=j.t+4
  return task(j,d,"TASK::TASK_LEAVE_VEHICLE","h,h,i32,h,u64,i32->",v,0,NONE,0,0)
 end
@@ -203,6 +230,10 @@ end
 -- window. Only the original verified passenger may be asked to step out.
 function Hangout.release(j,d,dt)
  if not j or j.ended or not j.ride or j.meetingOnly or not d or d.blocked or j.me~=d.me then return true end
+ j.endingRide=j.endingRide or {id=j.id,token=j.token,me=j.me,h=j.h,proxy=j.proxy,
+  car=j.ride,model=j.model,outfit=j.outfit}
+ local q=j.endingRide
+ if not sameRelease(j,q) then return true end
  if d.paused or d.suspended then j.parkedRelease=0;j.stoppedFor=0;return false end
  dt=if number(dt) then math.min(dt,1) else 0
  local function wait()
@@ -215,7 +246,10 @@ function Hangout.release(j,d,dt)
  -- timing that stop, but never act on the passenger without authority.
  if parked(d,j.ride) then
   j.parkedRelease=(j.parkedRelease or 0)+dt
-  if j.parkedRelease>=60 then j.parkedTimeout=true;return true end
+  if j.parkedRelease>=(if q.sent then 12 else 60) then
+   if q.sent and d.trace then d.trace("ride",j.id.." passenger exit unconfirmed / no retry") end
+   j.parkedTimeout=true;return true
+  end
  else j.parkedRelease=0 end
  if not owned then return wait() end
  j.releaseAge=(j.releaseAge or 0)+dt
@@ -225,8 +259,10 @@ function Hangout.release(j,d,dt)
  if v and v~=j.ride then return true end
  if not v or not seated(d,j.h,v) then
   wait()
-  return left(j,d) and (j.aboard or j.releaseAge>18)
+  return left(j,d) and (not j.token or d.safe("PED::GET_VEHICLE_PED_IS_ENTERING","h,b->h",j.h,false)==NONE)
+   and (j.aboard or j.releaseAge>18)
  end
+ if q.sent then return false end
  if not canDirect(j,d) or not parked(d,v) or not driverClear(j,d,v,true) then return wait() end
  local slot=cabin(j,d,v,false,true)
  if slot==nil then return wait() end
@@ -465,6 +501,7 @@ local function board(j,d,v,r)
 end
 function Hangout.tick(j,dt,d)
  if not j or j.ended then return "cancelled",j and j.reason or "Hangout unavailable." end
+ if j.endingRide then return end
  if not d or d.me~=j.me or d.blocked then return close(j,"Hangout interrupted.") end
  if d.paused then pauseCheck(j,d);setPhase(j,"suspended");return end
  if not same(j,d) then return close(j,"That contact is no longer available.") end

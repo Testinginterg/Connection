@@ -1,4 +1,4 @@
-"""Run isolated 2.9.16 regression cases against the extracted public scripts."""
+"""Run isolated 2.9.17 regression cases against the extracted public scripts."""
 from pathlib import Path
 import argparse
 import subprocess
@@ -69,7 +69,10 @@ def cases():
     yield "wardrobe", "local coroutine=nil\n" + module("A", lib("appearance")) + read("wardrobe.luau")
     yield "attraction", modules + module("B", lib("bonds")) + read("attraction.luau")
     trial = section(main, "companion.trial=(function()", "local function snapshot()")
-    yield "developer", modules + module("B", lib("bonds")) + read("dev_test.luau").replace("-- TRIAL", trial).replace("-- SAVE", save)
+    bridge = section(main, "local function cancelInvite()", "local backend=")
+    bridge += section(main, 'vise.events.on("connection.ostim.result"', "function gestures.check(")
+    bridge += section(main, "local function stepInvite(", "-- No transcripts or unavailable topics.")
+    yield "developer", modules + module("B", lib("bonds")) + read("dev_test.luau").replace("-- BRIDGE", bridge).replace("-- TRIAL", trial).replace("-- SAVE", save)
     yield "recovery", modules + helpers + read("save_fail.luau").replace("-- SAVE", save)
 
 
@@ -84,10 +87,11 @@ def main():
             path.write_bytes(code.encode())
             subprocess.run([args.luau, path], check=True, timeout=90)
     app = ROOT / "phone_kit/apps/connection/app.js"
+    subprocess.run([args.node, HERE / "private_ui.cjs", app], check=True, timeout=30)
     subprocess.run([args.node, HERE / "private_test.cjs", app], check=True, timeout=30)
     subprocess.run([args.node, HERE / "settings_test.cjs", app], check=True, timeout=30)
     subprocess.run([args.node, HERE / "startup_test.cjs", app], check=True, timeout=30)
-    print("PASS Connection 2.9.16 offline regressions")
+    print("PASS Connection 2.9.17 offline regressions")
 
 
 if __name__ == "__main__":

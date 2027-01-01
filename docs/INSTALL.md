@@ -1,4 +1,4 @@
-# Install and use Connection 2.9.16
+# Install and use Connection 2.9.17
 
 Connection adds street conversations, phone messages and outings in GTA VI free roam. Its phone app is called **Plenty of Flakes**. Play as **Jason** to use the 70 relationship topics and follow-up texts about shared moments.
 
@@ -28,6 +28,8 @@ Install external dependencies separately, following each project's instructions.
 
 Street small talk uses the game’s ambient speech. The separate model-specific voice catalog starts empty. A speech score is insufficient to verify that a particular NPC can play a line.
 
+The optional [OStim speed patch and INI setting](2.9.17.md#optional-ostim-playback-speed) let a compatible provider slow or speed up clips.
+
 ## Install or update
 
 **Before upgrading**, keep a copy of your save. The [2.9.11 save notes](2.9.11.md#saves-and-rollback) explain when a large save needs the new reader and how to roll back.
@@ -44,7 +46,7 @@ Street small talk uses the game’s ambient speech. The separate model-specific 
    | Outfit, preferences and milestones | `scripts/lib/connection_appearance.luau`, `scripts/lib/connection_bonds.luau`, `scripts/lib/connection_progress.luau` |
    | Phone app | `scripts/phone_kit/apps/connection/app.json`, with `app.js`, `index.html` and the app assets alongside it |
 
-4. Keep only one active copy of the main script. Start the game and enter free roam as Jason. The `[Connection] v2.9.16 ready.` line in `vise.log` marks script startup. Saved relationships load on the following ticks.
+4. Keep only one active copy of the main script. Start the game and enter free roam as Jason. The `[Connection] v2.9.17 ready.` line in `vise.log` marks script startup. Saved relationships load on the following ticks.
 5. Open **Plenty of Flakes**. Check **Chats** for an existing contact or **Discover** on a new save. If the app says **Waiting for Connection…**, let the initial read finish. See [the startup log guide](2.9.15.md#check-the-startup-log) if no data arrives.
 
 ### Optional portrait setup on Windows
@@ -101,7 +103,8 @@ Go to **Chats → contact → Profile**. **Style fit** measures how well the out
 2. Open **Plenty of Flakes → Settings → Developer mode → Turn on developer mode**. Choose **Test contacts** to jump to Chats. If you see **Find a test contact**, walk past civilians and like an eligible profile in Discover.
 3. Choose a temporary contact and open **Plans**. Try **Plan hangout**, **Plan a drive** or **Ask out**. Test plans request a meetup now, preferably on a safe sidewalk near Jason. Check the pin and wait for the companion to arrive.
 4. Meet on foot. Try the [companion controls](#companion-controls), including standing or walking hand in hand. Animation and dance providers, valid surroundings and agreement still matter. See [Optional features](#optional-features).
-5. End the outing, wait for cleanup, then choose **Turn off developer mode** in Settings. Switching characters or reloading Connection also ends testing.
+5. During a test date or hangout, stop within 2.5 metres on level ground. Open **Plans → Test invitations → Private invitation**. Close the phone within 20 seconds after acceptance. See [requirements and diagnostics](2.9.17.md#test-a-private-invitation).
+6. End the outing, wait for cleanup, then choose **Turn off developer mode** in Settings. Switching characters or reloading Connection also ends testing.
 
 Test contacts start at 100% with a completed date and their preferences revealed. They have separate message histories. Connection keeps test changes to relationships, messages, memories and style tags out of the regular save and suppresses forwarding to the native phone and Perpetuity. Contact deletion and saved home edits are unavailable during testing. Actions still take place in the game world, so turning testing off cannot undo a physical item transfer or restore a vehicle’s position.
 

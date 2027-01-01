@@ -369,3 +369,92 @@ for _,mode in ipairs({"wait","vehicle","entering","boarding","threat","combat","
  if mode=="combat" or mode=="foreign" or mode=="boundary" then assert(j.ended,mode) end
 end
 print("PASS on-foot regroup, standing invites, progress timeout, shared movement and safety gates")
+
+-- The native follower AI can bring a passenger back while the driver
+-- remains in the seat. Model the seat independently of task dispatch.
+do
+ local function hold(j,d,n)
+  for _=1,n do assert(not H.release(j,d,.25),"release finished early") end
+ end
+ for _,mode in ipairs({"date","hangout","drive","reject","error","no group"}) do
+  local w,j,d,t=settle()
+  if mode=="date" then j.date={};j.kind="hangout" end
+  if mode=="hangout" then j.kind="hangout" end
+  if mode=="no group" then
+   w.speed=0;assert(C.detach(j,d,"fixture"))
+   w.speed=8;w.calls.REMOVE_PED_FROM_GROUP=nil
+  end
+  local joins,entries=w.calls.SET_PED_AS_GROUP_MEMBER,w.calls.TASK_ENTER_VEHICLE
+  local task=d.task
+  d.task=function(name,sig,h,v,...)
+   if name=="TASK::TASK_LEAVE_VEHICLE" then
+    if h~=N or v~=V or w.speed>0 or w.group~=Z or j.formation or w.slot~=0 then w.badExit=true end
+    task(name,sig,h,v,...)
+    if mode=="error" then error("host threw after dispatch") end
+    return mode~="reject"
+   end
+   return task(name,sig,h,v,...)
+  end
+  hold(j,d,40)
+  w.speed=0;hold(j,d,3)
+  zero(w,"TASK_LEAVE_VEHICLE");zero(w,"REMOVE_PED_FROM_GROUP")
+  hold(j,d,1)
+  assert(not w.badExit and w.calls.TASK_LEAVE_VEHICLE==1 and not w.guard and w.group==Z,mode)
+  if mode=="no group" then zero(w,"REMOVE_PED_FROM_GROUP")
+  else assert(w.calls.REMOVE_PED_FROM_GROUP==1) end
+  hold(j,d,36) -- more than two former retry intervals
+  assert(w.calls.TASK_LEAVE_VEHICLE==1,mode)
+  if mode=="reject" or mode=="error" then
+   hold(j,d,11);assert(H.release(j,d,.25) and j.parkedTimeout)
+  else
+   w.vNpc=Z;w.slot=-2;w.aim=V
+   hold(j,d,2) -- an entry target is not a confirmed dismount
+   w.aim=Z;w.slot=0;w.vNpc=V;hold(j,d,4)
+   w.slot=-2;w.vNpc=Z;assert(H.release(j,d,.25))
+  end
+  t(24)
+  assert(w.calls.TASK_LEAVE_VEHICLE==1 and w.calls.TASK_ENTER_VEHICLE==entries
+   and w.calls.SET_PED_AS_GROUP_MEMBER==joins and not j.formation,mode)
+ end
+ -- The group mutation can itself unseat the passenger or be delayed.
+ for _,change in ipairs({"rolling","unseated","seat","foreign","delay","stale","uncertain"}) do
+  local w,j,d=settle()
+  local task=d.task
+  d.task=function(name,...)
+   local ok=task(name,...)
+   if name=="PED::REMOVE_PED_FROM_GROUP" then
+    if change=="rolling" then w.speed=5
+    elseif change=="unseated" then w.vNpc=Z;w.slot=-2
+    elseif change=="seat" then w.slot=1
+    elseif change=="foreign" then w.group=X
+    elseif change=="delay" then w.group=G
+    elseif change=="stale" then j.token="replacement"
+    else w.unknown.GET_PED_IN_VEHICLE_SEAT=true end
+   end
+   return ok
+  end
+  w.speed=0;hold(j,d,4)
+  zero(w,"TASK_LEAVE_VEHICLE")
+  if change=="delay" then
+   w.group=Z;hold(j,d,5)
+   assert(w.calls.TASK_LEAVE_VEHICLE==1 and w.calls.REMOVE_PED_FROM_GROUP==1)
+  elseif change=="rolling" or change=="uncertain" then
+   hold(j,d,12);zero(w,"TASK_LEAVE_VEHICLE")
+  elseif change~="seat" then
+   assert(H.release(j,d,.25),change)
+  end
+ end
+ -- A native climb started before End may finish late. It must not start
+ -- a second boarding task or cause an exit while the vehicle is moving.
+ do
+  local w,j,d,t=fixture()
+  t(16)
+  assert(not j.aboard and j.ride and w.calls.TASK_ENTER_VEHICLE==1)
+  w.aim=V;hold(j,d,60)
+  w.aim=Z;w.slot=0;w.vNpc=V;w.speed=8;hold(j,d,12)
+  zero(w,"TASK_LEAVE_VEHICLE");zero(w,"REMOVE_PED_FROM_GROUP")
+  w.speed=0;hold(j,d,4)
+  assert(w.calls.TASK_LEAVE_VEHICLE==1 and w.calls.TASK_ENTER_VEHICLE==1 and w.group==Z)
+ end
+ print("PASS parked manual End, release before exit, no reboard, stale seat, late boarding and one-shot dispatch")
+end

@@ -440,6 +440,7 @@ local function endActivity(reason)
  companion.touch.reset()
  if not activity then return end
  local j=activity
+ if pendingInvite and pendingInvite.trialJob==j then cancelInvite();vise.log("[Connection] private cancelled / outing ended") end
  if pendingInvite and pendingInvite.handJob==j then companion.endHand(pendingInvite,false,"Outing ended.") end
  activity=nil;activityTimer=0
  Beacon.clear(companion.marker)
@@ -2122,6 +2123,57 @@ companion.trial=(function()
  end
  return T
 end)()
+-- The phone gets a session token only for its own eligible test companion.
+-- Re-read the actor and the safety gates on dispatch and again at phone close.
+function companion.testInvitation(c,h,j)
+ if not state._trial or not j or j~=activity or j.ended or j.meetingOnly or not j.token
+   or not c or j.id~=c.id or j.h~=h or (not j.date and j.kind~="hangout") then
+  return nil,"Meet your test contact on a date or hangout."
+ end
+ if releaseRide or companion.cleanupJob or dateEnv.busy() or (j.date and j.date.work) then
+  return nil,"Finish the current activity first."
+ end
+ if not companion.handSafe(j) or not dateEnv.ready(j) then return nil,"Stop together on foot with both hands free." end
+ if not dateEnv.pair(j) then return nil,"Stand within 2.5 m on level ground with a compatible partner." end
+ return j.token
+end
+function companion.askPrivate(args,special)
+ local function reject(why)
+  status=why
+  vise.log("[Connection] private blocked / "..why)
+ end
+ local me=player()
+ local c=Core.get(state,args[1])
+ local h=c and liveFor(c.id,me)
+ local j=activity
+ local trialJob
+ if args[2]~=nil or (state._trial and j) then
+  local session,why=companion.testInvitation(c,h,j)
+  if not session or session~=args[2] then return reject(why or "That outing changed.") end
+  trialJob=j
+ elseif j and j.date then return reject("End the date before a private invitation.") end
+ if not c or not h or pendingInvite or releaseRide or companion.cleanupJob then
+  return reject("Meet in person after completing a date.")
+ end
+ local alias,label
+ if special then
+  alias,label=companion.bonds.unlocked(c)
+  local pair={me=me,h=h,phase="together"}
+  if not alias or (j and not trialJob) or not dateEnv.pairReady(pair) or not dateEnv.pair(pair) then
+   return reject("Discover the preference, reach 100 and stand together on level ground.")
+  end
+ end
+ Selfie.cancel(selfie)
+ local accepted,msg=Core.invite(state,c.id,companion.trial.dateRoll(),label,gameMinute)
+ dirty=true
+ if not accepted then return reject(msg) end
+ status=msg
+ pendingInvite={id=c.id,h=h,me=me,by=diagnosticsClock+20,next=0,
+  trialJob=trialJob,session=args[2],person=c,proxy=trialJob and trialJob.proxy,world=state,
+  packet={key=token(),player=hexHandle(me),partner=hexHandle(h),agreed=true,animation=alias}}
+ if alias then pendingInvite.special={me=me,h=h,phase="together"} end
+ vise.log("[Connection] private accepted / "..(if trialJob then "test outing" else "nearby").." / waiting for phone close")
+end
 local function snapshot()
  local me=player()
  local contacts=Core.list(state)
@@ -2247,6 +2299,9 @@ local function handle(fn,args,inPerson)
   if companion.wants(c) and not companion.represents(c,h) then h=nil end
   local dist=if h then distance(me,h) else math.huge
   result.nearby=dist<5
+  if state._trial and activity and activity.id==c.id then
+   result.testInviteToken,result.testInviteHint=companion.testInvitation(c,h,activity)
+  end
   result.danceActive=dance.job~=nil or pendingDance~=nil
   local view=Core.textView(state,c,gameMinute,true)
   for k,v in pairs(view) do result[k]=v end
@@ -2295,7 +2350,7 @@ local function handle(fn,args,inPerson)
   result.typing=first~=nil and first.due-state.clock<=3
   return result
  end
- if activity and activity.date and activity.date.work and table.find({"connection.dance","connection.invite","connection.selfie","connection.regroup"},fn) then
+ if activity and activity.date and activity.date.work and table.find({"connection.dance","connection.invite","connection.special","connection.selfie","connection.regroup"},fn) then
   status="Finish the date activity first.";return snapshot()
  end
  local special=fn=="connection.special"
@@ -2456,27 +2511,7 @@ local function handle(fn,args,inPerson)
  if fn=="connection.selfie" then
   local c=Core.get(state,args[1]);if Core.can(c,"selfie") and liveFor(c.id,player()) then poseKey=token();Selfie.arm(selfie,c.id);status="Open the native phone camera, switch to selfie mode, then press L3 for partner pose." else status="Selfies unlock at 30 points and require a nearby contact." end
  end
- if fn=="connection.invite" then
-  if activity and activity.date then status="End the date before a private invitation.";return snapshot() end
-  Selfie.cancel(selfie)
-  local c=Core.get(state,args[1]);local h=c and liveFor(c.id,player())
-  if c and h and not pendingInvite then
-   local alias,label
-   if special then
-    alias,label=companion.bonds.unlocked(c)
-    local pair={me=player(),h=h,phase="together"}
-    if not alias or activity or releaseRide or not dateEnv.pairReady(pair) or not dateEnv.pair(pair) then
-     status="Discover the preference, reach 100 and stand together on level ground.";return snapshot()
-    end
-   end
-   local accepted,msg=Core.invite(state,c.id,math.random,label,gameMinute);status=msg;dirty=true;if accepted then
-    local me=player()
-    pendingInvite={id=c.id,h=h,me=me,by=diagnosticsClock+20,next=0,
-     packet={key=token(),player=hexHandle(me),partner=hexHandle(h),agreed=true,animation=alias}}
-    if alias then pendingInvite.special={me=me,h=h,phase="together"} end
-   end
-  else status="Complete a date, reach 70 points and meet in person first." end
- end
+ if fn=="connection.invite" then companion.askPrivate(args,special) end
  if fn=="connection.backend" then vise.events.emit("connection.ostim.status",{});status="Checking OStimGTA..." end
  return snapshot()
 end
@@ -2550,10 +2585,13 @@ vise.events.on("connection.ostim.result",function(e)
   return
  end
  local q=pendingInvite
- if not q or q.packet.key~=e.key then return end
+ if not q or not q.sent or q.packet.key~=e.key then return end
  if q.handJob then companion.handResult(q,e);return end
  backend=e.message;status=e.message
- if q.dateTask and not q.sent then return end
+ if not q.dateTask and q.lastState~=e.state then
+  q.lastState=e.state
+  vise.log("[Connection] private provider / "..tostring(e.state)..(if e.state=="failed" then " / "..e.message:sub(1,120) else ""))
+ end
  if e.state=="active" then q.active=true;q.startedAt=q.startedAt or diagnosticsClock
  elseif e.state=="failed" or e.state=="ended" or e.state=="cancelled" then
   pendingInvite=nil
@@ -2571,11 +2609,30 @@ end)
 local function stepInvite(me,blocked,phone)
  local q=pendingInvite;if not q then return false end
  if q.handJob then return companion.stepHand(q,me,blocked,phone) end
+ local function stopPrivate(why)
+  cancelInvite()
+  vise.log("[Connection] private cancelled / "..why)
+  notify(why)
+  return false
+ end
+ local trialJob=q.trialJob
+ if trialJob then
+  local j=trialJob
+  if not state._trial or state~=q.world or activity~=j or j.ended or j.token~=q.session
+    or j.proxy~=q.proxy or j.me~=me or j.me~=q.me or j.h~=q.h or j.id~=q.id
+    or Core.get(state,q.id)~=q.person or handles[q.h]~=q.id or (j.date and j.date.work) then
+   return stopPrivate("Your outing changed.")
+  end
+  if not q.active and not q.sent and not phone and
+    (not companion.handSafe(j) or not dateEnv.ready(j) or not dateEnv.pair(j)) then
+   return stopPrivate("Stop close together on level ground.")
+  end
+ end
  if q.special and not q.active and (not phone or q.sent) then
   local c=Core.get(state,q.id)
-  if blocked or activity or not c or q.packet.animation~=companion.bonds.unlocked(c)
+  if blocked or (activity and not trialJob) or not c or q.packet.animation~=companion.bonds.unlocked(c)
     or (c.dates or 0)<1 or not dateEnv.pairReady(q.special) or not dateEnv.pair(q.special) then
-   cancelInvite();status="Invitation cancelled.";return false
+   return stopPrivate("The requested pairing is unavailable.")
   end
  end
  if q.dateTask then
@@ -2587,16 +2644,29 @@ local function stepInvite(me,blocked,phone)
   end
  end
  if not q.active and (blocked or (q.sent and phone) or q.me~=me or diagnosticsClock>=q.by or liveFor(q.id,me)~=q.h or handles[q.h]~=q.id) then
-  cancelInvite();status="Invitation cancelled.";return false
+  if q.dateTask then cancelInvite();dateEnv.finish(q.dateTask,false,"Animation cancelled.");return false end
+  if diagnosticsClock>=q.by then
+   return stopPrivate(if q.sent then "OStim did not start in time." else "Close the phone within 20 seconds.")
+  end
+  return stopPrivate("The invitation was interrupted.")
  end
+ local event
  if not q.sent then
   if phone then return true end
   q.sent=true;q.next=diagnosticsClock+0.25;q.by=diagnosticsClock+15
   status="Checking with OStimGTA..."
-  vise.events.emit("connection.ostim.request",q.packet)
+  event="connection.ostim.request"
+  if not q.dateTask then vise.log("[Connection] private request sent") end
  elseif diagnosticsClock>=q.next then
   q.next=diagnosticsClock+0.25
-  vise.events.emit("connection.ostim.pump",q.packet)
+  event="connection.ostim.pump"
+ end
+ if event then
+  local ok,n=pcall(vise.events.emit,event,q.packet)
+  if pendingInvite==q and (not ok or n==false or n==0) then
+   if q.dateTask then cancelInvite();dateEnv.finish(q.dateTask,false,"OStim bridge unavailable.");return false end
+   return stopPrivate("OStim bridge unavailable.")
+  end
  end
  return true
 end
@@ -3464,4 +3534,4 @@ vise.on_unload(function(reason)
  Beacon.clear(beacon);Gestures.cancel(gestures);endActivity("unload");Arrival.cancel(arrivals);companion.unproject();save();cancelInvite();Dance.cancel(dance)
  if reason~="shutdown" then hidePrompt();closeGroup();pcall(Phone.reset,phoneLink) end
 end)
-vise.log("[Connection] v2.9.16 ready. Paired walk, handover and companion recovery. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")
+vise.log("[Connection] v2.9.17 ready. Single passenger exit and developer invitations. Paired walk, handover and companion recovery. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")

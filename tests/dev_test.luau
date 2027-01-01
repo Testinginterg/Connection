@@ -34,6 +34,12 @@ local selfie,arrivals={},{}
 local activity,releaseRide,pendingInvite,meetJob,group,portraits,voice,speechScore,safe,pos,beacon
 local handles,live,candidate,greet,discovery,speechTarget,speechUntil,openContact,openUntil,nextMessages,nextSync,nextPoll,nextStyle
 -- SAVE
+local status,backend
+local function player()return "player"end
+local who="guest"
+local function liveFor(id,me) if me==player() and handles[who]==id then return who end end
+local function hexHandle(h)return h end
+local Selfie={cancel=noop}
 -- TRIAL
 local t=companion.trial
 local function switch(enable)
@@ -80,6 +86,87 @@ assert(state.contacts[1]~=state.contacts[2])
 assert(state.garments~=real.garments and state.garments["aabbccdd"]=="sporty")
 assert(Core.score(c)==100 and Core.can(c,"selfie") and Core.can(c,"hangout") and Core.can(c,"ask"))
 assert(B.unlocked(c) and Core.public(c).canInvite)
+-- Run the coordinator against the isolated roster and a synchronous mock bridge.
+do
+ local function notify(msg) status=msg end
+ local ready=true
+ local function gate() return ready end
+ companion.handSafe=gate
+ dateEnv.pairReady=gate;dateEnv.pair=gate;dateEnv.ready=gate
+ dateEnv.busy=function()return pendingInvite~=nil end
+ handles={[who]=c.id}
+ local listener,requests,pumps=1,0,0
+ local result
+ vise.events={on=function(event,fn)
+  if event=="connection.ostim.result" then result=fn end
+ end,emit=function(event,p)
+  if event=="connection.ostim.request" then
+   assert(p.agreed and p.player==player() and p.partner==who)
+   requests+=1
+  elseif event=="connection.ostim.pump" then pumps+=1 end
+  return listener
+ end}
+ -- BRIDGE
+ local function reset(date)
+  activity={id=c.id,me=player(),h=who,token=token(),kind="hangout",phase="together",proxy={}}
+  if date then activity.date={} end
+  state.clock+=5;diagnosticsClock+=5;c.messages={};c.texting=nil;c.lastPrivateInvite=nil
+  return {c.id,activity.token}
+ end
+ local function send(a,special)
+  assert(companion.testInvitation(c,who,activity)==a[2])
+  companion.askPrivate(a,special)
+  local q=assert(pendingInvite,status)
+  assert(q.trialJob==activity and q.session==a[2] and q.agreed==nil)
+  assert(q.packet.animation==(if special then B.unlocked(c) else nil))
+  return q
+ end
+ for _,special in ipairs({false,true}) do
+  local a=reset(special)
+  companion.askPrivate({c.id,"old"},special);assert(not pendingInvite)
+  companion.askPrivate({c.id},special);assert(not pendingInvite)
+  ready=false;companion.askPrivate(a,special);assert(not pendingInvite);ready=true
+  local q=send(a,special)
+  local count=requests
+  result({key=q.packet.key,state="active",message="premature"})
+  assert(not q.active and stepInvite(player(),false,true) and requests==count)
+  assert(stepInvite(player(),false,false) and requests==count+1)
+  result({key="stale",state="failed",message="stale"});assert(pendingInvite==q)
+  result({key=q.packet.key,state="active",message="playing"});assert(q.active)
+  diagnosticsClock+=1
+  assert(stepInvite(player(),false,false) and requests==count+1)
+  result({key=q.packet.key,state="ended",message="ended"});assert(not pendingInvite)
+ end
+ assert(pumps==2)
+ for _,why in ipairs({"ended","changed","actor","unsafe","late","missing","failure","timeout"}) do
+  local a=reset(true)
+  local q=send(a,false)
+  if why=="ended" then activity=nil
+  elseif why=="changed" then activity.token="next"
+  elseif why=="actor" then handles[who]=nil
+  elseif why=="unsafe" then ready=false
+  elseif why=="late" then diagnosticsClock+=21
+  elseif why=="missing" then listener=0
+  elseif why=="failure" then
+   assert(stepInvite(player(),false,false))
+   result({key=q.packet.key,state="failed",message="provider failed"})
+  else assert(stepInvite(player(),false,false));diagnosticsClock+=16 end
+  assert(not stepInvite(player(),false,false) and not pendingInvite,why)
+  ready=true;listener=1;handles[who]=c.id
+ end
+ local a=reset(true)
+ activity.date.work={}
+ companion.askPrivate(a,false);assert(not pendingInvite)
+ activity.date.work=nil
+ local originalTrial=state._trial
+ state._trial=nil
+ assert(t.dateRoll()==math.random)
+ companion.askPrivate(a,false);assert(not pendingInvite)
+ state._trial=originalTrial
+ activity=nil
+ print("PASS developer private invitation, phone close, stale outing, actor checks, missing bridge, failure, expiry and completion")
+end
+
 assert(t.incoming(c.id,"Test") and smss==0)
 local initial=Core.textView(state,c,gameMinute,true).dialogue
 assert(initial and initial.topics[1] and #initial.topics[1].id<=96)

@@ -363,6 +363,8 @@ function P.detach(j,d,why)
   if fresh~=kind then return defer("membership changed before release") end
  end
  if kind=="ours" and j.formation==a then
+  -- Restoring the guard can span a change of speed during a manual End.
+  if j.endingRide and not safeStop(d,a) then return defer("vehicle moving before release") end
   a.pending=nil;a.removing=true
   d.task("PED::REMOVE_PED_FROM_GROUP","h->",a.h)
   local released=d.safe("PED::GET_PED_GROUP_INDEX","h->h",a.h)
