@@ -1,24 +1,32 @@
 # Connection
 
-**2.9.13 · GTA VI single-player · VISE Luau**
+**2.9.14 · GTA VI single-player · VISE Luau**
 
 Meet someone in free roam, exchange numbers or swipe through **Plenty of Flakes**. Take a walk together, offer them a drink and see what they text you about later. The phone and street menus share the same contact and relationship history.
 
 [Download the project ZIP](https://github.com/Testinginterg/Connection/archive/refs/heads/main.zip) · [Install or update](docs/INSTALL.md) · [Controls](docs/INSTALL.md#companion-controls) · [Write a conversation](docs/CONVERSATIONS.md) · [Writers’ references](docs/Connection-Dialogue-References.md)
 
-## Faster texting and first impressions
+## What your outfit changes
+
+Open **Settings → Current outfit** to see how Jason’s clothes mix **Casual**, **Sporty**, **Smart** and **Street**. Choose **Review items** to check a garment or correct its style. Connection recognizes 12,412 clothing and accessory identifiers across 64 categories.
+
+Open **Chats → contact → Profile** to see **Attraction**. A contact’s preferences, Jason’s current stats and his outfit affect how much you earn. At **1.20×**, five qualifying points become six. Changing clothes leaves previous points and first impressions intact.
+
+Want to try an outing without building up a new relationship? Turn on [Developer mode](docs/INSTALL.md#developer-mode) in **Settings** and choose **Test contacts**. Temporary contacts start at 100%. Open **Plans** to arrange a hangout or date. Turn the mode off to return to your saved contacts.
+
+[Read the 2.9.14 changes](docs/2.9.14.md) or [run the offline checks](docs/2.9.14.md#offline-tests). Back up your save before updating. If you use an older build, review the [2.9.11 save and rollback notes](docs/2.9.11.md#saves-and-rollback).
+
+## Texting and first impressions
 
 Jason can text without an hourly limit. A one-second pause catches double taps. A lively exchange can bring a quicker reply, while a tense moment or a late night can slow things down. In a branching story, wait for the contact’s next line before choosing an answer.
 
 Open **Chats → contact → Profile** to see a new contact’s **First impression**. Each person starts at 0–3% based on their preferences and the available information about Jason. Existing relationships keep their progress.
 
-[Read the 2.9.13 changes](docs/2.9.13.md) or [run the offline checks](docs/2.9.13.md#offline-tests). Back up your save before updating. If you use an older build, review the [2.9.11 save and rollback notes](docs/2.9.11.md#saves-and-rollback).
-
 ## First outing
 
 1. Install [VISE](https://github.com/letilav0/VISE) with Luau and native support. Install [Phone Kit](https://github.com/dazacode/phone-kit) for the app. Scheduled meetups need NPC Director, World Nav and tracked actor support. Check the [dependency list](docs/INSTALL.md#what-you-need).
 2. Close the game, back up your Connection files and save, then merge the entire `scripts` folder into the game folder. Update the script, libraries and phone app together. Keep other mods in place.
-3. Enter free roam as Jason. Look for `[Connection] v2.9.13 ready.` in `vise.log`. Open **Plenty of Flakes → Discover**, or [greet someone twice](docs/INSTALL.md#meet-someone) on foot.
+3. Enter free roam as Jason. Look for `[Connection] v2.9.14 ready.` in `vise.log`. Open **Plenty of Flakes → Discover**, or [greet someone twice](docs/INSTALL.md#meet-someone) on foot.
 4. At 15 relationship points, open **Chats → contact → Plans** and arrange a hangout. After acceptance, set the waypoint. **Waiting at venue** means the contact is there. **Ready to join** means you can start. Close the phone and approach them on foot. See [Make plans](docs/INSTALL.md#make-plans).
 
 ## Try these with your companion
@@ -52,6 +60,7 @@ To read all 26 shared conversations and the 22 rules for referring back to earli
 | 2.9.11 | Fixes 13 issues covering saves, profile capacity, conversation history, companion cleanup and interaction controls. |
 | 2.9.12 | Tries the native paired walk with the current companion and checks both characters’ movement before recording a shared walk. |
 | 2.9.13 | Removes hourly sending limits, adapts replies to the conversation and gives each new contact a personal first impression. |
+| 2.9.14 | Scores mixed outfits, adjusts future relationship gains for each contact and adds temporary test contacts in Settings. |
 
 ## Compatibility and reporting issues
 
@@ -61,4 +70,4 @@ Offline checks can exercise conversation logic and simulated actor states. They 
 
 ## Credits and licensing
 
-Connection’s original code and writing are available under the [MIT license](LICENSE). See [Credits](docs/CREDITS.md) for map data attribution and external projects.
+Connection’s original code and writing are available under the [MIT license](LICENSE). See [Credits](docs/CREDITS.md) for map data and external projects, and [Clothing catalog attribution](docs/wardrobe-license.md) for garment identifiers and wardrobe references.

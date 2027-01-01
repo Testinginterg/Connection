@@ -333,6 +333,8 @@
     if (!active || writing) return;
     if ((fn === 'invite' || fn === 'special') &&
         (selected !== args[0] || profile?.id !== args[0] || privateReason(profile))) return;
+    if ((fn==='developer' || fn==='garment' || fn==='style') && (selected || tab!=='settings' ||
+        section!=='chat' || (fn==='developer' ? args[1]!==state?.contactVersion : args[1]!==state?.outfit?.revision))) return;
     if (fn === 'companion' && (section !== 'plans' || !profile || selected !== args[0] ||
         running()?.token !== args[1] || !validCompanionAction(running(),profile,args[2]))) return;
     if (fn === 'regroup' && (section !== 'plans' || selected !== args[0] || !canRegroup(running(), selected))) return;
@@ -383,6 +385,10 @@
       if (fn === 'startPlan' || (fn === 'activity' && result.activity?.id === selected && result.activity.phase !== 'ended')) section = 'plans';
       else if (['activity', 'cancelPlan', 'ask', 'invite'].includes(fn)) section = 'chat';
       if (mutation || !state || result.status !== state.status) statusOwner = selected;
+      if (state?.developer!==result.developer) {
+        reviewing=false; garment=review=null;
+        celebrated.clear();
+      }
       state = result;
       if (fn === 'backend') {
         // OStim reports asynchronously. Read once without issuing a second check.
@@ -425,6 +431,7 @@
     initial = launching = false;
     ++revision;
     review = null;
+    reviewing=false; garment=null;
     tab = next;
     selected = id;
     profile = null;
@@ -454,6 +461,8 @@
     activity.hidden = browsing || !ongoing;
     if (!activity.hidden) activity.textContent = activityLine(ongoing);
     if (!state) return;
+    const brand = $('.brand');
+    if (brand?.dataset) brand.dataset.testing = state.developer ? 'yes' : 'no';
     status.textContent = (statusOwner === selected && state.status) ||
       (selected ? 'Choose a topic or make plans.' : 'Choose an action.');
     if (selected) {
@@ -857,6 +866,91 @@
     status.textContent = 'Go back to leave the entrance unchanged.';
   }
 
+  const styleNames = ['casual','sporty','smart','street'];
+  let reviewing = false, garment = null;
+  function developerCard() {
+    const enabled = state.developer === true;
+    const box = node('article','card testing');
+    const turn = action(enabled ? 'Turn off developer mode' : 'Turn on developer mode',
+      'developer',[!enabled, state.contactVersion],'wide', !versioned() || !!running());
+    turn.setAttribute('role','switch');
+    turn.setAttribute('aria-checked',String(enabled));
+    box.append(node('h2','','Developer mode'),node('p','muted', running()
+      ? 'Finish your outing before switching modes.'
+      : enabled ? 'Temporary contacts start at 100%. Open Plans for hangouts and dates. Meet in person for animations.'
+      : 'Try outings and animations with temporary contacts. Your real relationships stay saved.'),turn);
+    if (enabled) {
+      const any = list(state.contacts).length > 0;
+      box.append(button(any ? 'Test contacts' : 'Find a test contact',
+        () => navigate(any ? 'contacts' : 'discover'),'wide primary',writing));
+    }
+    main.append(box);
+  }
+  function wardrobeCard(view) {
+    const card = node('article','card wardrobe');
+    card.append(node('h2','','Current outfit'));
+    const items = list(view?.items).filter(x => x && /^[A-F0-9]{8}$/.test(x.hash));
+    const mix = view?.mix;
+    const valid = typeof view?.revision === 'string';
+    if (mix) {
+      const band = node('div','styleBand'), legend = node('div','styleLegend');
+      band.setAttribute('aria-hidden','true');
+      for (const key of styleNames) {
+        const pct = score(mix[key]);
+        const strip = node('i',key);
+        strip.style.width = pct + '%';
+        band.append(strip);
+        const entry = node('div');
+        entry.append(node('i',key),node('span','',title(key)),node('b','',pct + '%'));
+        legend.append(entry);
+      }
+      card.append(band,legend,node('small','',view.known + ' of ' + items.length + ' pieces classified'));
+    } else if (view?.source === 'scanning') {
+      card.append(node('p','muted','Checking what you’re wearing…'));
+    } else {
+      card.append(node('p','muted',items.length ? 'Choose a style for each unclassified piece below.'
+        : 'No recognized items yet. Use a fallback style until clothing is detected.'));
+      if (valid) {
+        const fallback = node('div','pair');
+        for (const key of styleNames) {
+          const b = action(title(key),'style',[key,view.revision]);
+          b.setAttribute('aria-pressed',String(key===view.fallback));
+          fallback.append(b);
+        }
+        card.append(fallback);
+        if (view.fallback) card.append(action('Clear fallback','style',['auto',view.revision],'wide'));
+      }
+    }
+    if (valid && items.length) {
+      const toggle = button(reviewing ? 'Hide items' : 'Review items',() => {
+        reviewing=!reviewing; garment=null; repaint();
+      },'wide',writing);
+      toggle.setAttribute('aria-expanded',String(reviewing));
+      card.append(toggle);
+      if (reviewing) {
+        for (const item of items) {
+          const open = garment === item.hash;
+          const b = button('',() => { garment=open ? null : item.hash; repaint(); },'piece',writing);
+          selectionKeys.set(b,'piece/'+item.hash);
+          b.setAttribute('aria-expanded',String(open));
+          b.append(node('span','',title(item.label)),node('small','',item.tag ? title(item.tag) : '#' + item.hash));
+          card.append(b);
+          if (open) {
+            const tags = node('div','pair');
+            for (const k of styleNames) {
+              const choice = action(title(k),'garment',[item.hash,view.revision,k]);
+              choice.setAttribute('aria-pressed',String(item.tag===k));
+              tags.append(choice);
+            }
+            card.append(node('small','','#' + item.hash + ' · Apply whenever worn'),tags);
+            if (item.tag) card.append(action('Reset to automatic','garment',[item.hash,view.revision,'auto'],'wide'));
+          }
+        }
+      }
+    }
+    return card;
+  }
+
   function settings() {
     if (state.saveWarning) {
       const warning = node('article','card account');
@@ -864,13 +958,28 @@
       warning.append(node('h2','','Relationship storage'), node('p','muted', state.saveWarning));
       main.append(warning);
     }
-    main.append(node('h2', '', 'Style for this outfit'), node('p', 'muted', 'Choose the style that best fits this outfit.'));
-    const row = node('div', 'pair');
-    for (const s of ['casual', 'sporty', 'smart', 'street']) {
-      const b = action(title(s), 'style', [s]);
-      b.setAttribute('aria-pressed', String(state.style === s));
-      row.append(b);
-    }
+    developerCard();
+    let current = wardrobeCard(state.outfit);
+    main.append(current);
+    const token = revision;
+    let pending = false;
+    // Update only the clothing card. Leave the controller on the same control.
+    ticker = setInterval(async () => {
+      if (pending || writing || !active || revision!==token || reviewing || !main.contains(current)) return;
+      pending = true;
+      try {
+        const view = await phone.call('connection.outfit');
+        if (token!==revision || !active || writing || reviewing || !main.contains(current) ||
+          !view?.revision || view.revision===state.outfit?.revision) return;
+        state.outfit=view;
+        if (current.replaceWith) {
+          const next = wardrobeCard(view);
+          current.replaceWith(next);
+          current=next;
+        }
+      } catch (_) { /* Keep the last complete outfit until refresh. */ }
+      finally { pending=false; }
+    },1600);
     const info = node('article', 'card');
     info.append(node('h2', '', 'Animation backend'), node('p', 'muted', state.backend || 'Status unknown'),
       action('Check OStimGTA', 'backend', []));
@@ -878,9 +987,11 @@
     privacy.append(node('h2','','Contacts'),
       node('p','muted','Remove a contact or clear all conversations and plans.'),
       button('Manage contacts',manageContacts,'wide',writing));
-    main.append(row);
-    if (state.homeSupported === true) homeCard();
-    main.append(privacy,button('Animation library', openLibrary, 'libraryLink wide', writing),info);
+    if (!state.developer) {
+      if (state.homeSupported === true) homeCard();
+      main.append(privacy);
+    }
+    main.append(button('Animation library', openLibrary, 'libraryLink wide', writing),info);
   }
   const signed = value => value > 0 ? '+' + value : String(value);
   const dayOf = minute => Number.isFinite(minute) && minute >= 0 ? Math.floor(minute / 1440) : null;
@@ -1043,12 +1154,16 @@
       name.textContent = c.name;
       temperament.textContent = title(cleanText(c.personality));
       points.textContent = standing(c);
-      const about = JSON.stringify([c.bio,c.interests,c.favorite,c.opening]);
+      const about = JSON.stringify([c.bio,c.interests,c.favorite,c.opening,c.rewardPercent,c.affinity,c.style]);
       if (about !== bioKey) {
         bioKey = about;
         bio.replaceChildren(node('h2','','About me'),node('p','',cleanText(c.bio) || 'Still getting to know each other.'));
         if (Number.isInteger(c.opening) && c.opening >= 0 && c.opening <= 3) {
           bio.append(node('p','found','First impression · ' + c.opening + '%'));
+        }
+        if (Number.isInteger(c.rewardPercent)) {
+          bio.append(node('p','found','Attraction · ' + (c.rewardPercent/100).toFixed(2) + '× relationship gains'),
+            node('small','', 'Likes ' + c.style + ' · ' + fit(c)));
         }
         const likes = [...new Set(list(c.interests).map(cleanText).filter(Boolean))];
         if (!likes.length && cleanText(c.favorite)) likes.push(c.favorite);
@@ -2006,6 +2121,7 @@
     clearInterval(ticker);
     textReview = resumeText = dismissReader = threadUi = null;
     if (releaseFocus) releaseFocus();
+    reviewing=false; garment=null;
     review = shelf = selected = statusOwner = external = state = profile = null;
     section = 'chat';
   }

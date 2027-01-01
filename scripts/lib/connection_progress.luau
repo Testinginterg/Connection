@@ -2,6 +2,13 @@
 -- Per-contact state is saved by Connection's ordinary profile codec.
 local Progress={}
 local MAX=8
+-- The host binds Core.award once. Standalone timeline readers and older
+-- integrations can still replay milestones at the original rate.
+function Progress.award(c,f,t,a)
+ c.friendship=math.clamp((c.friendship or 0)+f,0,100)
+ c.trust=math.clamp((c.trust or 0)+t,0,100)
+ c.attraction=math.clamp((c.attraction or 0)+a,0,100)
+end
 -- Append only. Position defines both the permanent bit and the history ID.
 -- The name doubles as the short, readable kind passed to Feedback.commit.
 local rewards={
@@ -55,8 +62,7 @@ local function context(c,t,mood,now,step,at)
   if not integer(flags,0,63) or bit32.band(flags,bit)~=0 then return end
   c.contextWins=bit32.bor(flags,bit)
   local favorite=c.favorite==topic or c.learnedLike==topic
-  c.friendship=math.clamp(c.friendship+(if favorite then 4 else 3),0,100)
-  c.trust=math.clamp(c.trust+3,0,100);c.attraction=math.clamp(c.attraction+2,0,100)
+  Progress.award(c,if favorite then 4 else 3,3,2)
   return milestones[index],3
  end
  if c.path==topic.."_echo" and type(c.lastBranch)=="string" and c.lastBranch:match("^"..step.."[pni]$") then
@@ -104,9 +110,7 @@ function Progress.delivered(c,topic,mood,gameMinute,clock,packTitle)
  if bit32.band(wins,bit)~=0 then return nil end
  local reward=rewards[nextStep]
  c.branchWins=bit32.bor(wins,bit)
- c.friendship=math.clamp((c.friendship or 0)+reward[2],0,100)
- c.trust=math.clamp((c.trust or 0)+reward[3],0,100)
- c.attraction=math.clamp((c.attraction or 0)+reward[4],0,100)
+ Progress.award(c,reward[2],reward[3],reward[4])
  return reward[1],3
 end
 

@@ -446,3 +446,21 @@ main.library { display:flex; flex-direction:column; gap:6px; padding:6px 13px 10
 .thread > .pager { grid-template-columns:repeat(2,minmax(0,76px)); justify-content:center; align-items:center; min-height:36px }
 .thread .readerBar { width:100%; max-width:255px; align-self:center; min-height:36px }
 .thread .readerBar .subtle { padding-inline:1px }
+
+/* The badge follows the disposable test session across tabs. */
+.brand[data-testing=yes]::after {content:'TEST';font-size:10px;letter-spacing:.5px;color:#fff;background:#93224a;padding:3px 5px;border-radius:6px}
+.testing button[aria-checked=true] {background:var(--mint);color:var(--green)}
+.testing button+button,.wardrobe button.wide,.wardrobe .piece {margin-top:8px}
+.styleBand,.styleLegend>div,.wardrobe .piece {display:flex;align-items:center}
+.styleBand {height:10px;border-radius:8px;overflow:hidden;margin:10px 0}
+.styleBand i {height:100%}
+.styleLegend {display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-bottom:9px;font-size:13px;font-variant-numeric:tabular-nums}
+.styleLegend i {width:8px;height:8px;border-radius:50%;margin-right:5px;flex:none}
+.styleLegend b {margin-left:auto}
+.wardrobe i.casual {background:#197b6a}
+.wardrobe i.sporty {background:#c6435c}
+.wardrobe i.smart {background:#5c50ba}
+.wardrobe i.street {background:#bd6c10}
+.wardrobe .piece {justify-content:space-between;gap:6px;text-align:left}
+.wardrobe .piece small {flex:none;font-size:12px}
+.wardrobe .pair {margin-top:8px}

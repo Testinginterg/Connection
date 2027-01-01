@@ -14,7 +14,41 @@ local function score(c) return clamp(math.floor((c.friendship+c.trust+c.attracti
 M.thresholds={hangout=15,selfie=30,ask=55}
 function M.can(c,kind) return c~=nil and c.matched==true and M.thresholds[kind]~=nil and score(c)>=M.thresholds[kind] end
 local function hist(c,who,s) table.insert(c.messages,{who=who,text=s});while #c.messages>24 do table.remove(c.messages,1) end end
-local function change(c,f,t,a) c.friendship=clamp(c.friendship+f,0,100);c.trust=clamp(c.trust+t,0,100);c.attraction=clamp(c.attraction+a,0,100) end
+-- The host supplies the current player's match. Isolated simulations and
+-- unavailable providers keep the original award amounts.
+function M.rewardPercent(c)
+ if type(M.resolveReward)=="function" then
+  local ok,pct=pcall(M.resolveReward,c)
+  if ok and type(pct)=="number" and pct>=75 and pct<=125 then return math.floor(pct+.5) end
+ end
+ return 100
+end
+local function component(current,delta,pct,carry)
+ if delta>0 then
+  local units=delta*pct+carry
+  local value=math.min(100,current+math.floor(units/100))
+  return value,if value==100 then 0 else units%100
+ end
+ if delta<0 then
+  local value=math.max(0,current+delta)
+  return value,if value==0 then 0 else carry
+ end
+ return current,carry
+end
+-- Store three independent hundredths in one integer on the contact. This
+-- preserves small bonuses across reloads without changing integer unlocks.
+local function change(c,f,t,a)
+ local pct=if f>0 or t>0 or a>0 then M.rewardPercent(c) else 100
+ local units=c.rewardCarry
+ if type(units)~="number" or units%1~=0 or units<0 or units>=1000000 then units=0 end
+ local fc,tc,ac
+ c.friendship,fc=component(c.friendship or 0,f,pct,units%100)
+ c.trust,tc=component(c.trust or 0,t,pct,math.floor(units/100)%100)
+ c.attraction,ac=component(c.attraction or 0,a,pct,math.floor(units/10000))
+ units=fc+tc*100+ac*10000
+ c.rewardCarry=if units>0 then units else nil
+end
+M.award=change
 function M.new() return {schema=1,next=1,profiles={},deck={},contacts={},clock=0} end
 function M.generatedName(v)
  if type(v)~="string" then return false end

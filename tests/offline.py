@@ -1,4 +1,4 @@
-"""Run isolated 2.9.13 regression cases against the extracted public scripts."""
+"""Run isolated 2.9.14 regression cases against the extracted public scripts."""
 from pathlib import Path
 import argparse
 import subprocess
@@ -64,6 +64,10 @@ def cases():
     helpers = texts[:texts.index("local function moment(")]
     yield "capacity", modules + helpers + module("Legacy", read("legacy_store.luau")) + read("capacity.luau")
     save = section(main, "function Store.report(", "local function notify(")
+    yield "wardrobe", module("A", lib("appearance")) + read("wardrobe.luau")
+    yield "attraction", modules + module("B", lib("bonds")) + read("attraction.luau")
+    trial = section(main, "companion.trial=(function()", "local function snapshot()")
+    yield "developer", modules + module("B", lib("bonds")) + read("dev_test.luau").replace("-- TRIAL", trial).replace("-- SAVE", save)
     yield "recovery", modules + helpers + read("save_fail.luau").replace("-- SAVE", save)
 
 
@@ -79,7 +83,8 @@ def main():
             subprocess.run([args.luau, path], check=True, timeout=90)
     app = ROOT / "phone_kit/apps/connection/app.js"
     subprocess.run([args.node, HERE / "private_test.cjs", app], check=True, timeout=30)
-    print("PASS Connection 2.9.13 offline regressions")
+    subprocess.run([args.node, HERE / "settings_test.cjs", app], check=True, timeout=30)
+    print("PASS Connection 2.9.14 offline regressions")
 
 
 if __name__ == "__main__":

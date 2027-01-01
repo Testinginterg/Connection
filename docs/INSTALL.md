@@ -1,4 +1,4 @@
-# Install and use Connection 2.9.13
+# Install and use Connection 2.9.14
 
 Connection adds street conversations, phone messages and outings in GTA VI free roam. Its phone app is called **Plenty of Flakes**. Play as **Jason** to use the 70 relationship topics and follow-up texts about shared moments.
 
@@ -23,6 +23,7 @@ Install external dependencies separately, following each project's instructions.
 - **Perpetuity Extended** can share resident identity and memory through compatible integration APIs. Connection maintains its own contact history. A partial or outdated integration can block an outing if it cannot confirm control of the actor.
 - **Dance invitations** use a compatible Dance With Me provider and the Connection Dance bridge (`plugins/ConnectionDance.asi`). **Stationary paired animations**, including the **Hold hands** menu option, use a compatible OStimGTA installation, the Connection OStim bridge (`plugins/ConnectionOStim.asi`) and suitable scenes. Neither bridge is bundled. The public phone app ships with an empty scene catalog. A stock installation of an animation mod alone may lack the required events. An invitation can still be declined.
 - **Player stats** work with the game data available through VISE. A compatible mod can optionally [supply additional body and focus measurements](2.9.13.md#optional-player-stats).
+- **Outfit detection** uses read-only VISE calls and the included [clothing catalog](wardrobe-license.md). You can use it without installing another wardrobe mod.
 - **Other mods** can cooperate through actor reservations and safety checks. Compatibility patches for Perpetuity Extended, NPC Director, Camp Life, Mobile Tuning Network and Panic Spread are separate and **not bundled**. Installing Connection alone leaves those mods unchanged.
 
 Street small talk uses the game’s ambient speech. The separate model-specific voice catalog starts empty. A speech score is insufficient to verify that a particular NPC can play a line.
@@ -39,9 +40,10 @@ Street small talk uses the game’s ambient speech. The separate model-specific 
    | --- | --- |
    | Main script | `scripts/connection.luau` |
    | Core and dialogue modules | `scripts/lib/connection_core.luau`, `scripts/lib/connection_texts.luau`, `scripts/lib/connection_packs.luau`, `scripts/lib/connection_variants.luau` |
+   | Outfit, preferences and milestones | `scripts/lib/connection_appearance.luau`, `scripts/lib/connection_bonds.luau`, `scripts/lib/connection_progress.luau` |
    | Phone app | `scripts/phone_kit/apps/connection/app.json`, with `index.html` and the app assets alongside it |
 
-4. Start the game and enter free roam. Look for a `[Connection] v2.9.13 ready.` startup line in `vise.log`, then open **Plenty of Flakes** on the phone. Keep only one active copy of the main script.
+4. Start the game and enter free roam. Look for a `[Connection] v2.9.14 ready.` startup line in `vise.log`, then open **Plenty of Flakes** on the phone. Keep only one active copy of the main script.
 
 ### Optional portrait setup on Windows
 
@@ -80,6 +82,26 @@ A reservation holds the contact. The game still needs a clear spot for the actor
 **On foot**, put your weapon away and get within five metres of an eligible pedestrian. Hold **L2**, **LT** or the **right mouse button** to focus. Use the game's friendly greeting twice on the same person, allowing each spoken line to finish. After the second confirmed greeting, release the greeting button and wait for the menu. Choose **Talk** or **Exchange numbers** when offered.
 
 To reopen the menu for someone you've greeted or matched with, focus on them and press **D-pad Right** or **G**. Follow the displayed prompts. The fallback menu uses D-pad Up/Down or the arrow keys to move, Cross/A or Enter to select, and Circle/B or Backspace to go back.
+
+## Current outfit
+
+1. Dress Jason in the game. Open **Plenty of Flakes → Settings → Current outfit**. Give the scan time to finish. The app shows the classified item count and a percentage for **Casual**, **Sporty**, **Smart** and **Street**.
+2. Select **Review items** and choose a piece to see its eight-digit hash. Select a style to use it whenever Jason wears that piece. This changes how Connection scores the item and leaves the actual clothing alone.
+3. Select **Reset to automatic** on a tagged piece to restore its original classification. Up to 128 custom item tags can be stored per player. Reset an old tag to free a slot.
+
+Only equipped pieces count. An **Unclassified** piece contributes nothing until you tag it. If none of the pieces have a classification, an existing whole-outfit choice can still apply. You can choose a fallback or use **Clear fallback**. As soon as at least one piece has a style, the item mix takes precedence.
+
+Go to **Chats → contact → Profile**. **Style fit** measures how well the outfit suits that person’s taste. **Attraction** shows how their overall preferences affect new positive relationship points. A rate of **1.20×** means five base points earn six in the same component, provided there’s room under the cap. Fractions carry forward separately for friendship, trust and attraction. A change of clothes cannot remove earned progress. See the [worked example](2.9.14.md#how-the-outfit-adds-up).
+
+## Developer mode
+
+1. Enter free roam as Jason. Finish any interaction, end or cancel your meetup and wait for the companion to leave. Connection needs a working save before it can switch modes.
+2. Open **Plenty of Flakes → Settings → Developer mode → Turn on developer mode**. Choose **Test contacts** to jump to Chats. If you see **Find a test contact**, walk past civilians and like an eligible profile in Discover.
+3. Choose a temporary contact and open **Plans**. Try **Plan hangout**, **Plan a drive** or **Ask out**. Test plans request a meetup now, preferably on a safe sidewalk near Jason. Check the pin and wait for the companion to arrive.
+4. Meet on foot. Try the [companion controls](#companion-controls), including standing or walking hand in hand. Animation and dance providers, valid surroundings and agreement still matter. See [Optional features](#optional-features).
+5. End the outing, wait for cleanup, then choose **Turn off developer mode** in Settings. Switching characters or reloading Connection also ends testing.
+
+Test contacts start at 100% with a completed date and their preferences revealed. They have separate message histories. Connection keeps test changes to relationships, messages, memories and style tags out of the regular save and suppresses forwarding to the native phone and Perpetuity. Contact deletion and saved home edits are unavailable during testing. Actions still take place in the game world, so turning testing off cannot undo a physical item transfer or restore a vehicle’s position.
 
 ## Text a contact
 
@@ -139,6 +161,8 @@ In **Memory**, completed conversations appear by title with the grade from the e
 | --- | --- |
 | Missing app or a page stuck on Connecting | Check the latest `vise.log` for a missing module or a Phone Kit registration error. Verify that the app folder is named `connection`, check other phone pages and restart after fixing the files. |
 | Empty Discover page | Walk around populated areas in free roam. Discovery samples nearby eligible pedestrians. |
+| Outfit looks incomplete | Choose **Hide items** to resume automatic refresh. Wait for the next scan, then open **Review items**. Tag any unclassified piece. If the result stays empty, check `[Connection] wardrobe` in `vise.log` and use a fallback style. |
+| Developer mode will not switch | Exit the active interaction, check Plans for an accepted booking and wait for companion cleanup. Resolve any save warning, then reopen Settings as Jason in free roam. |
 | Avatars or initials instead of photos | These are built-in fallbacks. Captured portraits live under `scripts/vise_exports/connection/photos/`. The web app looks under its own `photos/live/` path. Preserve any existing mapping when updating. |
 | No street menu | Close the phone, leave missions or combat, release the controls and focus again. The game must register speech for both greetings. |
 | No new messages | Check for a pending answer, finish any older thread and resume free roam as Jason. If the game clock is unavailable, replies wait until it returns. Install the script, phone app and reader from the same release. |

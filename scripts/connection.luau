@@ -204,6 +204,7 @@ function Store.report(warning)
  end
 end
 local function save()
+ if state and state._trial then dirty=false;return end
  if not dirty or not state or storeBlocked then return end
  local packet,why=Store.pack(stateByPlayer)
  if not packet then
@@ -229,6 +230,7 @@ local function hexHandle(h)
  return string.format("%08x%08x%08x%08x",buffer.readu32(b,4),buffer.readu32(b,0),buffer.readu32(b,12),buffer.readu32(b,8))
 end
 local function syncPhone()
+ if state._trial then return end
  local contacts=Core.list(state)
  for _,row in ipairs(contacts) do
   local c=Core.get(state,row.id)
@@ -239,6 +241,7 @@ local function syncPhone()
  nextSync=diagnosticsClock+5
 end
 local function forward(c,old)
+ if state._trial then return end
  if not c or not c.matched or not c.messages or c.messages[#c.messages]==old then return end
  syncPhone()
  local start=#c.messages
@@ -262,6 +265,7 @@ end
 -- The coordinator owns actor bindings. Only a new activity uses the 5 m conversation radius.
 local Outing=require("connection_outing")
 local Progress=require("connection_progress")
+Progress.award=Core.award
 local companion={stranger=function(h)return handles[h]==nil and not Names.fixed(model(h)) end,safe=safe,task=function(name,sig,...)
  local ok,why=pcall(N.call,name,sig,...)
  if not ok then diagnostic("companion task",name.." "..tostring(why)) end
@@ -467,6 +471,7 @@ local function selectPlayer(me)
  return true
 end
 local function queuePortrait(c,h,me,replace)
+ if state._trial then return false end
  if not c or not h or not me or (c.portrait and not replace) then return false end
  local kind=portraitModels[c.model]
  if kind~="f" and kind~="m" then return false end
@@ -496,7 +501,7 @@ local function refreshName(me)
  end
  if not c.memory or not c.memory.key then
   local ref=Memory.resolve(mem,a.h)
-  if ref and (not ref.profile or ref.profile==c.id) and Memory.bind(mem,c,a.h,ref) then dirty=true end
+  if not state._trial and ref and (not ref.profile or ref.profile==c.id) and Memory.bind(mem,c,a.h,ref) then dirty=true end
  end
  Names.schedule(a,diagnosticsClock,source)
  if source~="pending" and Names.update(c,name,source) then
@@ -556,7 +561,7 @@ local function grade(c,kind,score)
  local a=live[c.id]
  local h=a and handles[a.h]==c.id and valid(a.h) and model(a.h)==a.model and outfit(a.h)==a.outfit and a.h or nil
  if a and (a.proxy or (a.generated and not (c.memory and c.memory.key))) then h=nil end
- local ok,where=Feedback.commit(Memory,mem,c,h,state.clock,kind,score)
+ local ok,where=Feedback.commit(Memory,if state._trial then nil else mem,c,h,state.clock,kind,score)
  if ok then
   dirty=true
   Progress.record(c,kind,score,gameMinute or state.gameMinute)
@@ -581,7 +586,7 @@ local function attach(c,h,m,o,name,nameSource,person,ref,spawned)
  if person then c.person=person end
  if name and nameSource~="pending" then Names.update(c,name,nameSource) end
  if ref and (not ref.profile or ref.profile==c.id) then
-  Memory.bind(mem,c,h,ref)
+  if not state._trial then Memory.bind(mem,c,h,ref) end
   if Names.clean(ref.name) and not Names.fixed(m) and (not nameSource or nameSource=="pending") and (not c.nameSource or c.nameSource=="pending") then
    c.name=Names.clean(ref.name);c.nameSource="resident"
   end
@@ -643,6 +648,7 @@ local function getStreet(h,source,forceNew)
  end,function(key)
   Characters.unbind(handles,live,key)
  end,name,nameSource)
+ if c and state._trial then companion.trial.identify(state,c) end
  if attach(c,h,m,o,name,nameSource,person,ref,false) then
   if nameSource then vise.log("[Connection] name source "..c.id.." "..nameSource) end
   if source=="app" and not portraits.job and not group then queuePortrait(c,h,player(),false) end
@@ -659,9 +665,65 @@ local function decorate(a,c)
 end
 -- Freeze the opening when the conversation starts, never when a background
 -- scan sees a ped. The contact owns it through wardrobe and actor changes.
+companion.closet={}
+function companion.readStyle()
+ local r=companion.closet
+ local view=Appearance.score(state,styleKey,r.worn or {})
+ view.source=r.source or "scanning"
+ view.checking=r.job~=nil
+ view.revision=token()
+ style=view
+end
+function companion.wardrobe(me)
+ local r=companion.closet
+ if r.world~=state or r.me~=me or r.key~=styleKey then
+  table.clear(r);r.me=me;r.key=styleKey;r.world=state
+  if not Rendezvous.jason(currentPlayer) then r.source="unavailable" end
+  companion.readStyle()
+ end
+ if not Rendezvous.jason(currentPlayer) then return end
+ if Appearance.scan(r,me,styleKey,diagnosticsClock,safe) then
+  if player()~=me or look(me)~=styleKey then
+   table.clear(r);nextStyle=0;style={items={},mode="unknown"};return
+  end
+  local keys={}
+  for _,id in ipairs(r.worn or {}) do table.insert(keys,string.format("%08X",id)) end
+  table.sort(keys)
+  local signature=r.source..":"..table.concat(keys,",")
+  if r.signature~=signature then
+   r.signature=signature;companion.readStyle()
+   vise.log("[Connection] wardrobe "..signature.." recognized="..style.known)
+  end
+ end
+ style.checking=r.job~=nil
+end
+-- Only the active player's current build affects a new positive award.
+-- Multiple reads in one phone refresh share a single short-lived snapshot.
+function Core.resolveReward(c)
+ if not state or not Rendezvous.jason(currentPlayer) then return 100 end
+ local r=companion.closet
+ local me=player()
+ if r.world~=state or r.me~=me or not me then return 100 end
+ if not r.sampleAt or diagnosticsClock>=r.sampleAt then
+  r.sampleAt=diagnosticsClock+1
+  r.stats=if model(me)==currentPlayer then companion.playerStats(me) else nil
+ end
+ return companion.bonds.multiplier(c,r.stats,Core.affinity(c,style))
+end
 function companion.introduction(c,me)
  if not Core.fresh(c) or not me or not Rendezvous.jason(currentPlayer)
   or me~=player() or model(me)~=currentPlayer then return nil end
+ local data=companion.playerStats(me)
+ if not data then return nil end
+ local opening=companion.bonds.initial(c,data)
+ local function present(k) return if data[k]~=nil then "1" else "0" end
+ vise.log("[Connection] impression "..c.id.." base="..opening.." profile="..present("crime")
+  .." build="..present("weight")..present("height")..present("muscle")
+  .." meters="..present("health")..present("stamina")..present("focus")
+  .." fat="..(if data.fatProxy then "tier" elseif data.fat then "provider" else "unknown"))
+ return opening
+end
+function companion.playerStats(me)
  local extra
  if vise.exports and vise.exports.has and vise.exports.call then
   local ok,v=pcall(function()
@@ -674,16 +736,10 @@ function companion.introduction(c,me)
  local data,peak=companion.bonds.sample(me,safe,extra,state.focusPeak)
  if me~=player() or model(me)~=currentPlayer then return nil end
  if peak then state.focusPeak=peak end
- local opening=companion.bonds.initial(c,data)
- local function present(k) return if data[k]~=nil then "1" else "0" end
- vise.log("[Connection] impression "..c.id.." base="..opening.." profile="..present("crime")
-  .." build="..present("weight")..present("height")..present("muscle")
-  .." meters="..present("health")..present("stamina")..present("focus")
-  .." fat="..(if data.fatProxy then "tier" elseif data.fat then "provider" else "unknown"))
- return opening
+ return data
 end
 local function present(c)
- local a=Core.public(c);a.affinity=Core.affinity(c,style);return decorate(a,c)
+ local a=Core.public(c);a.affinity=Core.affinity(c,style);a.rewardPercent=Core.rewardPercent(c);return decorate(a,c)
 end
 local function deck()
  local a={}
@@ -812,8 +868,7 @@ function dateEnv.remember(j,k)
   local bonus=not j.date.bonus and state.clock-(c.lastDateMoment or -1000)>=300
   if bonus then
    c.lastDateMoment=state.clock;j.date.bonus=true
-   c.trust=math.min(100,c.trust+1)
-   c.attraction=math.min(100,c.attraction+1)
+   Core.award(c,0,1,1)
    dirty=true
   end
   grade(c,k,if bonus then 2 else 0)
@@ -1818,6 +1873,136 @@ local function activityView()
    handState=hand.handState,handHint=hand.handHint,canHold=hand.canHold,
    token=j.token,companion=companion.partner.label(j),canWait=not checking and companion.canWait(j),waiting=j.waiting==true,progress=math.floor(j.seconds),relaxed=if checking or (pendingInvite and pendingInvite.handJob==j) or (j.date and j.date.work) then nil else Outing.canToggle(j,c.id),leisure=j.leisure,phase=j.phase or "waiting",awarded=j.awarded==true}
 end
+-- Developer mode gets a separate roster. It never enters stateByPlayer,
+-- the hot-reload packet, the native phone, or Perpetuity's memory outbox.
+companion.trial=(function()
+ local T={}
+ local function yes() return 0 end
+ local function unlock(c)
+  c.friendship=100;c.trust=100;c.attraction=100;c.dates=1;c.rewardCarry=nil
+  c.matched=true;c.greeted=true;c.attempted=true
+  companion.bonds.reveal(c);companion.bonds.reveal(c)
+ end
+ -- Use the stock contact shape, in a session-specific range of exactly
+ -- representable integers. Never reuse an id held by a real or trial actor.
+ function T.identify(s,c)
+  local id=c.id
+  c.preferenceId=id
+  local root=stateByPlayer[currentPlayer]
+  repeat
+   s._trialNext+=1
+   c.id=string.format("contact-%.0f",s._trialNext)
+  until not s.profiles[c.id] and not root.profiles[c.id]
+  s.profiles[id]=nil;s.profiles[c.id]=c
+  local i=table.find(s.deck,id)
+  if i then s.deck[i]=c.id end
+ end
+ function T.offer(s,c,fit,random,key,streetOffer,opening)
+  if not s._trial then return Core.offer(s,c,fit,random,key,streetOffer,opening) end
+  local ok,msg=Core.offer(s,c,fit,yes,key,streetOffer,opening)
+  if ok then unlock(c) end
+  return ok,msg
+ end
+ function T.dateRoll()
+  return if state._trial then yes else math.random
+ end
+ local function world(real)
+  local t=Core.new()
+  t._trial=token()
+  t.removalRevision=t._trial
+  -- Keep seed * 19 exact in dialogue variations and the ID under 24 bytes.
+  local serial=tonumber(t._trial:sub(9,16),16)%10000
+  local salt=tonumber(t._trial:sub(-8),16)%100000
+  t._trialNext=8000000000000+(serial%1000)*1000000000+salt*10000
+  t.next=real.next;t.clock=real.clock;t.gameMinute=real.gameMinute
+  t.focusPeak=real.focusPeak
+  if real.styles then t.styles=table.clone(real.styles) end
+  if real.garments then t.garments=table.clone(real.garments) end
+  Core.packScope(t,currentPlayer,t._trial)
+  -- No mutable references, real threads, resident keys or pending invitations.
+  local function add(id)
+   local source=Core.get(real,id)
+   if not source or source.archived or source.story or source.mission or source.missionEntity
+    or source.persistent or not source.model or Names.fixed(source.model) then return false end
+   local c={id=id,messages={},lastText=-1000,lastInvite=-1000,matched=true}
+   for _,k in ipairs({"name","nameSource","source","model","outfit","person","portrait",
+    "appearance","personality","activity","style","favorite","disliked","learnedLike","learnedPrivate","opening"}) do
+    local value=source[k]
+    if type(value)=="string" or type(value)=="number" then c[k]=value end
+   end
+   if not Arrival.canProxy(c) then return false end
+   T.identify(t,c);unlock(c);table.insert(t.contacts,c.id)
+   return true
+  end
+  for _,id in ipairs(real.contacts) do add(id) end
+  local added=0
+  for i=#real.deck,1,-1 do
+   local c=Core.get(real,real.deck[i])
+   if c and not c.matched and not c.attempted and c.source=="app" and add(c.id) then
+    added+=1
+    if added==3 then break end
+   end
+  end
+  return t
+ end
+ function T.set(enabled,version)
+  if type(enabled)~="boolean" or version~=companion.bonds.version(state,currentPlayer)
+   or enabled==(state._trial~=nil) then return "Refresh Settings before switching modes." end
+  if activity or releaseRide or companion.cleanupJob or dateEnv.busy() or group or selfie.opened then
+   return "Finish your interaction and wait for your companion to leave first."
+  end
+  local base=stateByPlayer[currentPlayer]
+  if not base or base._trial or (enabled and state~=base) then return "Reload Connection before testing." end
+  local nextWorld=base
+  if enabled then
+   if storeBlocked or not Rendezvous.jason(currentPlayer) or not gameMinute then
+    return "Testing needs Jason, free roam and a working save."
+   end
+   if companion.booking or arrivals.job or arrivals.bound or companion.projection or meetJob then
+    return "Finish or cancel your meetup first."
+   end
+   save()
+   if dirty or Store.warning then return "Save your current progress before testing." end
+   nextWorld=world(base)
+  end
+  -- No live actor is transferred between modes. Reacquire each partner using
+  -- the normal ownership and safety checks or a fresh tracked meetup.
+  Arrival.cancel(arrivals);companion.unproject();companion.booking=nil
+  companion.arriving=nil;meetJob=nil
+  Beacon.clear(beacon);hidePrompt();closeGroup();resetStreet();Portrait.cancel(portraits)
+  Voice.cancel(voice);SpeechScore.clear(speechScore);speechTarget=nil;speechUntil=0
+  handles={};live={};candidate=nil;greet=Greet.new();discovery=Discovery.new()
+  openContact=nil;openUntil=0;nextMessages=0;nextSync=0;nextPoll=0;nextStyle=0
+  state=nextWorld;dirty=false
+  if not enabled then return "Testing off. Original contacts restored." end
+  if #state.contacts==0 then return "Testing on. Walk past civilians, then like a profile in Discover." end
+  return "Testing on. Choose a chat and open Plans. Changes are temporary."
+ end
+ -- Use the same sidewalk checks as the entrance picker without changing the
+ -- player's saved entrance. Fall back to normal venues if the spot is unsafe.
+ function T.point(me)
+  local temp={}
+  if not Rendezvous.home(temp,currentPlayer,me,"set",safe,pos) then return nil end
+  local p=temp.meetHome
+  p.mode="meet";p.place="the sidewalk by you"
+  return p
+ end
+ function T.now(c,text)
+  local m=c.meeting
+  if not m or not m.x or not m.y or not m.z or not gameMinute then return text end
+  m.at=gameMinute
+  local line=if m.date then "It's a date. " elseif c.plan=="drive" then "Pick me up now. " else "I'm in. "
+  line..=if m.place=="the sidewalk by you" then "Meet me on the sidewalk now." else "Meet me now by "..m.place.."."
+  local last=c.messages[#c.messages]
+  if last and last.who=="them" and last.text==text then last.text=line end
+  return line
+ end
+ function T.incoming(id,text)
+  if state._trial then return true,true end
+  return pcall(Phone.incoming,phoneLink,id,text)
+ end
+ return T
+end)()
 local function snapshot()
  local me=player()
  local contacts=Core.list(state)
@@ -1835,7 +2020,7 @@ local function snapshot()
    a.planPending=Core.planPending(contact)
   end
  end
- return {homeSupported=Rendezvous.jason(currentPlayer) and not storeBlocked,homeSaved=Rendezvous.jason(currentPlayer) and state.meetHome~=nil,contactVersion=companion.bonds.version(state,currentPlayer),contacts=contacts,deck=deck(),status=Store.warning or status,saveWarning=Store.warning,style=style,backend=backend,activity=activityView()}
+ return {homeSupported=Rendezvous.jason(currentPlayer) and not storeBlocked,homeSaved=Rendezvous.jason(currentPlayer) and state.meetHome~=nil,developer=state._trial~=nil,contactVersion=companion.bonds.version(state,currentPlayer),contacts=contacts,deck=deck(),status=Store.warning or status,saveWarning=Store.warning,style=if type(style)=="table" then style.fallback else style,outfit=style,backend=backend,activity=activityView()}
 end
 function companion.removeContact(fn,args)
  local single=fn=="connection.deleteContact"
@@ -1871,6 +2056,17 @@ function companion.removeContact(fn,args)
  local reply=snapshot();reply.removedCount=count or 0;return reply
 end
 local function handle(fn,args,inPerson)
+ if fn=="connection.outfit" then return style end
+ if fn=="connection.developer" then
+  local prior=state
+  if not inPerson then status=companion.trial.set(args[1],args[2]) end
+  if state~=prior then companion.wardrobe(player()) end
+  return snapshot()
+ end
+ if state._trial and (fn=="connection.deleteContact" or fn=="connection.deleteAll" or fn=="connection.home") then
+  status="Leave developer mode to edit saved settings."
+  local result=snapshot();result.removedCount=0;return result
+ end
  if fn=="connection.state" then
   local result=snapshot()
   if diagnosticsClock<openUntil and openContact then result.openContact=openContact end
@@ -1878,7 +2074,21 @@ local function handle(fn,args,inPerson)
   return result
  end
  if fn=="connection.deleteContact" or fn=="connection.deleteAll" then return companion.removeContact(fn,args) end
- if fn=="connection.style" and Appearance.set(state,look(player()),args[1]) then style=args[1];styleKey=look(player());dirty=true;status="Style saved for this outfit." end
+ if fn=="connection.style" or fn=="connection.garment" then
+  local me=player()
+  local ok=false
+  if not storeBlocked and not inPerson and me==companion.closet.me and state==companion.closet.world
+    and type(style)=="table" and styleKey==look(me) and args[2]==style.revision then
+   if fn=="connection.garment" then
+    ok=Appearance.tag(state,style,args[1],args[3])
+   elseif style.known==0 then
+    ok=Appearance.set(state,styleKey,args[1])
+   end
+  end
+  if ok then dirty=true;companion.readStyle() end
+  status=if ok then (if state._trial then "Test style updated." else "Style updated.") else "Refresh your outfit and try again."
+  return snapshot()
+ end
  if fn=="connection.home" then
   if inPerson or storeBlocked then status="Entrance settings unavailable.";return snapshot() end
   local ok,why=Rendezvous.home(state,currentPlayer,player(),args[1],safe,pos)
@@ -2001,7 +2211,7 @@ local function handle(fn,args,inPerson)
   status=dateEnv.dates.select(activity,c,args[1],args[2],args[3],dateEnv)
   return snapshot()
  end
- if fn=="connection.swipe" then local c=Core.get(state,args[1]);if c and c.source=="app" and not c.attempted then if args[2]==true then local _,msg=Core.offer(state,c,style,math.random,look(player()),false,companion.introduction(c,player()));status=msg else c.attempted=true;status="Profile skipped." end;dirty=true end end
+ if fn=="connection.swipe" then local c=Core.get(state,args[1]);if c and c.source=="app" and not c.attempted then if args[2]==true then local _,msg=companion.trial.offer(state,c,style,math.random,look(player()),false,companion.introduction(c,player()));status=msg else c.attempted=true;status="Profile skipped." end;dirty=true end end
  if fn=="connection.route" then
   local c=Core.get(state,args[1])
   local m=c and c.meeting
@@ -2018,8 +2228,8 @@ local function handle(fn,args,inPerson)
   local contact=Core.get(state,args[1])
   if activity or (contact and (contact.plan or contact.meeting)) then status="Finish your plans first.";return snapshot() end
   local ok,msg
-  if inPerson then ok,msg=Core.ask(state,args[1],math.random,true)
-  else ok,msg=Core.phoneAsk(state,Core.get(state,args[1]),math.random,gameMinute) end
+  if inPerson then ok,msg=Core.ask(state,args[1],companion.trial.dateRoll(),true)
+  else ok,msg=Core.phoneAsk(state,Core.get(state,args[1]),companion.trial.dateRoll(),gameMinute) end
   status=msg;if ok or inPerson then dirty=true end
  end
  if fn=="connection.cancelPlan" then
@@ -2546,7 +2756,7 @@ local function tickStreet(me)
    elseif string.sub(action,1,6)=="topic:" then topicResponse(c,string.sub(action,7),me)
    elseif action=="contact" then
     local reconnect=c.archived
-    local matched,msg=Core.offer(state,c,style,math.random,look(me),true,companion.introduction(c,me))
+    local matched,msg=companion.trial.offer(state,c,style,math.random,look(me),true,companion.introduction(c,me))
     status=msg;dirty=true
     if matched then if not reconnect then grade(c,"contact",1) end;syncPhone();topicResponse(c,"thanks",me) end
    elseif action=="hangout" or action=="drive" then dispatch("connection.activity",{c.id,action},true)
@@ -2750,13 +2960,17 @@ local function messagesTick(me,allowStarter)
   if c and c.texting and c.texting.queue and #c.texting.queue>0 then
    local head=c.texting.queue[1]
    local point={}
-   if head and head.due<=state.clock and (head.topic=="plan_drive" or head.topic=="plan_hangout" or head.topic=="ask_yes") then
-    point=Rendezvous.destination(c,currentPlayer,state,gameMinute,me,pos,safe)
+   if head and (head.topic=="plan_drive" or head.topic=="plan_hangout" or head.topic=="ask_yes") then
+    if state._trial then head.due=state.clock end
+    if head.due<=state.clock then
+     point=(state._trial and companion.trial.point(me)) or Rendezvous.destination(c,currentPlayer,state,gameMinute,me,pos,safe)
+    end
    end
    local title=Core.pendingTitle(state,c,gameMinute)
    local text,mood,topic,weight=Core.advanceReply(state,c,gameMinute,point)
    if text then
     if c.meeting and (topic=="plan_hangout" or topic=="plan_drive" or topic=="ask_yes") then
+     if state._trial then text=companion.trial.now(c,text) end
      companion.reserve(c)
      vise.log("[Connection] meetup "..c.id.." booked "..tostring(c.meeting.category or "local").." / "..tostring(c.meeting.place).." at "..tostring(c.meeting.at))
     end
@@ -2766,7 +2980,7 @@ local function messagesTick(me,allowStarter)
     if not k then k,value=Feedback.reply(topic,mood,weight) end
     grade(c,k,value)
     dirty=true
-    local ok,result=pcall(Phone.incoming,phoneLink,c.id,text)
+    local ok,result=companion.trial.incoming(c.id,text)
     if not ok or result==false then diagnostic("SMS incoming","local conversation retained") end
     status=c.name.." replied."
    end
@@ -2781,7 +2995,7 @@ local function messagesTick(me,allowStarter)
    Progress.delivered(c,topic,"neutral",gameMinute,state.clock)
    grade(c,"text",0)
    dirty=true;nextSync=0
-   local ok,result=pcall(Phone.incoming,phoneLink,c.id,text)
+   local ok,result=companion.trial.incoming(c.id,text)
    if not ok or result==false then diagnostic("SMS incoming","starter stored in conversation") end
    vise.log("[Connection] first text "..c.id.." topic="..topic.." warmth="..tostring(c.texting.lastHeat))
   end
@@ -2792,6 +3006,7 @@ end
 mem.checked=setmetatable({},{__mode="k"})
 mem.nextAudit=0
 mem.review=function(c,h,urgent)
+ if state._trial then return end
  if c and ((live[c.id] and live[c.id].proxy) or companion.wants(c)) then return end
  if not (c and c.source=="app" and c.arrivalEligible==true and c.matched and c.memory) or Names.fixed(c.model) then return end
  local a=mem.checked[c]
@@ -2893,7 +3108,7 @@ local function rendezvousTick(me,dt,blocked,phoneOpen)
    -- A logistics alert must never replace a conversation's expected last line.
    -- Use the native inbox and Plans even when the active branch owns the log.
    Core.pinNotice(selected,msg)
-   local sent,ok=pcall(Phone.incoming,phoneLink,selected.id,msg)
+   local sent,ok=companion.trial.incoming(selected.id,msg)
    if not sent or ok~=true then notify(selected.name.." is waiting at "..b.m.place..".") end
    vise.log("[Connection] meetup "..selected.id.." / waiting at venue")
   end
@@ -2953,11 +3168,12 @@ vise.on_tick(function(dt)
   end
  end
  if diagnosticsClock>=nextStyle then
-  styleKey=look(me);style=Appearance.get(state,styleKey);nextStyle=diagnosticsClock+1
+  styleKey=look(me);nextStyle=diagnosticsClock+1
   for id,a in pairs(live) do
    if not a.proxy and (not valid(a.h) or model(a.h)~=a.model or outfit(a.h)~=a.outfit) then Characters.unbind(handles,live,id) end
   end
  end
+ companion.wardrobe(me)
  local flags=safe("MISC::_GET_PAUSE_STATE_FLAGS","->i32")
  local paused=flags~=0 or safe("GRAPHICS::_IS_ANIMPOSTFX_STACKHASH_PLAYING","u32->b",0xF4089660)==true
  local mission=false;local mo,mv=pcall(vise.gameui.mission_flag);if mo then mission=mv==true end
@@ -2965,8 +3181,8 @@ vise.on_tick(function(dt)
  dt=math.max(0,math.min(dt or 0,0.2));saveTimer+=dt
  if not paused then Core.advance(state,dt) end
  if not paused and not mission then refreshName(me) end
- if diagnosticsClock>=nextSync then syncPhone() end
- if diagnosticsClock>=nextPoll then
+ if not state._trial and diagnosticsClock>=nextSync then syncPhone() end
+ if not state._trial and diagnosticsClock>=nextPoll then
   nextPoll=diagnosticsClock+0.12
   local ok,id=pcall(Phone.poll,phoneLink)
   local c=ok and Core.get(state,id)
@@ -2990,8 +3206,12 @@ vise.on_tick(function(dt)
   end
  if #requestQueue>0 then
   -- Replies may enqueue another call. Defer it to the following tick.
-  local queue=requestQueue;requestQueue={}
-  for _,e in ipairs(queue) do local ok,val=pcall(dispatch,e.fn,type(e.args)=="table" and e.args or {});pcall(vise.events.emit,"phone_kit.reply",{id=e.id,ok=ok,v=ok and val or "Request failed"}) end
+  local queue,world=requestQueue,state;requestQueue={}
+  for _,e in ipairs(queue) do
+   local ok,val=false,nil
+   if world==state then ok,val=pcall(dispatch,e.fn,type(e.args)=="table" and e.args or {}) end
+   pcall(vise.events.emit,"phone_kit.reply",{id=e.id,ok=ok,v=ok and val or "Request failed"})
+  end
  end
  if paused or mission then Selfie.cancel(selfie) elseif selfie.id then selfieTick(me,dt) end
  local privateBusy=stepInvite(me,paused or mission or not mo or not pOK,phoneOpen)
@@ -3095,4 +3315,4 @@ vise.on_unload(function(reason)
  Beacon.clear(beacon);Gestures.cancel(gestures);endActivity("unload");Arrival.cancel(arrivals);companion.unproject();save();cancelInvite();Dance.cancel(dance)
  if reason~="shutdown" then hidePrompt();closeGroup();pcall(Phone.reset,phoneLink) end
 end)
-vise.log("[Connection] v2.9.13 ready. Personal first impressions and adaptive texting. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")
+vise.log("[Connection] v2.9.14 ready. Mixed outfit styles, live attraction and developer mode. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")

@@ -26,8 +26,14 @@ local private={
  lead={"Likes being on top","a change of pace"},
  embrace={"Likes long, intense kisses","a long kiss"},
 }
+-- Temporary test actors keep the source contact's tastes. Lookups and
+-- ownership always continue to use the actor's own routing ID.
+local function preferenceId(c)
+ if type(c.preferenceId)=="string" and c.preferenceId~="" then return c.preferenceId end
+ return c.id
+end
 local function pick(c)
- local n=tonumber((c.id or ""):match("%d+$")) or 1
+ local n=tonumber((preferenceId(c) or ""):match("%d+$")) or 1
  return personas[c.personality] or personas.relaxed,n
 end
 function B.reveal(c)
@@ -187,6 +193,7 @@ function B.sample(me,read,extra,peak)
 end
 
 -- First impressions use a snapshot taken at the first successful introduction.
+-- Future awards compare current readings against those same personal tastes.
 -- These weights describe what a person notices. The preferred value on each
 -- axis is individual, including for contacts with the same personality.
 do
@@ -213,15 +220,16 @@ do
   nextValue();nextValue();nextValue()
   return nextValue
  end
- function B.initial(c,stats)
-  if type(c)~="table" or type(c.id)~="string" or c.id=="" or type(stats)~="table" then return 1 end
+ local function preferenceFit(c,stats)
+  if type(c)~="table" or type(c.id)~="string" or c.id=="" or type(stats)~="table" then return nil end
+  local id=preferenceId(c)
   local disliked=c.disliked
   if not disliked or disliked==c.favorite then
    disliked=topics[((table.find(topics,c.favorite) or 1)+2)%#topics+1]
   end
   -- Ask the existing discovery rules on a scratch profile. This keeps
   -- private tastes consistent without revealing anything on the real card.
-  local probe={id=c.id,matched=true,personality=c.personality,favorite=c.favorite,
+  local probe={id=id,matched=true,personality=c.personality,favorite=c.favorite,
    disliked=disliked,learnedLike=c.learnedLike,learnedPrivate=c.learnedPrivate}
   B.reveal(probe);B.reveal(probe)
   local importance={}
@@ -233,10 +241,10 @@ do
   end
   notice(c.personality,.80);notice(c.favorite,.65);notice(probe.learnedLike,.40)
   notice(disliked,-.35);notice(c.activity,.35);notice(c.style,.30)
-  local taste=sequence(c.id)
+  local taste=sequence(id)
   -- Personal details adjust the ideal slightly in either direction. No
   -- particular private preference implies liking violence or a body type.
-  local detail=sequence(table.concat({c.id,tostring(c.personality),tostring(c.favorite),
+  local detail=sequence(table.concat({id,tostring(c.personality),tostring(c.favorite),
     tostring(disliked),tostring(probe.learnedLike),tostring(probe.learnedPrivate)},"/"))
   local total,mass=0,0
   for _,axis in ipairs(axes) do
@@ -256,10 +264,22 @@ do
     mass=mass+weight*weight
    end
   end
-  if mass==0 then return 1 end
-  local fit=total/math.sqrt(mass)
+  if mass==0 then return nil end
+  return total/math.sqrt(mass)
+ end
+ function B.initial(c,stats)
+  local fit=preferenceFit(c,stats)
+  if not fit then return 1 end
   if fit<-.6 then return 0 elseif fit<=0 then return 1 elseif fit<.6 then return 2 end
   return 3
+ end
+ function B.multiplier(c,stats,styleFit)
+  if type(c)~="table" or type(c.id)~="string" or c.id=="" then return 100 end
+  -- Missing readings contribute zero adjustment. The opening and the
+  -- relationship's attraction component never feed back into this rate.
+  local fit=preferenceFit(c,stats) or 0
+  local style=if usable(styleFit,0,100) then (styleFit-50)/5 else 0
+  return math.clamp(math.floor(100.5+15*math.clamp(fit,-1,1)+style),75,125)
  end
 end
 
