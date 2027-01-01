@@ -7,7 +7,7 @@
   const list = x => Array.isArray(x) ? x : [];
   const title = s => s ? s[0].toUpperCase() + s.slice(1) : '';
   const score = x => Math.max(0, Math.min(100, Number(x) || 0));
-  let polling = false, active = true;
+  let polling = false, active = true, firstRead = true;
   let tab = 'discover', selected = null, section = 'chat', external = null;
   let statusOwner = null, initial = true, session = 0, launching = true;
   let state = null, profile = null, revision = 0, writing = false, ticker;
@@ -340,6 +340,8 @@
     if (fn === 'regroup' && (section !== 'plans' || selected !== args[0] || !canRegroup(running(), selected))) return;
     const lifetime = session;
     const token = ++revision;
+    const opening = firstRead && fn === 'state' && launching && !state;
+    if (opening) firstRead = false;
     const removing = fn === 'deleteContact' || fn === 'deleteAll';
     if (fn === 'state' && managing()) review = null;
     const mutation = fn !== 'state' && fn !== 'profile';
@@ -351,7 +353,23 @@
     status.textContent = removing ? 'Removing contacts...' : fn === 'date' ? 'Updating date...' : fn === 'route' ? 'Setting waypoint...' : fn === 'regroup'
       ? 'Updating hangout...' : mutation ? 'Sending...' : 'Updating...';
     try {
-      const result = await phone.call('connection.' + fn, ...args);
+      let result;
+      if (opening) {
+        // PhoneKit can open before the game script is ready. Only the launch
+        // read can repeat. Refresh, navigation and close supersede this loop.
+        for (const delay of [0, 500, 1500]) {
+          if (delay) {
+            status.textContent = 'Waiting for Connection…';
+            await new Promise(resolve => setTimeout(resolve, delay));
+            if (!active || session !== lifetime || token !== revision) return;
+          }
+          try { result = await phone.call('connection.state'); }
+          catch (_) { result = null; }
+          if (!active || session !== lifetime || token !== revision) return;
+          if (result && typeof result === 'object' && !Array.isArray(result)) break;
+          result = null;
+        }
+      } else result = await phone.call('connection.' + fn, ...args);
       if (token !== revision) return;
       if (fn === 'profile') {
         if (!result || result.id !== selected || !result.name) throw Error('Missing contact');
@@ -405,6 +423,7 @@
         if (selected) main.replaceChildren(node('p', 'muted', 'Conversation unavailable.'));
         status.textContent = mutation
           ? 'No confirmation. Refresh before trying again.'
+          : fn === 'state' && !state ? 'Connection unavailable. Select Refresh or reload the mod.'
           : 'Could not update. Select Refresh to try again.';
       }
       return;
@@ -2135,7 +2154,7 @@
     }
     if (initial && active && selected && (!id || selected === id)) return;
     endSession();
-    active = launching = true;
+    active = launching = firstRead = true;
     external = id;
     draw();
     request('state');

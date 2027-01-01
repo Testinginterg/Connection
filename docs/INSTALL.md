@@ -1,4 +1,4 @@
-# Install and use Connection 2.9.14
+# Install and use Connection 2.9.15
 
 Connection adds street conversations, phone messages and outings in GTA VI free roam. Its phone app is called **Plenty of Flakes**. Play as **Jason** to use the 70 relationship topics and follow-up texts about shared moments.
 
@@ -39,11 +39,13 @@ Street small talk uses the game’s ambient speech. The separate model-specific 
    | File | Location |
    | --- | --- |
    | Main script | `scripts/connection.luau` |
+   | Relationship save reader | `scripts/lib/connection_store.luau` |
    | Core and dialogue modules | `scripts/lib/connection_core.luau`, `scripts/lib/connection_texts.luau`, `scripts/lib/connection_packs.luau`, `scripts/lib/connection_variants.luau` |
    | Outfit, preferences and milestones | `scripts/lib/connection_appearance.luau`, `scripts/lib/connection_bonds.luau`, `scripts/lib/connection_progress.luau` |
-   | Phone app | `scripts/phone_kit/apps/connection/app.json`, with `index.html` and the app assets alongside it |
+   | Phone app | `scripts/phone_kit/apps/connection/app.json`, with `app.js`, `index.html` and the app assets alongside it |
 
-4. Start the game and enter free roam. Look for a `[Connection] v2.9.14 ready.` startup line in `vise.log`, then open **Plenty of Flakes** on the phone. Keep only one active copy of the main script.
+4. Keep only one active copy of the main script. Start the game and enter free roam as Jason. The `[Connection] v2.9.15 ready.` line in `vise.log` marks script startup. Saved relationships load on the following ticks.
+5. Open **Plenty of Flakes**. Check **Chats** for an existing contact or **Discover** on a new save. If the app says **Waiting for Connection…**, let the initial read finish. See [the startup log guide](2.9.15.md#check-the-startup-log) if no data arrives.
 
 ### Optional portrait setup on Windows
 
@@ -160,6 +162,8 @@ In **Memory**, completed conversations appear by title with the grade from the e
 | Symptom | Check |
 | --- | --- |
 | Missing app or a page stuck on Connecting | Check the latest `vise.log` for a missing module or a Phone Kit registration error. Verify that the app folder is named `connection`, check other phone pages and restart after fixing the files. |
+| **Connection unavailable** or **Could not update** | Select **Refresh** once in free roam. If that fails, [check the startup log](2.9.15.md#check-the-startup-log). A script that stopped while loading the save needs the updated game files too. Keep the save intact. |
+| **No confirmation** after an action | Refresh and check the thread, Plans or contact list before repeating the action. The action may already have succeeded. Only the opening read retries automatically. |
 | Empty Discover page | Walk around populated areas in free roam. Discovery samples nearby eligible pedestrians. |
 | Outfit looks incomplete | Choose **Hide items** to resume automatic refresh. Wait for the next scan, then open **Review items**. Tag any unclassified piece. If the result stays empty, check `[Connection] wardrobe` in `vise.log` and use a fallback style. |
 | Developer mode will not switch | Exit the active interaction, check Plans for an accepted booking and wait for companion cleanup. Resolve any save warning, then reopen Settings as Jason in free roam. |

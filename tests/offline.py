@@ -1,4 +1,4 @@
-"""Run isolated 2.9.14 regression cases against the extracted public scripts."""
+"""Run isolated 2.9.15 regression cases against the extracted public scripts."""
 from pathlib import Path
 import argparse
 import subprocess
@@ -64,7 +64,9 @@ def cases():
     helpers = texts[:texts.index("local function moment(")]
     yield "capacity", modules + helpers + module("Legacy", read("legacy_store.luau")) + read("capacity.luau")
     save = section(main, "function Store.report(", "local function notify(")
-    yield "wardrobe", module("A", lib("appearance")) + read("wardrobe.luau")
+    boot = section(main, 'do\n local ok,data,err=pcall(vise.storage.get,"connection_v1"', 'vise.events.on("phone_kit.call"')
+    yield "startup", module("Store", lib("store")) + read("startup.luau").replace("-- RESTORE", boot)
+    yield "wardrobe", "local coroutine=nil\n" + module("A", lib("appearance")) + read("wardrobe.luau")
     yield "attraction", modules + module("B", lib("bonds")) + read("attraction.luau")
     trial = section(main, "companion.trial=(function()", "local function snapshot()")
     yield "developer", modules + module("B", lib("bonds")) + read("dev_test.luau").replace("-- TRIAL", trial).replace("-- SAVE", save)
@@ -84,7 +86,8 @@ def main():
     app = ROOT / "phone_kit/apps/connection/app.js"
     subprocess.run([args.node, HERE / "private_test.cjs", app], check=True, timeout=30)
     subprocess.run([args.node, HERE / "settings_test.cjs", app], check=True, timeout=30)
-    print("PASS Connection 2.9.14 offline regressions")
+    subprocess.run([args.node, HERE / "startup_test.cjs", app], check=True, timeout=30)
+    print("PASS Connection 2.9.15 offline regressions")
 
 
 if __name__ == "__main__":

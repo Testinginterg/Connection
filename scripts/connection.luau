@@ -699,6 +699,16 @@ function companion.wardrobe(me)
 end
 -- Only the active player's current build affects a new positive award.
 -- Multiple reads in one phone refresh share a single short-lived snapshot.
+function companion.tryWardrobe(me)
+ if diagnosticsClock<(companion.retryWardrobe or 0) then return end
+ local ok,why=pcall(companion.wardrobe,me)
+ if not ok then
+  table.clear(companion.closet)
+  style={items={},known=0,mode="unknown",source="unavailable"}
+  companion.retryWardrobe=diagnosticsClock+6
+  diagnostic("wardrobe unavailable",tostring(why))
+ end
+end
 function Core.resolveReward(c)
  if not state or not Rendezvous.jason(currentPlayer) then return 100 end
  local r=companion.closet
@@ -2060,7 +2070,7 @@ local function handle(fn,args,inPerson)
  if fn=="connection.developer" then
   local prior=state
   if not inPerson then status=companion.trial.set(args[1],args[2]) end
-  if state~=prior then companion.wardrobe(player()) end
+  if state~=prior then companion.tryWardrobe(player()) end
   return snapshot()
  end
  if state._trial and (fn=="connection.deleteContact" or fn=="connection.deleteAll" or fn=="connection.home") then
@@ -2369,37 +2379,55 @@ local function dispatch(fn,args,inPerson)
 end
 do
  local ok,data,err=pcall(vise.storage.get,"connection_v1")
- if ok and data~=nil then
-  local loaded,why=Store.unpack(data)
-  if loaded then
-   if data.format and data.bytes>=58500 then
-    Store.report("Save nearly full. New discovery paused. Review your contacts.")
+ local prior
+ if vise.hot then
+  local taken,hot=pcall(vise.hot.take)
+  if taken and type(hot)=="table" and hot.schema=="street2" then prior=hot.packet end
+  pcall(vise.hot.keep,function()
+   if storeBlocked then return nil end
+   if not state then
+    if prior then return {schema="street2",packet=prior} end
+    return nil
    end
-   stateByPlayer=loaded;dirty=not Store.supports(data.format) or (data.format=="Connection/2" and data.bytes>=55000)
-   vise.log("[Connection] loaded "..(if dirty then "legacy" else "compact").." relationships")
-  else storeBlocked=true;vise.log("[Connection] save protected, read failed "..tostring(why)) end
- elseif not ok or (err~=nil and err~="not_found") then
+   local packet=Store.pack(stateByPlayer)
+   if packet then return {schema="street2",packet=packet} end
+   return nil
+  end)
+ end
+ -- Read the storage and reload handles during initialization, then decode
+ -- on a running tick. Never expose a partial world to the phone or save it.
+ if not ok or (data==nil and err~=nil and err~="not_found") then
   storeBlocked=true;vise.log("[Connection] save protected, storage unavailable "..tostring(err or data))
+ elseif data~=nil or prior then
+  function Store.restore()
+   local function pause() if vise.wait then vise.wait(0) end end
+   local world,changed={},false
+   if data~=nil then
+    local loaded,why=Store.unpack(data,pause)
+    if not loaded then
+     storeBlocked=true;vise.log("[Connection] save protected, read failed "..tostring(why))
+     Store.report("Save unavailable. Progress is protected. Check the log before playing.")
+     return
+    end
+    world=loaded
+    if data.format and data.bytes>=58500 then
+     Store.report("Save nearly full. New discovery paused. Review your contacts.")
+    end
+    changed=not Store.supports(data.format) or (data.format=="Connection/2" and data.bytes>=55000)
+   end
+   if prior then
+    pause()
+    local old=Store.unpack(prior,pause)
+    if old then world=old;changed=true end
+   end
+   pause()
+   local resumed=Rendezvous.resume(world)
+   stateByPlayer=world;dirty=changed or resumed==true
+   data=nil;prior=nil
+   vise.log("[Connection] relationships restored. Phone requests enabled.")
+  end
  end
 end
--- A clean script replacement can carry the clock and undelivered replies.
--- Never transfer native handles, prompts or an animation in progress.
-if vise.hot and not storeBlocked then
- local ok,prior=pcall(vise.hot.take)
- if ok and type(prior)=="table" and prior.schema=="street2" then
-  local old=Store.unpack(prior.packet)
-  if old then stateByPlayer=old;dirty=true end
- end
- pcall(vise.hot.keep,function()
-  if not state then return nil end
-  local packet=Store.pack(stateByPlayer)
-  if packet then return {schema="street2",packet=packet} end
-  return nil
- end)
-end
--- The save codec already runs in the scheduled save callback.
--- Resolve labels once after loading and leave serialization to that callback.
-if not storeBlocked and Rendezvous.resume(stateByPlayer) then dirty=true end
 if storeBlocked then Store.report("Save unavailable. Progress is protected. Check the log before playing.") end
 local pendingNames=not storeBlocked
 vise.events.on("phone_kit.call",function(e) if type(e)=="table" and e.app=="connection" and type(e.fn)=="string" and #requestQueue<20 then table.insert(requestQueue,e) end end)
@@ -3152,6 +3180,12 @@ local function photoTick(me,blocked)
  end
 end
 vise.on_tick(function(dt)
+ if Store.restore then
+  Store.restore()
+  Store.restore=nil
+  pendingNames=not storeBlocked
+  return
+ end
  diagnosticsClock+=math.max(0,math.min(dt or 0,0.2))
  if not N.available() then Beacon.clear(beacon);endActivity("native unavailable");Gestures.cancel(gestures);Arrival.cancel(arrivals);Voice.cancel(voice);resetStreet();cancelInvite();pendingDance=nil;Dance.cancel(dance);hidePrompt();closeGroup();diagnostic("blocked","native bridge unavailable");return end
  Beacon.tick(beacon);Beacon.tick(companion.marker)
@@ -3173,7 +3207,8 @@ vise.on_tick(function(dt)
    if not a.proxy and (not valid(a.h) or model(a.h)~=a.model or outfit(a.h)~=a.outfit) then Characters.unbind(handles,live,id) end
   end
  end
- companion.wardrobe(me)
+ -- Optional clothing integrations must never disable the phone tick.
+ companion.tryWardrobe(me)
  local flags=safe("MISC::_GET_PAUSE_STATE_FLAGS","->i32")
  local paused=flags~=0 or safe("GRAPHICS::_IS_ANIMPOSTFX_STACKHASH_PLAYING","u32->b",0xF4089660)==true
  local mission=false;local mo,mv=pcall(vise.gameui.mission_flag);if mo then mission=mv==true end
@@ -3210,7 +3245,12 @@ vise.on_tick(function(dt)
   for _,e in ipairs(queue) do
    local ok,val=false,nil
    if world==state then ok,val=pcall(dispatch,e.fn,type(e.args)=="table" and e.args or {}) end
-   pcall(vise.events.emit,"phone_kit.reply",{id=e.id,ok=ok,v=ok and val or "Request failed"})
+   if not ok then diagnostic("phone request failed",e.fn) end
+   local sent,n=pcall(vise.events.emit,"phone_kit.reply",{id=e.id,ok=ok,v=ok and val or "Request failed"})
+   if not sent or n==0 then diagnostic("phone reply unavailable",e.fn)
+   elseif ok and e.fn=="connection.state" and not companion.phoneReady then
+    companion.phoneReady=true;vise.log("[Connection] phone state reply sent.")
+   end
   end
  end
  if paused or mission then Selfie.cancel(selfie) elseif selfie.id then selfieTick(me,dt) end
@@ -3315,4 +3355,4 @@ vise.on_unload(function(reason)
  Beacon.clear(beacon);Gestures.cancel(gestures);endActivity("unload");Arrival.cancel(arrivals);companion.unproject();save();cancelInvite();Dance.cancel(dance)
  if reason~="shutdown" then hidePrompt();closeGroup();pcall(Phone.reset,phoneLink) end
 end)
-vise.log("[Connection] v2.9.14 ready. Mixed outfit styles, live attraction and developer mode. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")
+vise.log("[Connection] v2.9.15 ready. Staged startup and incremental wardrobe scan. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")

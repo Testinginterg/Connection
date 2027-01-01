@@ -17,12 +17,15 @@ local function list(t)
  assert(#t==count,"sparse list")
  return count
 end
-local function validate(byPlayer)
+local function validate(byPlayer,pause)
+ local profiles=0
  assert(type(byPlayer)=="table","bad save root")
  for model,s in pairs(byPlayer) do
   assert(type(model)=="string" and model~="" and type(s)=="table" and s.schema==1,"unsupported player schema")
   assert(type(s.profiles)=="table" and integer(s.next) and s.next>0 and finite(s.clock) and s.clock>=0,"invalid player")
   for id,c in pairs(s.profiles) do
+   profiles+=1
+   if pause and profiles%48==0 then pause() end
    assert(type(id)=="string" and type(c)=="table" and c.id==id,"profile identity mismatch")
    list(c.messages)
    for _,m in ipairs(c.messages) do
@@ -53,10 +56,15 @@ end
 -- An order-sensitive checksum detects accidental truncation, reordering and edits.
 local function check(str)
  local a,b=1,0
- for i=1,#str do
-  a+=string.byte(str,i)
-  b+=a
+ -- Same checksum as the byte loop, with one VM call per eight bytes.
+ local i=1
+ while i+7<=#str do
+  local x1,x2,x3,x4,x5,x6,x7,x8=string.byte(str,i,i+7)
+  b+=8*a+8*x1+7*x2+6*x3+5*x4+4*x5+3*x6+2*x7+x8
+  a+=x1+x2+x3+x4+x5+x6+x7+x8
+  i+=8
  end
+ for k=i,#str do a+=string.byte(str,k);b+=a end
  return (b%65521)*65536+(a%65521)
 end
 -- Preserve small /2 saves. Large saves use bounded back-references into the
@@ -71,12 +79,15 @@ local function ordinal(b)
  assert(b>=35 and b<=125 and b~=92,"bad reference")
  return if b>92 then b-36 else b-35
 end
-local function expand(payload)
+local function expand(payload,pause)
+ local blocks=0
  local n=tonumber(payload:sub(1,6))
  assert(n and n>0 and n<=MAX_STREAM and n%1==0,"invalid expansion size")
  local out=buffer.create(n)
  local i,used=7,0
  while i<=#payload do
+  blocks+=1
+  if pause and blocks%384==0 then pause() end
   local mark=string.find(payload,"!",i,true) or #payload+1
   local count=mark-i
   assert(used+count<=n,"long literal")
@@ -204,9 +215,9 @@ local function encode(state)
  for start=1,#payload,PART do table.insert(chunks,string.sub(payload,start,start+PART-1)) end
  return {format=format,bytes=#payload,checksum=check(payload),chunks=chunks}
 end
-local function decode(stored)
+local function decode(stored,pause)
  assert(type(stored)=="table","missing storage value")
- if stored.format==nil then return validate(stored) end
+ if stored.format==nil then return validate(stored,pause) end
  assert(Store.supports(stored.format),"unsupported storage format")
  for key in pairs(stored) do
   assert(key=="format" or key=="bytes" or key=="checksum" or key=="chunks","unknown storage field")
@@ -219,8 +230,28 @@ local function decode(stored)
  end
  local payload=table.concat(stored.chunks)
  assert(check(payload)==stored.checksum,"save checksum mismatch")
- if stored.format==PACKED then payload=expand(payload) end
- local raw=string.gsub(payload,"~(%x%x)",function(h) return string.char(tonumber(h,16)) end)
+ if pause then pause() end
+ if stored.format==PACKED then payload=expand(payload,pause) end
+ local function unescape(h) return string.char(tonumber(h,16)) end
+ local raw
+ if pause and #payload>6144 then
+  local parts={}
+  local i=1
+  while i<=#payload do
+   local last=math.min(i+6143,#payload)
+   if last<#payload then
+    if payload:byte(last)==126 then last-=1
+    elseif payload:byte(last-1)==126 then last-=2 end
+   end
+   parts[#parts+1]=string.gsub(payload:sub(i,last),"~(%x%x)",unescape)
+   i=last+1
+   pause()
+  end
+  raw=table.concat(parts)
+ else
+  raw=string.gsub(payload,"~(%x%x)",unescape)
+ end
+ local fields=0
  local pos,words=1,{}
  local function field()
   local endAt=string.find(raw,":",pos,true)
@@ -231,6 +262,8 @@ local function decode(stored)
   return n
  end
  local function get(depth)
+  fields+=1
+  if pause and fields%384==0 then pause() end
   assert(depth<=16 and pos<=#raw,"invalid nesting or truncated save")
   local tag=string.sub(raw,pos,pos);pos+=1
   if tag=="t" then return true end
@@ -258,13 +291,14 @@ local function decode(stored)
  end
  local state=get(0)
  assert(pos==#raw+1,"unexpected save data")
- return validate(state)
+ if pause then pause() end
+ return validate(state,pause)
 end
-local function safe(fn,input)
- local ok,res=pcall(fn,input)
+local function safe(fn,input,pause)
+ local ok,res=pcall(fn,input,pause)
  if not ok then return nil,tostring(res) end
  return res
 end
 function Store.pack(state) return safe(encode,state) end
-function Store.unpack(data) return safe(decode,data) end
+function Store.unpack(data,pause) return safe(decode,data,pause) end
 return Store

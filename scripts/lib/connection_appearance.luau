@@ -10,11 +10,13 @@ local affinities={
 }
 -- Base wardrobe IDs from ACDevkit/Kerosene (MIT), see docs/wardrobe-license.md.
 -- Additional garment IDs from Leonida Outfitters 2.3.3. Weights are Connection estimates.
-local catalog={}
+-- Only search for equipped IDs. A string of fixed-width IDs cannot contain
+-- a ninth hex digit, so a full eight-digit match is always an entire item.
+local groups,cache={},{}
 do
  local function group(label,weight,casual,sporty,smart,street,ids)
   local row={label=label,weight=weight,casual=casual,sporty=sporty,smart=smart,street=street}
-  for h in string.gmatch(ids,"%x+") do catalog[tonumber(h,16)]=row end
+  row.ids=ids;table.insert(groups,row)
  end
  group("bag",2,35,20,0,45,[[
   03FD6C1A 052CBD28 0B099DBE 0F309FB2 142C98E2 1ACE4F4C 26C7DF6D 26FFAEFF 2C67E0F0 36A07572 3E5592E2 40DA33CF
@@ -1212,6 +1214,15 @@ do
  ]])
 end
 
+local function garment(k)
+ local found=cache[k]
+ if found~=nil then return found end
+ for _,row in ipairs(groups) do
+  if string.find(row.ids,k,1,true) then cache[k]=row;return row end
+ end
+ -- Modded and unknown IDs need no entry in a permanent negative cache.
+ return nil
+end
 local function hex(id) return string.format("%08X",id) end
 local function hash(id) return type(id)=="number" and id%1==0 and id>0 and id<=4294967295 end
 function M.get(state,key)
@@ -1249,7 +1260,7 @@ function M.score(state,key,worn)
    local k=hex(id)
    local tag=state.garments and state.garments[k]
    if not table.find(styles,tag) then tag=nil end
-   local row=catalog[id]
+   local row=garment(k)
    if tag or row then
     local w=if row then row.weight else 2
     for _,s in ipairs(styles) do
@@ -1294,109 +1305,127 @@ function M.tag(state,view,id,tag)
 end
 -- VISE story wardrobe, inventory records for 1.0.2.1. All buffer offsets and
 -- read-only calls are documented in docs/wardrobe-license.md. No raw pointers.
-local function inventory(me,call)
- local inv=call("0x5C09919CEC2DCB5D","h->i32",me)
- if type(inv)~="number" or inv==0 or inv==-1 then return nil end
- local root=buffer.create(32)
- if call("0xE7A37576779202C1","i32,buf,u32,u32,buf->b",inv,buffer.create(32),0x350BCC77,0x3DABBFA7,root)~=true then return nil end
- local function guid(b,offset)
-  local v=buffer.create(32)
-  buffer.copy(v,0,b,offset or 0,16)
-  return v
- end
- local function record(id)
-  local rec=buffer.create(128)
-  if call("0x3B546F7668FF1710","i32,buf,buf,b->b",inv,id,rec,false)==true then return rec end
- end
- local function child(id,i,rec)
-  return call("0xD4C7C4BB3265B7A0","i32,buf,i32,buf->b",inv,id,i,rec)==true
- end
+local function guid(rec,offset)
+ local out=buffer.create(32)
+ buffer.copy(out,0,rec,offset or 0,16)
+ return out
+end
+local function child(call,j,id,index)
+ return call("0xD4C7C4BB3265B7A0","i32,buf,i32,buf->b",j.inv,id,index,j.rec)==true
+end
+local function record(call,j,id)
+ return call("0x3B546F7668FF1710","i32,buf,buf,b->b",j.inv,id,j.rec,false)==true
+end
+
+-- Each transition makes at most one native call. The job owns its copied
+-- GUIDs and cursor positions. Never retain any borrowed data between ticks.
+local function advance(j,me,call)
  local u=buffer.readu32
- local parent
- for _=1,9 do
-  local rec=record(root)
-  if not rec then return nil end
-  if bit32.bor(u(rec,20),u(rec,24),u(rec,28),u(rec,32))==0 then parent=rec;break end
-  root=guid(rec,20)
- end
- if not parent or u(parent,56)>64 then return nil end
- local function collect(b)
-  local count=u(b,56)
-  if count<1 or count>8192 then return nil end
-  local key=guid(b)
-  local male,worn,checked=false,{},{}
-  local entry=buffer.create(128)
-  for i=0,count-1 do
-   if not child(key,i,entry) then return nil end
-   local item=u(entry,16)
-   if item==0xF31883A7 then return nil end
-   if item==0x28B9713F then male=true
-   elseif item~=0 and buffer.readu8(entry,40)~=0 then
-    if #worn>=64 then return nil end
-    table.insert(worn,item);table.insert(checked,i)
+ for _=1,24 do
+  local phase=j.phase
+  local b=j.rec
+  if phase=="inventory" then
+   local inv=call("0x5C09919CEC2DCB5D","h->i32",me)
+   if type(inv)~="number" or inv==0 or inv==-1 then
+    j.phase="count"
+   else
+    j.inv=inv;j.root=buffer.create(32);j.rec=buffer.create(128)
+    j.phase="root"
    end
-  end
-  if not male then return nil end
-  local final=record(key)
-  if not final or u(final,56)~=count then return nil end
-  for ix,i in ipairs(checked) do
-   if not child(key,i,entry) or u(entry,16)~=worn[ix] or buffer.readu8(entry,40)==0 then return nil end
-  end
-  if call("0x5C09919CEC2DCB5D","h->i32",me)~=inv then return nil end
-  return worn
- end
- local actor,ward=buffer.create(128),buffer.create(128)
- for i=0,u(parent,56)-1 do
-  if child(root,i,actor) and u(actor,16)==0x4F31C2D3 and u(actor,56)<=256 then
-   local id=guid(actor)
-   for j=0,u(actor,56)-1 do
-    if child(id,j,ward) and u(ward,16)==0x350BCC77 then
-     local ids=collect(ward)
-     if ids then return ids end
+  elseif phase=="root" then
+   if call("0xE7A37576779202C1","i32,buf,u32,u32,buf->b",j.inv,buffer.create(32),0x350BCC77,0x3DABBFA7,j.root)==true then
+    j.up=0;j.phase="parent"
+   else j.phase="count" end
+  elseif phase=="parent" then
+   j.up=j.up+1
+   if not record(call,j,j.root) then j.phase="count"
+   elseif bit32.bor(u(b,20),u(b,24),u(b,28),u(b,32))==0 then
+    j.actors=u(b,56);j.actorIndex=0;j.phase="actor"
+   elseif j.up>=9 then j.phase="count"
+   else j.root=guid(b,20) end
+  elseif phase=="actor" then
+   if j.actorIndex>=j.actors or j.actors>64 then j.phase="count"
+   else
+    local i=j.actorIndex;j.actorIndex=i+1
+    if child(call,j,j.root,i) and u(b,16)==0x4F31C2D3 and u(b,56)<=256 then
+     j.actor=guid(b);j.wards=u(b,56);j.wardIndex=0;j.phase="wardrobe"
     end
    end
-  end
+  elseif phase=="wardrobe" then
+   if j.wardIndex>=j.wards then j.phase="actor"
+   else
+    local i=j.wardIndex;j.wardIndex=i+1
+    if child(call,j,j.actor,i) and u(b,16)==0x350BCC77 and u(b,56)>0 and u(b,56)<=8192 then
+     j.ward=guid(b);j.count=u(b,56);j.index=0;j.male=false
+     j.worn={};j.checked={};j.phase="item"
+    end
+   end
+  elseif phase=="item" then
+   local i=j.index;j.index=i+1
+   if not child(call,j,j.ward,i) then j.phase="wardrobe"
+   else
+    local id=u(b,16)
+    if id==0xF31883A7 then j.phase="wardrobe"
+    elseif id==0x28B9713F then j.male=true
+    elseif id~=0 and buffer.readu8(b,40)~=0 then
+     if #j.worn>=64 then j.phase="wardrobe"
+     else table.insert(j.worn,id);table.insert(j.checked,i) end
+    end
+    if j.phase=="item" and j.index==j.count then
+     if j.male then j.phase="checkCount" else j.phase="wardrobe" end
+    end
+   end
+  elseif phase=="checkCount" then
+   if not record(call,j,j.ward) or u(b,56)~=j.count then j.phase="wardrobe"
+   elseif #j.checked==0 then j.phase="checkInventory"
+   else j.index=1;j.phase="checkItem" end
+  elseif phase=="checkItem" then
+   local i=j.index;j.index=i+1
+   if not child(call,j,j.ward,j.checked[i]) or u(b,16)~=j.worn[i] or buffer.readu8(b,40)==0 then
+    j.phase="wardrobe"
+   elseif i==#j.checked then j.phase="checkInventory" end
+  elseif phase=="checkInventory" then
+   if call("0x5C09919CEC2DCB5D","h->i32",me)==j.inv then return "inventory",j.worn end
+   j.phase="wardrobe"
+  -- Older bridges may lack the story tree. An owned item alone is never scored.
+  elseif phase=="count" then
+   local n=call("VISE::_WARDROBE_ITEM_COUNT","u32->u32",0)
+   if not hash(n) or n>8192 then return "unavailable" end
+   j.count=n;j.index=0;j.worn={};j.phase="owned"
+  elseif phase=="owned" then
+   j.id=call("VISE::_WARDROBE_GET_ITEM","u32,u32->u32",0,j.index)
+   if not hash(j.id) then return "unavailable" end
+   j.phase="using"
+  elseif phase=="using" then
+   local yes=call("0xB9548C32BD16DC09","h,u32->b",me,j.id)
+   if type(yes)~="boolean" then return "unavailable" end
+   if yes then
+    if #j.worn>=64 then return "unavailable" end
+    table.insert(j.worn,j.id)
+   end
+   j.index=j.index+1
+   if j.index==j.count then j.phase="checkOwned" else j.phase="owned" end
+  elseif phase=="checkOwned" then
+   if j.count~=call("VISE::_WARDROBE_ITEM_COUNT","u32->u32",0) then return "unavailable" end
+   if #j.worn==0 then return "components",j.worn end
+   j.index=1;j.phase="checkUsing"
+  elseif phase=="checkUsing" then
+   if call("0xB9548C32BD16DC09","h,u32->b",me,j.worn[j.index])~=true then return "unavailable" end
+   if j.index==#j.worn then return "components",j.worn end
+   j.index=j.index+1
+  else return "unavailable" end
  end
  return nil
 end
--- Older bridges may lack the story tree. An owned item alone is never scored.
-local function components(me,call)
- local count=call("VISE::_WARDROBE_ITEM_COUNT","u32->u32",0)
- if not hash(count) or count>8192 then return nil end
- local worn={}
- for i=0,count-1 do
-  local id=call("VISE::_WARDROBE_GET_ITEM","u32,u32->u32",0,i)
-  if not hash(id) then return nil end
-  local yes=call("0xB9548C32BD16DC09","h,u32->b",me,id)
-  if type(yes)~="boolean" then return nil end
-  if yes then table.insert(worn,id);if #worn>64 then return nil end end
- end
- if count~=call("VISE::_WARDROBE_ITEM_COUNT","u32->u32",0) then return nil end
- for _,id in ipairs(worn) do if call("0xB9548C32BD16DC09","h,u32->b",me,id)~=true then return nil end end
- return worn
-end
--- Spread even a fully unlocked wardrobe across frames. Discard incomplete
--- scans on a model/actor/outfit change and publish only a completed result.
+
 function M.scan(reader,me,key,now,safe)
  if reader.me~=me or reader.key~=key then
   table.clear(reader);reader.me=me;reader.key=key
  end
  if not me or now<(reader.due or 0) then return false end
- if not reader.job then
-  reader.job=coroutine.create(function()
-   local calls=0
-   local function read(...)
-    if calls>=24 then calls=0;coroutine.yield() end
-    calls+=1
-    return safe(...)
-   end
-   local ids=inventory(me,read)
-   if ids then return ids,"inventory" end
-   return components(me,read),"components"
-  end)
- end
- local ok,worn,source=coroutine.resume(reader.job)
- if ok and coroutine.status(reader.job)~="dead" then return false end
+ if not reader.job then reader.job={phase="inventory"} end
+ local ok,source,worn=pcall(advance,reader.job,me,safe)
+ if ok and not source then return false end
  reader.job=nil
  if not ok or not worn then
   reader.due=now+6;reader.source="unavailable";reader.worn=nil
@@ -1405,4 +1434,5 @@ function M.scan(reader,me,key,now,safe)
  end
  return true
 end
+
 return M
