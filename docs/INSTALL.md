@@ -1,8 +1,8 @@
-# Install and use Connection 2.9.10-preview
+# Install and use Connection 2.9.11
 
 Connection adds street conversations, phone messages and outings in GTA VI free roam. Its phone app is called **Plenty of Flakes**. Play as **Jason** to use the 70 relationship topics and follow-up texts about shared moments.
 
-This preview uses offline simulations for automated checks. Live venue streaming, hand placement, item transfers and compatibility with other mods still need in-game verification.
+This release uses offline simulations for automated checks. Live venue streaming, hand placement, item transfers and compatibility with other mods still need in-game verification.
 
 ## What you need
 
@@ -27,6 +27,8 @@ Street small talk uses the game’s ambient speech. The separate model-specific 
 
 ## Install or update
 
+**Before upgrading**, keep a copy of your save. The [2.9.11 save notes](2.9.11.md#saves-and-rollback) explain when a large save needs the new reader and how to roll back.
+
 1. End any active outing, close the game and back up the files you will replace. If present, also back up `scripts/.data/connection.json` and any linked mod saves. Keep the backups outside the active scripts folder.
 2. Extract this release into a separate folder. If you wrote custom stories, back up your topic JSON and rebuild it against this release using the [author guide](CONVERSATIONS.md). Find the release’s `scripts` folder. Merge its contents into the game's existing `scripts` folder. Preserve unrelated files and directories. Replace the Connection files together when updating. If you have a custom scene catalog, preserve your own `scripts/phone_kit/apps/connection/library.js` and portrait directory.
 3. Check the paths below. A second `scripts` directory or a repository name between the game folder and the files will prevent discovery.
@@ -37,7 +39,7 @@ Street small talk uses the game’s ambient speech. The separate model-specific 
    | Core and dialogue modules | `scripts/lib/connection_core.luau`, `scripts/lib/connection_texts.luau`, `scripts/lib/connection_packs.luau`, `scripts/lib/connection_variants.luau` |
    | Phone app | `scripts/phone_kit/apps/connection/app.json`, with `index.html` and the app assets alongside it |
 
-4. Start the game and enter free roam. Look for a `[Connection] v2.9.10-preview ready.` startup line in `vise.log`, then open **Plenty of Flakes** on the phone. Keep only one active copy of the main script.
+4. Start the game and enter free roam. Look for a `[Connection] v2.9.11 ready.` startup line in `vise.log`, then open **Plenty of Flakes** on the phone. Keep only one active copy of the main script.
 
 ### Optional portrait setup on Windows
 
@@ -84,7 +86,7 @@ Open **Chats → contact → Plans**. Hangouts and drives unlock at 15 points, s
 1. After acceptance, select **Set waypoint**. Only one companion can be active at a time. An eligible booking stays open until you arrive or cancel.
 2. Travel toward the pin. Connection looks for a clear, navigable spot outside your view. It creates a temporary actor using the contact's model and leaves the original pedestrian in place. The outfit may differ without changing the saved profile.
 3. Close the phone, get out of your vehicle and approach on foot. The outing starts automatically when you are within 18 metres of the pin and less than five metres from the companion, on the same level with clear sight.
-4. Use **Plans** or the street menu to **Wait here**, **Come along**, **Stay together** or **Let them mingle** when available. For a drive, take the driver's seat and stay parked with a free passenger seat while they board. Stop safely before ending the ride.
+4. Use **Plans** or the street menu to **Wait here**, **Come along**, **Stay together** or **Let them mingle** when available. Move within 25 metres before asking them to come along. A reunion enters Memory once you are back together. For a drive, take the driver's seat and stay parked with a free passenger seat while they board. Stop safely before ending the ride.
 5. Choose **End hangout**, **End drive** or **End date** to finish. Use **Withdraw invitation** before the reply or **Cancel plan** after acceptance. For an eligible expired booking, **Resume meetup** keeps the same location.
 
 ## Companion controls
@@ -115,6 +117,12 @@ Each contact can retain up to six recent shared moments. Repeating the same acti
 
 A contact can bring up a shared moment in their next eligible message. NPCs start new chats between 8 a.m. and 11 p.m. in game. Quiet periods, a pending answer, the relationship and recent mood still matter. A follow-up can arrive later. Opening the topic list leaves your choices intact.
 
+### Invitations and memory
+
+Finish the current conversation or choose **Wrap up** and wait for the reply before a private invitation. Both private options count toward the 50 messages per contact per game hour and respect the normal send cooldown. Private exchanges stay inside Connection. A pin repair updates Plans without replacing a pending conversation.
+
+In **Memory**, completed conversations appear by title with the grade from the ending. A separate nearby dance entry means the companion danced on their own. Paired dance dialogue requires a confirmed shared dance.
+
 ## Troubleshooting
 
 | Symptom | Check |
@@ -130,6 +138,7 @@ A contact can bring up a shared moment in their next eligible message. NPCs star
 | **Hold hands** is unavailable in Plans | Read the hint beside it. Check the score, current activity, consent cooldown and OStimGTA scene support. The walking control is separate. |
 | No **Give drink** or **Give item** prompt | Confirm the outing is active, focus on the intended person and try an item the game allows you to hand over. Both the native prompt and fallback need a valid item. |
 | No **Shared moment** topic | Check that the interaction completed with this contact. Finish any active thread. A moment may have already started a conversation or been replaced by a more recent event. |
+| Storage warning | Check **Settings**. If storage is nearly full, background discovery pauses. Back up the existing save before deciding whether to remove contacts. If writing failed, keep the game open while the mod retries. |
 | Log says `save protected` | Exit and preserve the current save. Check storage access and the matching script version before trying again. Avoid deleting the file to clear the warning. |
 
 ### What to look for in the log

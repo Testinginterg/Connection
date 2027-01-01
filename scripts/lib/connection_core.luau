@@ -42,11 +42,24 @@ function M.profile(s,r,source,active,release,knownName,nameSource)
     if release then release(id) end
    end
   end
-  if #s.deck>=40 then return nil end
+  -- A full card list must never prevent a new street encounter. Keep
+  -- inactive, previously met people in profiles for recognition and history.
+  if #s.deck>=40 then
+   local retire
+   for i,id in ipairs(s.deck) do
+    local prior=s.profiles[id]
+    if prior and (prior.greeted or prior.attempted or prior.source~="app")
+     and (not active or not active(id)) then retire=i;break end
+   end
+   if retire then table.remove(s.deck,retire)
+   elseif source=="app" then return nil end
+  end
  end
  local n=s.next;s.next+=1
  local c={id="contact-"..n,name=knownName or (pick(names,r).." "..string.char(65+math.floor(r()*26)).."."),nameSource=nameSource,personality=pick(personality,r),style=pick(styles,r),favorite=pick(topics,r),activity=pick(activities,r),friendship=0,trust=0,attraction=0,source=source,matched=false,attempted=false,messages={},lastText=-1000,lastInvite=-1000,dates=0}
- s.profiles[c.id]=c;table.insert(s.deck,c.id);return c
+ s.profiles[c.id]=c
+ if #s.deck<40 then table.insert(s.deck,c.id) end
+ return c
 end
 function M.get(s,id) if type(id)~="string" then return nil end;return s.profiles[id] end
 function M.list(s)
@@ -56,6 +69,15 @@ end
 function M.public(c) return {id=c.id,name=c.name,personality=c.personality,style=c.style,favorite=c.favorite,activity=c.activity,points=score(c),tierName=Texts.tier(c),friendship=c.friendship,trust=c.trust,attraction=c.attraction,messages=c.messages,plan=c.plan,dates=c.dates,dateAccepted=c.dateAccepted==true,canHangout=M.can(c,"hangout"),canSelfie=M.can(c,"selfie"),canAsk=M.can(c,"ask"),canInvite=c.matched and c.dates>0 and score(c)>=70,matched=c.matched,source=c.source} end
 function M.affinity(c,style) return Appearance.affinity(c,style) end
 function M.received(c,text) hist(c,"them",text) end
+function M.chatBusy(c)
+ local a=c.texting
+ return c.branchStep or c.contextStep or (not c.topicSerial and c.lastBranch and c.replyAnchor)
+   or (a and (a.pack or a.story or a.waiting or (a.queue and #a.queue>0)))
+end
+function M.pinNotice(c,text)
+ if M.chatBusy(c) then return false end
+ M.received(c,text);return true
+end
 function M.sent(c,text) hist(c,"you",text) end
 local intros={
  outgoing="Hey, it's me. I was gonna wait ten minutes to look cool. Made it about forty seconds.",
@@ -183,6 +205,13 @@ function M.textView(s,c,minute,modern)
 end
 function M.planPending(c) return Texts.planPending(c) end
 function M.meeting(c,minute) return Texts.meeting(c,minute) end
+function M.pendingTitle(s,c,minute)
+ local a=c and c.texting
+ local head=a and a.queue and a.queue[1]
+ if not head or not head.pc or not a.pack or head.due>s.clock then return nil end
+ local d=Texts.view(s,c,minute,true).dialogue
+ return d and d.active and d.active.label
+end
 function M.advanceReply(s,c,minute,point)
  local text,mood,t,event=Texts.advance(s,c,minute,point)
  if not text then return nil end
@@ -347,12 +376,28 @@ function M.ask(s,id,r,inPerson)
  if not accepted then return false,"They declined this time." end
  c.dateAccepted=true;return true,"Date accepted."
 end
-function M.invite(s,id,r,preference)
+function M.privateBlock(s,c,minute,view)
+ if M.chatBusy(c) or (view and view.dialogue and view.dialogue.active) then
+  return "Finish your conversation before inviting them."
+ end
+ local ok,why=Texts.canPlan(s,c,minute)
+ if not ok then return why end
+ if c.lastPrivateInvite and s.clock-c.lastPrivateInvite<300 then return "Wait before asking again." end
+end
+function M.invite(s,id,r,preference,minute)
  local c=M.get(s,id);if not c or not c.matched or c.dates<1 or score(c)<70 then return false,"Complete a date and reach 70 points first." end
- if c.lastPrivateInvite and s.clock-c.lastPrivateInvite<300 then return false,"Wait before asking again." end
- c.lastPrivateInvite=s.clock;hist(c,"you",if preference then "Feel like "..preference.." tonight?" else "Want to spend some time together, just us?")
- local chance=clamp(0.25+score(c)*0.006,0.15,0.9)
- if r()>=chance then hist(c,"them","Maybe another time.");return false,"They declined the invitation." end
+ if M.chatBusy(c) then return false,"Finish your conversation before inviting them." end
+ local blocked=M.privateBlock(s,c,minute,Texts.view(s,c,minute,true))
+ if blocked then return false,blocked end
+ local ok,why,a,q,sends=Texts.canPlan(s,c,minute)
+ if not ok then return false,why end
+ local accepted=r()<clamp(0.25+score(c)*0.006,0.15,0.9)
+ table.insert(sends,minute)
+ a.sends=sends;a.queue=q;a.lastMinute=minute;a.lastIncoming=s.clock
+ a.nextAt=s.clock+math.clamp(5+math.floor(r()*26),5,30)
+ c.texting=a;c.lastPrivateInvite=s.clock;c.lastText=s.clock
+ hist(c,"you",if preference then "Feel like "..preference.." tonight?" else "Want to spend some time together, just us?")
+ if not accepted then hist(c,"them","Maybe another time.");return false,"They declined the invitation." end
  hist(c,"them",if preference then "I'd like that. Just us." else "Yes, let's spend some time together.")
  return true,"Invitation accepted. Close the phone to continue."
 end

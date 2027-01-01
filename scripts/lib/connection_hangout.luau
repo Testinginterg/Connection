@@ -200,23 +200,23 @@ end
 -- window. Only the original verified passenger may be asked to step out.
 function Hangout.release(j,d,dt)
  if not j or j.ended or not j.ride or j.meetingOnly or not d or d.blocked or j.me~=d.me then return true end
- if d.paused or d.suspended then return false end
+ if d.paused or d.suspended then j.parkedRelease=0;j.stoppedFor=0;return false end
  dt=if number(dt) then math.min(dt,1) else 0
  local function wait()
   j.stoppedFor=0;return false
  end
  local owned=authority(j,d,dt)
  if owned==false then return true end
- if not owned then return wait() end
  if not same(j,d) or not d.valid(j.ride) then return true end
- j.releaseAge=(j.releaseAge or 0)+dt
- j.t+=dt
- -- A long drive never exhausts the release window. A blocked door or
- -- an unreadable seat in a continuously parked car can time out safely.
+ -- A group read can fail while the car is observably stationary. Keep
+ -- timing that stop, but never act on the passenger without authority.
  if parked(d,j.ride) then
   j.parkedRelease=(j.parkedRelease or 0)+dt
-  if j.parkedRelease>=60 then return true end
+  if j.parkedRelease>=60 then j.parkedTimeout=true;return true end
  else j.parkedRelease=0 end
+ if not owned then return wait() end
+ j.releaseAge=(j.releaseAge or 0)+dt
+ j.t+=dt
  local v,known=vehicle(d,j.h)
  if j.token and not known then return wait() end
  if v and v~=j.ride then return true end
@@ -290,8 +290,17 @@ local function rideTransition(j,d,mine,theirs,r)
  if (getting or mine or theirs or j.ride) and not known then waitCar(j,"Checking vehicle.");return true end
  local v=mine or requested or theirs or j.ride
  if not v or not d.valid(v) or n("ENTITY::IS_ENTITY_A_VEHICLE","h->b",v)~=true then
-  if not (getting or trying or mine or theirs or j.ride) then
-   if j.rideCheck and not d.partner.restore(j,d) then waitCar(j,"Checking companion.");return true end
+  if not (getting or trying or mine or theirs or requested) then
+   -- An unloaded car is not proof of an exit. Require both actual vehicle
+   -- handles and both pending entry handles to be explicitly empty.
+   if j.ride then
+    if (j.entryAt and j.t-j.entryAt<=18) or not d.partner.footPair(d,j) then
+     waitCar(j,"Checking vehicle.");return true
+    end
+   end
+   if (j.rideCheck or j.rideProbe or j.rideGuard or j.ridePending) and not d.partner.restore(j,d) then waitCar(j,"Checking companion.");return true end
+   if j.controlLost then return close(j,"Companion ownership changed.") end
+   if j.ride then clearRide(j) end
    return false
   end
   waitCar(j,"Checking vehicle.");return true

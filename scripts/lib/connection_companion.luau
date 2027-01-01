@@ -123,7 +123,7 @@ local function lostFoot(j,d,a)
    or not j.token or j.ended or j.meetingOnly or j.waiting or j.distress
    or j.scene or j.exchange or j.dateWorld or j.releaseAge or j.nativeBlocked
    or d.me~=j.me or d.blocked or d.paused or d.suspended then return false,"inactive or changed foot proxy" end
- if j.ride or j.enter or j.aboard or j.rideTarget or j.rideGuard or j.rideCheck or j.rideJoin
+ if j.ride or j.enter or j.aboard or j.rideTarget or j.rideGuard or j.ridePending or j.rideCheck or j.rideJoin
    or j.boardHold or j.ridePanic or j.climb or j.entryAt or j.leaveAt or j.groupGrace or j.seat~=nil
    then return false,"vehicle or ride guard active" end
  if not d.permit or d.permit(j)~=true or not d.owns or d.owns(j.h)~=true
@@ -161,12 +161,13 @@ local function footPair(d,j)
  end
  return true
 end
+P.footPair=footPair
 function P.check(j,d,dt)
  if j.controlLost then return false end
  local a=j.formation
  local function reject(reason)
   j.controlLost=reason
-  local retained=a or j.rideGuard
+  local retained=a or j.rideGuard or j.ridePending
   if retained then retained.rejected=reason end
   note(j,d,"checkNote","check rejected / "..reason)
   return false
@@ -182,7 +183,7 @@ function P.check(j,d,dt)
   P.pauseCheck(j)
   -- t is frozen until a complete sample. Count only confirmed active foot time.
   if j.token and not j.meetingOnly and not (d.paused or d.blocked or d.suspended or
-    j.ride or j.rideTarget or j.rideGuard or j.aboard or j.enter or j.rideCheck)
+    j.ride or j.rideTarget or j.rideGuard or j.ridePending or j.aboard or j.enter or j.rideCheck)
     and footPair(d,j) then
    j.unconfirmedAge=(j.unconfirmedAge or 0)+math.clamp(dt or 0,0,1)
    if j.unconfirmedAge>=6 then trace(d,j,"check timeout / "..kind);return false end
@@ -237,8 +238,8 @@ function P.protect(j,d,v,r,driverReady,allowJoin)
   if j.rideJoin~=v then j.rideJoin=v;j.nextGroup=j.t end
   P.walk(j,d,r,true)
  end
- local a=j.formation
- if a and not P.authorized(j,d) then return false end
+ local a=j.formation or j.rideProbe
+ if a and (not matches(j,a) or not P.authorized(j,d)) then return false end
  -- Mirror the reversible PE event block, only on a participating contact.
  -- Restore only a flag changed here. Never rewrite a flee or combat trait.
  if not a and driverReady and allowJoin and r<=10 then
@@ -250,10 +251,18 @@ function P.protect(j,d,v,r,driverReady,allowJoin)
   -- temporary flag first so the passenger guard can own its own lifecycle.
   if not P.releaseSpace(j,d,"boarding") or j.controlLost or not matches(j,a) then return false end
  end
- if a and not j.rideCheck then
-  j.rideCheck=true
+ if a and not j.rideCheck and j.t>=(j.rideRetry or 0) then
+  -- A fallback passenger may no longer be eligible to join the group
+  -- on the next tick. Retry only on this exact participant.
+  j.rideProbe=a;j.rideRetry=j.t+1
   local old=d.safe("PED::_GET_BLOCKING_OF_NON_TEMPORARY_EVENTS","h->b",a.h)
-  if old==false then
+  if old==true then
+   -- A pre-existing flag belongs to someone else. Only a prior write
+   -- from this outing may be promoted from pending to confirmed.
+   j.rideGuard=j.ridePending;j.ridePending=nil;j.rideCheck=true
+   j.rideProbe=nil;j.rideRetry=nil
+  elseif old==false then
+   j.ridePending=nil
    local ok,kind=party(d,j.formation or a)
    if ok==false then j.controlLost=kind end
    if not matches(j,a) then j.controlLost="ride participant changed" end
@@ -263,18 +272,24 @@ function P.protect(j,d,v,r,driverReady,allowJoin)
    end
   end
   if old==false and d.task("PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS","h,b->",a.h,true) then
-   j.rideGuard=a
-   trace(d,j,"ride event guard "..tostring(d.safe("PED::_GET_BLOCKING_OF_NON_TEMPORARY_EVENTS","h->b",a.h)))
+   local value=d.safe("PED::_GET_BLOCKING_OF_NON_TEMPORARY_EVENTS","h->b",a.h)
+   if value==true then
+    j.rideGuard=a;j.rideCheck=true;j.rideProbe=nil;j.rideRetry=nil
+    trace(d,j,"ride event guard true")
+   elseif value~=false then
+    j.ridePending=a
+   end
   end
  end
  if a then j.idleSince=nil;j.progressUntil=j.t+5 end
  return j.formation~=nil
 end
 local function forget(j)
+ j.ridePending=nil;j.rideProbe=nil;j.rideRetry=nil
  j.rideGuard=nil;j.rideCheck=nil;j.rideTarget=nil;j.rideJoin=nil;j.boardHold=nil;j.rideNote=nil
 end
 function P.restore(j,d)
- local a=j.rideGuard
+ local a=j.rideGuard or j.ridePending
  if not a then forget(j);return true end
  local retained=j.formation or a
  if j.controlLost or a.rejected or retained.rejected or not matches(j,a,true) then return false end
@@ -289,7 +304,7 @@ function P.restore(j,d)
   if d.permit and d.permit(j)~=true then return false end
   ok,kind=party(d,retained)
   if ok==false then j.controlLost=kind;retained.rejected=kind end
-  if ok~=true or j.rideGuard~=a or not matches(j,a,true) then return false end
+  if ok~=true or (j.rideGuard or j.ridePending)~=a or not matches(j,a,true) then return false end
   if not d.task("PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS","h,b->",a.h,false) or read()~=false then return false end
   trace(d,j,"ride event guard restored")
  elseif old~=false then return false end
@@ -311,7 +326,7 @@ end
 function P.detach(j,d,why)
  if not j then return true end
  why=why or "detach"
- local a=j.formation or j.rideGuard
+ local a=j.formation or j.rideGuard or j.ridePending
  if not a then forget(j);return true end
  local function defer(reason)
   note(j,d,"detachNote","detach waiting / "..reason.." / "..why)
@@ -323,7 +338,7 @@ function P.detach(j,d,why)
    if d.permit and d.permit(j)~=true then return defer("permission unavailable") end
    ok,kind=party(d,a)
   end
-  if (j.formation or j.rideGuard)~=a then return defer("participant snapshot changed") end
+  if (j.formation or j.rideGuard or j.ridePending)~=a then return defer("participant snapshot changed") end
   if not matches(j,a,true) then ok=false;kind="formation identity changed" end
   if ok==false then
    j.controlLost=kind;forget(j);j.formation=nil;j.nativeBlocked=true
@@ -375,9 +390,9 @@ function P.cleanup(j,d,dt)
   if j.spaceRetry<6 then return false end
   trace(d,j,"spacing cleanup unconfirmed / no forced change");j.spaceGuard=nil
  end
- if not (j.formation or j.rideGuard) then return true end
+ if not (j.formation or j.rideGuard or j.ridePending) then return true end
  if d.paused or d.suspended or d.blocked then return false end
- local a=j.formation or j.rideGuard
+ local a=j.formation or j.rideGuard or j.ridePending
  if d.me~=a.me or not d.bound(a.id,a.h) or not d.valid(a.h) then return true end
  dt=math.clamp(dt or 0,0,1)
  -- A transient zero at End must not discard ownership of a returning member.
@@ -386,8 +401,8 @@ function P.cleanup(j,d,dt)
   a.pending+=dt
   if a.pending>=1.5 then a.pending=nil end
  end
- if P.detach(j,d,"cleanup") or not (j.formation or j.rideGuard) then return true end
- if safeStop(d,a) then
+ if P.detach(j,d,"cleanup") or not (j.formation or j.rideGuard or j.ridePending) then return true end
+ if j.parkedTimeout or safeStop(d,a) then
   j.cleanupAge=(j.cleanupAge or 0)+dt
   if j.cleanupAge>=6 then trace(d,j,"cleanup unavailable / no forced change");return true end
  end
@@ -479,13 +494,28 @@ function P.command(j,d,key,token,op)
   or d.safe("PED::IS_PED_GETTING_INTO_A_VEHICLE","h->b",j.h)~=false then
   return false,"Wait for them to be on foot."
  end
+ if op=="resume" then
+  local r=d.distance(j.me,j.h)
+  if type(r)~="number" or not (r>=0 and r<=25) then
+   return false,"Move within 25 m. They'll wait here."
+  end
+ end
  if j.exchange or j.scene then d.interrupt(j,d) end
  if not P.detach(j,d,"wait") then return false,"Wait for them to stop." end
+ j.rejoining=op=="resume"
  j.waiting=op=="wait";j.waitAge=0;j.away=0;j.stuck=nil;j.mark=nil;j.best=nil
  j.nextHold=0;j.nextWalk=0;j.phase=if j.waiting then "holding" else "waiting"
  j.nextLeisure=j.t+5
  trace(d,j,op)
  return true,if j.waiting then "They'll wait here." else "Coming along."
+end
+-- Called only after a successful hangout tick and a fresh authority check.
+function P.reunited(j,d)
+ if not j.rejoining or j.ended or j.waiting or j.distress or j.controlLost or j.me~=d.me then return false end
+ if j.phase=="riding" and j.aboard and j.ride then return true end
+ if j.phase~="together" or j.ride or j.enter or j.rideTarget then return false end
+ local r=d.distance(j.me,j.h)
+ return type(r)=="number" and r>=0 and r<=2.7 and footPair(d,j) and d.inSight(j.me,j.h)==true
 end
 -- Only an active, script-owned meetup actor may use the native event filter.
 -- This is separate from the passenger guard. Keep the snapshot through a
@@ -533,7 +563,7 @@ local function calmPair(j,d)
 end
 function P.space(j,d)
  if j.ended or not j.token or j.meetingOnly or d.blocked or d.paused or j.controlLost
-   or not j.proxy or not j.proxy.owned or not j.h or d.me~=j.me or j.rideGuard or j.rideCheck
+   or not j.proxy or not j.proxy.owned or not j.h or d.me~=j.me or j.rideGuard or j.ridePending or j.rideCheck
    or j.distress or j.ride or j.rideTarget or j.aboard or j.enter or j.ridePanic then
   return P.releaseSpace(j,d,"inactive")
  end
@@ -559,7 +589,7 @@ function P.space(j,d)
   return false
  end
  if not calmPair(j,d) or not P.authorized(j,d) or not spaceOwner(j,d,a,false) or j.controlLost
-   or j.ended or j.rideGuard or j.rideCheck or j.ride or j.enter or j.aboard or j.rideTarget
+   or j.ended or j.rideGuard or j.ridePending or j.rideCheck or j.ride or j.enter or j.aboard or j.rideTarget
    or not matches(j,a) then return false end
  if not d.task("PED::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS","h,b->",a.h,true) then
   j.spaceExternal=true;trace(d,j,"spacing unavailable / setter declined");return false

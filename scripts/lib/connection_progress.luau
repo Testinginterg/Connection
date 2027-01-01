@@ -71,13 +71,13 @@ function Progress.reset(c)
  c.branchAt=nil
  pending[c]=nil
 end
-function Progress.delivered(c,topic,mood,gameMinute,clock)
+function Progress.delivered(c,topic,mood,gameMinute,clock,packTitle)
  if not c then return nil end
  local step,at=c.branchStep,c.branchAt
  local ctx,stamp=c.contextStep,c.contextAt
  Progress.reset(c)
  if c.matched~=true or type(topic)~="string" then return nil end
- pending[c]={topic=topic,minute=gameMinute}
+ pending[c]={topic=topic,minute=gameMinute,packTitle=packTitle}
  local title,value=context(c,topic,mood,clock,ctx,stamp)
  if title then return title,value end
  if topic:sub(1,2)~="b_" then return nil end
@@ -117,7 +117,7 @@ for i,label in ipairs({
  "Met in person","Conversation","Spoken line","Text message","Shared dance",
  "Time together","Drive","Date invitation","Missed invitation","Made plans",
  "Exchanged numbers","Changed plans","Partner pose","Cleared the air","Shared a drink",
- "Danced together","Sat together","Leaned together","Relaxed together","Socialized",
+ "Danced nearby","Sat together","Leaned together","Relaxed together","Socialized",
  "Played pool","Played basketball","Raced together","Spent time together",
  "Talked about music","Talked about food","Talked about sports","Talked about cars",
  "Talked about travel","Talked about movies","Caught up about the day","Talked about coffee",
@@ -148,16 +148,118 @@ local topics={
  b_snap=48,b_miss=48,b_lost=48,b_call=48,b_draft=48,b_sweet=49,b_flirt=49,
  b_tender=49,b_quiet=49,b_date=50,b_drive=51,b_dance=52,b_again=53,
 }
--- One ASCII record: two label digits, one offset grade, optional unwrapped
+-- Stable two-character timeline codes. Keep these assignments across releases.
+local conversationTitles={
+ A0="On the court",
+ A1="Our dance",
+ A2="Giving you space",
+ A3="That drink",
+ A4="Our drive",
+ A5="A little something",
+ A6="A drink for you",
+ A7="When we said hi",
+ A8="Holding hands",
+ A9="That hug",
+ B0="About that kiss",
+ B1="Taking a breather",
+ B2="When we met up",
+ B3="Our picture",
+ B4="At the pool table",
+ B5="That race",
+ B6="An easy minute",
+ B7="Back together",
+ B8="Riding together",
+ B9="Checking in",
+ C0="Losing sight of each other",
+ C1="A place to sit",
+ C2="Meeting people",
+ C3="Talking in person",
+ C4="Waiting for me",
+ C5="Walking hand in hand",
+ F0="Keep me company",
+ F1="A spare plate",
+ F2="A cheap day off",
+ F3="A song under your breath",
+ F4="The first bad review",
+ F5="Room on the team",
+ F6="A little short",
+ F7="The picture that stayed",
+ F8="Two minutes left",
+ F9="Something good to report",
+ G0="The pink box",
+ G1="The long way round",
+ G2="Two notes through the wall",
+ G3="The seat behind me",
+ G4="Chalk line",
+ G5="The other red truck",
+ G6="No room on the cone",
+ G7="The chicken on the map",
+ G8="One more song",
+ G9="The little dog in goal",
+ I0="First call",
+ I1="Inside the cover",
+ I2="The quiet side of a song",
+ I3="The blurry one",
+ I4="Lights out dinner",
+ I5="Last across the line",
+ I6="Two rooms over",
+ I7="The sound of a short text",
+ I8="The good plate",
+ I9="Past security",
+ K0="Somebody else's coffee",
+ K1="The best seat in the kitchen",
+ K2="First repair",
+ K3="An ending you can live with",
+ K4="The hand-painted mile",
+ K5="One clean throw",
+ K6="What lasts a week",
+ K7="The passenger seat",
+ K8="A voice you know",
+ K9="A little late",
+ L0="Four frames",
+ L1="The extra cup",
+ L2="One clean turn",
+ L3="Chalk on your sleeve",
+ L4="On the air",
+ L5="Across the channel",
+ L6="Last song nerves",
+ L7="Sugar on the collar",
+ L8="Rain check",
+ L9="Loud shirt",
+ R0="A proper introduction",
+ R1="Spare tire hours",
+ R2="The episode ahead",
+ R3="From the bleachers",
+ R4="A little off key",
+ R5="Two checks",
+ R6="One bar left",
+ R7="First one up",
+ R8="Before the next exit",
+ R9="Two stems in a jar",
+ S0="At the shallow end",
+ S1="When the keys go down",
+ S2="The other window",
+ S3="Write down the names",
+ S4="Burnt edges",
+ S5="The far end of the map",
+ S6="An empty passenger seat",
+ S7="The second try",
+ S8="A song for an empty room",
+ S9="An ordinary ending",
+}
+local titleCodes={}
+for code,title in pairs(conversationTitles) do titleCodes[title]=code end
+labels[70]="Conversation"
+-- One ASCII record: two label characters, one offset grade, optional unwrapped
 -- minute in hex, comma. Eight entries take 32-96 bytes with no escaped data.
 local function entries(c)
  local s=c and c.timeline
  if type(s)~="string" or #s>MAX*12 then return {} end
  local out={}
  for part in s:gmatch("([^,]+),") do
-  local tag,_,stamp=part:match("^(%d%d)([0-8])(%x*)$")
+  local tag,_,stamp=part:match("^([%dA-Z]%d)([0-8])(%x*)$")
   local id=tonumber(tag)
-  if labels[id] and #stamp<=8 then
+  if (labels[id] or conversationTitles[tag]) and #stamp<=8 then
    table.insert(out,part)
    if #out==MAX then break end
   end
@@ -170,25 +272,53 @@ function Progress.record(c,kind,grade,gameMinute)
  pending[c]=nil
  if type(kind)~="string" or kind=="" or not integer(grade,-4,4) then return false end
  local id=kinds[kind] or topics[kind] or 33
+ local custom
  if kind=="text" and hint and hint.minute==gameMinute then
-  id=topics[hint.topic] or id
+  if hint.topic:sub(1,5)=="pack:" then
+   local a=c.texting
+   -- Keep the transcript intact. Only the completed exchange takes a timeline slot.
+   if not a or a.pack or not a.finishedPack or a.endedEarly or hint.topic~="pack:"..tostring(a.lastPack) then return false end
+   local title=hint.packTitle
+   if type(title)~="string" or #title==0 or #title>144 or title:find("%c") then title="Conversation" end
+   id=titleCodes[title] or 70
+   if id==70 then custom=title end
+  else id=topics[hint.topic] or id end
  elseif kind=="talk" then
   id=topics[c.streetTopic] or id
  end
  local stamp=if integer(gameMinute,0,4294967295) then string.format("%X",gameMinute) else ""
- local row=string.format("%02d%d%s",id,grade+4,stamp)
+ local code=if type(id)=="number" then string.format("%02d",id) else id
+ local row=code..tostring(grade+4)..stamp
  local list=entries(c)
  -- Collapse identical generic speech observations within the same game minute.
  if id==12 and stamp~="" and list[1]==row then return false end
- if #list>=MAX then table.remove(list) end
+ if #list>=MAX then
+  local prior=table.remove(list)
+  if prior:sub(1,2)=="70" and type(c.customTitles)=="table" and #c.customTitles>0 then
+   table.remove(c.customTitles)
+   if #c.customTitles==0 then c.customTitles=nil end
+  end
+ end
+ if custom then
+  if type(c.customTitles)~="table" then c.customTitles={} end
+  if #c.customTitles>=MAX then table.remove(c.customTitles) end
+  table.insert(c.customTitles,1,custom)
+ end
  table.insert(list,1,row)
  c.timeline=table.concat(list,",")..","
  return true
 end
 function Progress.view(c,includeWins)
  local rows,shown={},{}
+ local custom=0
  for _,part in ipairs(entries(c)) do
-  local id=tonumber(part:sub(1,2))
+  local tag=part:sub(1,2)
+  local id=tonumber(tag) or 70
+  local title=conversationTitles[tag]
+  if tag=="70" then
+   custom+=1
+   if type(c.customTitles)=="table" then title=c.customTitles[custom] end
+  end
   -- Old discovery records used milestone IDs with a zero grade. Decode them only
   -- when the contact actually knows the corresponding detail. Never rewrite saves.
   if part:sub(3,3)=="4" then
@@ -197,8 +327,10 @@ function Progress.view(c,includeWins)
   end
   shown[id]=true
   local stamp=part:sub(4)
-  table.insert(rows,{label=labels[id],grade=tonumber(part:sub(3,3))-4,
-   minute=if stamp~="" then tonumber(stamp,16) else nil,bonus=id<=#rewards or id==66 or (id>=58 and id<=63)})
+  local grade=tonumber(part:sub(3,3))-4
+  table.insert(rows,{label=title or labels[id],grade=grade,
+   minute=if stamp~="" then tonumber(stamp,16) else nil,
+   bonus=id<=#rewards or id==66 or (id>=58 and id<=63) or (id==70 and grade>0)})
  end
  if includeWins and c and integer(c.branchWins,1,63) then
   for id=1,#rewards do

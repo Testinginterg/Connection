@@ -1,0 +1,78 @@
+"""Run isolated 2.9.11 regression cases against the extracted public scripts."""
+from pathlib import Path
+import argparse
+import subprocess
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent / "scripts"
+
+
+def read(name):
+    return (HERE / name).read_text(encoding="utf-8-sig")
+
+
+def section(text, start, end):
+    pos = text.index(start)
+    return text[pos:text.index(end, pos)]
+
+
+def module(alias, body):
+    return f"local {alias}=(function()\n{body}\nend)()\n"
+
+
+def cases():
+    main = read(ROOT / "connection.luau")
+
+    def lib(name):
+        return read(ROOT / "lib" / f"connection_{name}.luau")
+
+    def part(tag):
+        start = main.index(f"companion.{tag}=(function()")
+        return main[start:main.index("\nend)()", start) + 7] + "\n"
+
+    pair = section(main, "function companion.moment(", "function companion.recordInteraction(")
+    pair += "".join(part(tag) for tag in ["give", "prompts", "reach", "touch"])
+    yield "controls", read("controls.luau").replace("-- MODULES", pair)
+
+    passenger = read("passenger.luau").replace("-- @bonds", lib("bonds"))
+    passenger = passenger.replace("-- @finish", section(
+        main, "function companion.finish(", "local function endActivity("))
+    passenger = passenger.replace("-- @remove", section(
+        main, "function companion.removeContact(", "local function handle(fn,"))
+    yield "passenger", module("C", lib("companion")) + module("H", lib("hangout")) + passenger
+
+    parts = ["local modules={}", "local function require(k) return assert(modules[k],k) end"]
+    for name in ["packs", "variants", "texts", "appearance", "core", "branches",
+                 "progress", "feedback", "store"]:
+        parts.extend([f"modules.connection_{name}=(function()", lib(name), "end)()"])
+    modules = "\n".join(parts) + "\n"
+    texts = read("text_test.luau").replace("-- RECORD INTERACTION", section(
+        main, "function companion.recordInteraction(", "local function grade("))
+    texts = texts.replace("-- DISPATCH", section(
+        main, "local function dispatch(", '\ndo\n local ok,data,err=pcall(vise.storage.get,"connection_v1"'))
+    yield "conversation", modules + texts
+    # Reuse the same recipient, dialogue selection and delivery functions.
+    helpers = texts[:texts.index("local function moment(")]
+    yield "capacity", modules + helpers + module("Legacy", read("legacy_store.luau")) + read("capacity.luau")
+    save = section(main, "function Store.report(", "local function notify(")
+    yield "recovery", modules + helpers + read("save_fail.luau").replace("-- SAVE", save)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--luau", default="luau", help="Path to the Luau CLI")
+    parser.add_argument("--node", default="node", help="Path to Node.js")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as tmp:
+        for label, code in cases():
+            path = Path(tmp) / (label + ".luau")
+            path.write_bytes(code.encode())
+            subprocess.run([args.luau, path], check=True, timeout=90)
+    app = ROOT / "phone_kit/apps/connection/app.js"
+    subprocess.run([args.node, HERE / "private_test.cjs", app], check=True, timeout=30)
+    print("PASS Connection 2.9.11 offline regressions")
+
+
+if __name__ == "__main__":
+    main()

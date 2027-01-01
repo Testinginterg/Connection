@@ -59,13 +59,94 @@ local function check(str)
  end
  return (b%65521)*65536+(a%65521)
 end
+-- Preserve small /2 saves. Large saves use bounded back-references into the
+-- escaped /2 stream, keeping all names, dialogue, queues and identity records.
+local PACKED="Connection/3"
+local MAX_STREAM=260000
+local function digit(x)
+ local b=35+(x%90)
+ return if b>=92 then b+1 else b
+end
+local function ordinal(b)
+ assert(b>=35 and b<=125 and b~=92,"bad reference")
+ return if b>92 then b-36 else b-35
+end
+local function expand(payload)
+ local n=tonumber(payload:sub(1,6))
+ assert(n and n>0 and n<=MAX_STREAM and n%1==0,"invalid expansion size")
+ local out=buffer.create(n)
+ local i,used=7,0
+ while i<=#payload do
+  local mark=string.find(payload,"!",i,true) or #payload+1
+  local count=mark-i
+  assert(used+count<=n,"long literal")
+  if count>0 then
+   buffer.writestring(out,used,payload:sub(i,mark-1))
+   used+=count
+  end
+  if mark>#payload then break end
+  if payload:byte(mark+1)==33 then
+   assert(used<n,"long escape")
+   buffer.writeu8(out,used,33);used+=1;i=mark+2
+  else
+   assert(mark+3<=#payload,"short reference")
+   local a,b,c=payload:byte(mark+1,mark+3)
+   local code=(ordinal(a)*90+ordinal(b))*90+ordinal(c)
+   local dist,len=code%8192+1,math.floor(code/8192)+5
+   assert(dist<=used and len<=dist and len<=92 and used+len<=n,"bad save reference")
+   buffer.copy(out,used,out,used-dist,len)
+   used+=len;i=mark+4
+  end
+ end
+ assert(used==n,"truncated stream")
+ return buffer.tostring(out)
+end
+local function compress(s)
+ local size=#s
+ assert(size<=MAX_STREAM,"Connection storage full")
+ local out={string.format("%06d",size)}
+ local src=buffer.fromstring(s)
+ local seen=table.create(16384,0)
+ local i,from=1,1
+ local function literal(last)
+  if last>=from then
+   local part=string.gsub(s:sub(from,last),"!","!!")
+   out[#out+1]=part
+  end
+ end
+ while i+4<=size do
+  local v=buffer.readu32(src,i-1)
+  local slot=bit32.bxor(v,bit32.rshift(v,15),bit32.rshift(v,24))%16384+1
+  local at=seen[slot];seen[slot]=i
+  local dist=i-at
+  if at>0 and dist>=5 and dist<=8192 and buffer.readu32(src,at-1)==v then
+   local cap=math.min(size-i+1,92,dist)
+   local count=4
+   while count<cap and buffer.readu8(src,i-1+count)==buffer.readu8(src,at-1+count) do count+=1 end
+   if count>=5 then
+    literal(i-1)
+    local code=(count-5)*8192+dist-1
+    out[#out+1]=string.char(33,digit(math.floor(code/8100)),digit(math.floor(code/90)),digit(code))
+    i+=count;from=i
+    continue
+   end
+  end
+  i+=1
+ end
+ literal(size)
+ return table.concat(out)
+end
+function Store.supports(mark)
+ return mark==MARK or mark==PACKED
+end
+
 local function encode(state)
  validate(state)
  local out,dictionary,active={},{},{}
  local ids,size=0,0
  local function add(str)
   size+=#str
-  assert(size<=LIMIT,"Connection storage full")
+  assert(size<=MAX_STREAM,"Connection storage full")
   table.insert(out,str)
  end
  local function put(v,depth)
@@ -109,15 +190,24 @@ local function encode(state)
  local payload=string.gsub(table.concat(out),'[~"\\%z\001-\031\127-\255]',function(b)
   return string.format("~%02X",string.byte(b))
  end)
+ local format=MARK
+ if #payload>=55000 then
+  local smaller=compress(payload)
+  if #smaller<#payload then
+   assert(#smaller<=LIMIT,"Connection storage full")
+   assert(expand(smaller)==payload,"Compression verification failed")
+   payload=smaller;format=PACKED
+  end
+ end
  assert(#payload<=LIMIT,"Connection storage full after escaping")
  local chunks={}
  for start=1,#payload,PART do table.insert(chunks,string.sub(payload,start,start+PART-1)) end
- return {format=MARK,bytes=#payload,checksum=check(payload),chunks=chunks}
+ return {format=format,bytes=#payload,checksum=check(payload),chunks=chunks}
 end
 local function decode(stored)
  assert(type(stored)=="table","missing storage value")
  if stored.format==nil then return validate(stored) end
- assert(stored.format==MARK,"unsupported storage format")
+ assert(Store.supports(stored.format),"unsupported storage format")
  for key in pairs(stored) do
   assert(key=="format" or key=="bytes" or key=="checksum" or key=="chunks","unknown storage field")
  end
@@ -129,6 +219,7 @@ local function decode(stored)
  end
  local payload=table.concat(stored.chunks)
  assert(check(payload)==stored.checksum,"save checksum mismatch")
+ if stored.format==PACKED then payload=expand(payload) end
  local raw=string.gsub(payload,"~(%x%x)",function(h) return string.char(tonumber(h,16)) end)
  local pos,words=1,{}
  local function field()
@@ -146,7 +237,7 @@ local function decode(stored)
   if tag=="f" then return false end
   local n=field()
   if tag=="n" then return n end
-  assert(integer(n) and n<=LIMIT,"invalid count")
+  assert(integer(n) and n<=MAX_STREAM,"invalid count")
   if tag=="s" then
    assert(pos+n-1<=#raw,"truncated string")
    local word=string.sub(raw,pos,pos+n-1);pos+=n

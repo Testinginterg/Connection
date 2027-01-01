@@ -322,8 +322,18 @@
   }
 
   // Each new view supersedes outstanding reads. Never retry a write on timeout.
+  function privateReason(c) {
+    if (!c || !c.canInvite || !c.nearby || c.danceActive) return 'Meet in person after completing a date.';
+    if (c.privateBlock) return c.privateBlock;
+    if (c.dialogue?.active || waiting(c) || c.pendingCount > 0) return 'Finish your conversation before inviting them.';
+    if (limited(c)) return 'Hourly text limit reached.';
+    if (c.clockReady === false || c.readyAt > Date.now()) return 'Wait before texting again.';
+    return '';
+  }
   async function request(fn, ...args) {
     if (!active || writing) return;
+    if ((fn === 'invite' || fn === 'special') &&
+        (selected !== args[0] || profile?.id !== args[0] || privateReason(profile))) return;
     if (fn === 'companion' && (section !== 'plans' || !profile || selected !== args[0] ||
         running()?.token !== args[1] || !validCompanionAction(running(),profile,args[2]))) return;
     if (fn === 'regroup' && (section !== 'plans' || selected !== args[0] || !canRegroup(running(), selected))) return;
@@ -849,6 +859,12 @@
   }
 
   function settings() {
+    if (state.saveWarning) {
+      const warning = node('article','card account');
+      warning.setAttribute('role','alert');
+      warning.append(node('h2','','Relationship storage'), node('p','muted', state.saveWarning));
+      main.append(warning);
+    }
     main.append(node('h2', '', 'Style for this outfit'), node('p', 'muted', 'Choose the style that best fits this outfit.'));
     const row = node('div', 'pair');
     for (const s of ['casual', 'sporty', 'smart', 'street']) {
@@ -1008,7 +1024,7 @@
     const heading = node('h2'), label = node('strong'), detail = node('p'), hint = node('small');
     const ask = button('',() => {
       if (section === 'profile' && selected === c.id && profile === c && main.contains(ask) &&
-          !running() && !c.danceActive && c.canInvite === true && c.nearby === true && cleanText(c.unlock))
+          !running() && !privateReason(c) && cleanText(c.unlock))
         request('special',c.id);
     },'primary wide',true);
     benefit.append(heading,label,detail,ask,hint);
@@ -1052,7 +1068,7 @@
         if (discoveries.length < total) traits.append(node('p','locked','Complete two hangouts together. Each one reveals a trait.'));
       }
       const unlock = cleanText(c.unlock);
-      const canAsk = !!unlock && c.nearby === true && c.canInvite === true && !running() && !c.danceActive;
+      const canAsk = !!unlock && !running() && !privateReason(c);
       benefit.className = unlock ? 'benefit earned' : 'benefit';
       heading.textContent = unlock ? 'Animation unlocked' : 'Animation locked';
       detail.className = unlock ? '' : 'locked';
@@ -1064,7 +1080,7 @@
       label.textContent=unlock;
       ask.textContent = unlock ? 'Ask for ' + unlock : '';
       hint.textContent = !unlock || canAsk ? '' : running() || c.danceActive
-        ? 'Finish your current activity first.' : !c.nearby ? 'Meet in person to ask.' : 'Complete a date before asking.';
+        ? 'Finish your current activity first.' : !c.nearby ? 'Meet in person to ask.' : privateReason(c);
       hint.hidden = !hint.textContent;
     }
     paint();
@@ -1328,7 +1344,7 @@
         x.memoryScore, x.lastInteraction, x.lastGrade, x.history, dayOf(x.gameMinute), x.meeting,
         skipHint ? null : [x.arrivalHint,x.arrivalStage,x.waitingAtVenue,x.atMeetingPin,x.contactDistance],
         x.canRepin, x.canJoin, !!(x.meeting && canMeet(x)), !!(x.meeting && pinVeto(x) && (x.canJoin ?? x.nearby)), x.canWithdraw, skipHint ? null : x.meetingDistance, x.typing, x.planPending, x.pendingCount, x.remainingTexts, x.hourLimited,
-        x.clockReady, x.points, x.plan, session, x.dateAccepted, x.nearby, x.minutesUntilReset, x.canAsk, x.canInvite, x.canHangout, x.canSelfie, x.danceActive]);
+        x.clockReady, x.privateBlock, x.points, x.plan, session, x.dateAccepted, x.nearby, x.minutesUntilReset, x.canAsk, x.canInvite, x.canHangout, x.canSelfie, x.danceActive]);
     }
     async function refresh() {
       if (!active || polling || writing || !live() || document.hidden || Date.now() < nextUpdate) return;
@@ -1937,7 +1953,8 @@
     main.append(row);
     if (c.plan || c.canWithdraw) main.append(cancelAction(c));
     if (!available) main.append(dance);
-    main.append(action('Private invitation', 'invite', [id], 'wide', !near || !c.canInvite || active));
+    const privateButton = action('Private invitation', 'invite', [id], 'wide', !!privateReason(c));
+    main.append(privateButton);
     const next = !c.canHangout ? 'Hangouts and drives unlock at 15 points.'
       : !c.canSelfie ? 'Selfies unlock at 30 points.'
       : !c.canAsk ? 'Dates unlock at 55 points.'
@@ -1954,8 +1971,12 @@
         : c.clockReady === false ? 'Waiting for the game clock.'
         : limited(c) ? (c.minutesUntilReset > 0 ? 'Invite again in ' + Math.ceil(c.minutesUntilReset) + ' game min.' : 'Hourly text limit reached. Try again later.')
         : left ? 'Send another invitation in ' + left + ' s.' : '';
-      for (const b of invitations) b.disabled = writing || !!notice;
+      const reason = privateReason(c);
+      privateButton.disabled = writing || !!reason;
+      privateButton.title = reason;
+      for (const b of invitations) b.disabled = writing || !!notice || !!c.dialogue?.active;
       hint.textContent = scheduled ? '' : c.plan && !c.planPending ? here : [notice || here, next].filter(Boolean).join(' ');
+      if (near && c.canInvite && !active && reason) hint.textContent = reason;
       hint.hidden = !hint.textContent;
       return left;
     });
