@@ -175,12 +175,14 @@ local function focusHeld()
  end
  return true
 end
-local function nativeFocus(me,mapped,held)
+local function nativeFocus(me,mapped,held,strict)
  if not mapped and not (if held~=nil then held else focusHeld()) then return nil end
  local index=safe("PLAYER::GET_PLAYER_INDEX","->i32") or 0
  for _,alt in ipairs({false,true}) do
   buffer.fill(buf,0,0)
-  if safe("PLAYER::GET_PLAYER_INTERACTION_TARGET_ENTITY","i32,buf,b,b->b",index,buf,alt,alt)==true then
+  local found=safe("PLAYER::GET_PLAYER_INTERACTION_TARGET_ENTITY","i32,buf,b,b->b",index,buf,alt,alt)
+  if strict and type(found)~="boolean" then return nil,true end
+  if found==true then
    local h=buffer.readstring(buf,0,16)
    if safePed(h,me) and distance(h,me)<5 then return h end
    return nil,true
@@ -190,6 +192,7 @@ local function nativeFocus(me,mapped,held)
  -- Only consider it while actively focusing or using the greet control.
  local h=safe("PLAYER::_GET_PROMPT_TARGET_ENTITY","->h")
  if safePed(h,me) and distance(h,me)<5 and (mapped or handles[h] or safe("PLAYER::IS_PLAYER_TARGETTING_ENTITY","i32,h,b->b",index,h,false)==true) then return h end
+ if strict and h~=string.rep("\0",16) then return nil,true end
  return nil
 end
 -- Announce transitions once. A failed write keeps dirty state available for retry.
@@ -976,7 +979,11 @@ function companion.endHand(q,completed,message)
   end
   status=if ok then "Held hands." else message
  end
- vise.log("[Connection] hands "..q.id..(if ok then " completed" else " stopped"))
+ local why=if ok then "completed" elseif q.terminal then q.terminal elseif j.handDeclined then "declined" elseif q.active then "released" elseif q.sent then "unconfirmed" else "cancelled"
+ if same and not ok and not q.active and message then
+  pcall(vise.gameui.notice,"tip","Hold hands",message,nil,3)
+ end
+ vise.log("[Connection] hands "..q.id.." "..why)
 end
 function companion.handCommand(args)
  local j=activity
@@ -1032,7 +1039,7 @@ function companion.stepHand(q,me,blocked,phone)
    end
    c.lastSocial=dateEnv.clock();dateEnv.changed()
    local odds=math.clamp(.72+(dateEnv.score(c)-55)*.008+(c.personality=="outgoing" and .06 or 0),.55,.96)
-   if dateEnv.random()>=odds then
+   if not state._trial and dateEnv.random()>=odds then
     j.handDeclined=true;companion.moment(j,"declined")
     if j.date then j.date.declined.hands=true;j.date.invite=j.t+75 end
     companion.endHand(q,false,"They declined. Give them space.");return false
@@ -1201,11 +1208,21 @@ companion.give=(function()
  local function allowed(d,me,h)
   return type(d)=="table" and me and h and me~=h and read(d.allow,me,h)==true
  end
- local function item(d,ped)
+ -- The game exposes two views of a hand interaction. Never treat a
+ -- failed primary read as evidence of an empty hand. Adapters can opt
+ -- into comparing both views when a prop is in transition.
+ function Give.item(d,ped)
   local id=read(d.safe,ITEM,"h,b->u32",ped,true)
-  if type(id)=="number" and id>=0 and id<4294967295 and id%1==0 then return id end
-  return nil
+  if type(id)~="number" or not (id>=0 and id<4294967295 and id%1==0) then return nil end
+  if d.both then
+   local other=read(d.safe,ITEM,"h,b->u32",ped,false)
+   if type(other)~="number" or not (other>=0 and other<4294967295 and other%1==0)
+    or (id>0 and other>0 and id~=other) then return nil end
+   if id==0 then return other end
+  end
+  return id
  end
+ local item=Give.item
  local function object(d,ped,id)
   -- Some VISE builds expose only the interaction item ID. Where a prop handle
   -- exists, also require the very same instance at selection and receipt.
@@ -1217,16 +1234,19 @@ companion.give=(function()
  local function held(d,me,h)
   if not allowed(d,me,h) or type(d.task)~="function" then return nil end
   local id=item(d,me)
-  if not id or id==0 or item(d,h)~=0 or not resolved(d,PASS) then return nil end
+  if not id or id==0 then return nil,"No transferable item detected." end
+  if item(d,h)~=0 then return nil,"Your companion needs a free hand." end
+  if not resolved(d,PASS) then return nil,"Item handover unavailable." end
   -- Option 1 asks the engine about hand items. Carry slots and loot bags use
   -- a different transaction and are deliberately excluded.
-  if read(d.safe,OPTION,"h,h,i32->b",me,h,1)~=true then return nil end
+  local ok=read(d.safe,OPTION,"h,h,i32->b",me,h,1)
+  if ok~=true then return nil,if ok==false then "The game won't allow this handoff." else "Can't check this item." end
   return id,object(d,me,id)
  end
  function Give.offer(d,me,h)
   if active then return nil end
   local id,ref=held(d,me,h)
-  if not id then return nil end
+  if not id then return nil,ref end
   local offer={label="Give to",kind="item",me=me,h=h,item=id,object=ref}
   tickets[offer]={me=me,h=h,item=id,object=ref}
   return offer
@@ -1286,7 +1306,7 @@ companion.give=(function()
  return Give
 end)()
 
--- The coordinator supplies the exact focused actor while L2 is held. On every
+-- The coordinator supplies the verified companion while L2 is held. On every
 -- unfocused or blocked frame it calls drop, even if the last removal failed.
 companion.prompts=(function()
  local P={}
@@ -1335,7 +1355,7 @@ companion.prompts=(function()
   end
   return true
  end
- function P.show(h,label)
+ function P.show(h,label,manual)
   if type(h)~="string" or h=="" or h==string.rep("\0",16) or type(label)~="string" or not label:find("%S") then
    P.drop()
    return false
@@ -1344,32 +1364,31 @@ companion.prompts=(function()
    if fired then return true end
    if id==nil then hint();return true end
    local live=try(api.exists,id)
-   if live==true then return true end
+   if live==true then if manual then hint() end;return true end
    if live==false then id=nil end
   end
   if not P.drop() then return false end
   actor,caption=h,label
   local helper=helpers()
   local made=try(helper and helper.on,h,label,0,0,0)
-  if type(made)=="number" and made>=0 and made<math.huge and made%1==0 then
+  -- VISE returns signed prompt IDs. Only zero is the null handle.
+  if type(made)=="number" and made~=0 and made>=-2147483648 and made<=2147483647 and made%1==0 then
    id=made
-  else
-   hint()
   end
+  if not id or manual then hint() end
   return true
  end
- function P.hit()
+ function P.hit(manual)
   if not actor or fired then return false end
-  local pressed
-  if id~=nil then
-   local ok,value=pcall(api.pressed,id)
-   if not ok then return false end
-   pressed=value==true
-  else
+  local pressed=id~=nil and try(api.pressed,id)==true
+  -- A registered prompt may be hidden by another interaction. Both routes
+  -- share the same release latch and spend the same one-use offer.
+  if not id or manual then
    local input=vise and vise.input
-   if not input then return false end
-   pressed=try(input.pad_just_pressed,"DPAD_RIGHT")==true or try(input.just_pressed,71)==true
-    or try(input.pad_is_down,"DPAD_RIGHT")==true or try(input.is_down,71)==true
+   if input then
+    pressed=pressed or try(input.pad_just_pressed,"DPAD_RIGHT")==true or try(input.just_pressed,71)==true
+     or try(input.pad_is_down,"DPAD_RIGHT")==true or try(input.is_down,71)==true
+   end
   end
   -- Wait for neutral after acquiring a new target. Both keyboard and
   -- controller feed the same one-shot action, including overlapping presses.
@@ -1393,16 +1412,27 @@ companion.touch=(function()
  local empty=string.rep("\0",16)
  local function log(j,msg)vise.log("[Connection] touch "..j.id.." "..msg)end
  local function hint(text)pcall(vise.gameui.notice,"tip","Connection",text,nil,3)end
+ local function feedback(j,key,message)
+  if j.touchReason==key and diagnosticsClock<(j.touchAgain or 0) then return end
+  j.touchReason=key;j.touchAgain=diagnosticsClock+6
+  log(j,key)
+  if message and diagnosticsClock>=(j.touchTip or 0) then hint(message);j.touchTip=diagnosticsClock+2 end
+ end
  local mask={}
- for _,name in ipairs({"INPUT_ATTACK","INPUT_MELEE_ATTACK_LIGHT","INPUT_MELEE_ATTACK_HEAVY"}) do
+ for _,name in ipairs({"INPUT_ATTACK","INPUT_ATTACK2","INPUT_MELEE_ATTACK_LIGHT","INPUT_MELEE_ATTACK_HEAVY"}) do
   table.insert(mask,vise.joaat(name))
  end
  local drinks={[0x560BCF31]=true,[0x6761F7F5]=true,[0x6BD13AB5]=true,[0xCFC9952A]=true,[0xDE112231]=true}
  local function trigger()
   if pad("R2") or pad("RT") then return true end
-  local ok,v=pcall(vise.input.pad_axis,"RT")
-  if not ok or type(v)~="number" then ok,v=pcall(vise.input.pad_axis,"RIGHT_TRIGGER") end
-  return ok and type(v)=="number" and v>.36
+  -- Some controllers report zero on RT and map only RIGHT_TRIGGER.
+  -- Use a lower release threshold to prevent flutter during a held walk.
+  local threshold=if claimed then .19 else .36
+  for _,key in ipairs({"RT","RIGHT_TRIGGER"}) do
+   local ok,v=pcall(vise.input.pad_axis,key)
+   if ok and type(v)=="number" and v>threshold then return true end
+  end
+  return false
  end
  local function eligible(j,me)
   return j and j==activity and j.me==me and not j.ended and not j.meetingOnly and j.token
@@ -1433,8 +1463,11 @@ companion.touch=(function()
   return owner==a and j==activity and j.token==a.token and j.proxy==a.proxy and h==a.h and me==a.me
    and j.id==a.id and j.h==h and j.me==me and not j.controlLost and not j.ended and companion.bound(a.id,h)
  end
+ local function heldItem(h)
+  return companion.give.item({safe=safe,both=true},h)
+ end
  local function freeHands(h)
-  return safe("TASK::GET_ITEM_INTERACTION_ITEM_ID","h,b->u32",h,true)==0
+  return heldItem(h)==0
    and safe("PED::GET_VEHICLE_PED_IS_USING","h,b->h",h,false)==empty
  end
  local function walkReady(j,me,h)
@@ -1608,7 +1641,7 @@ companion.touch=(function()
  local function begin(j,k)
   local a={j=j,id=j.id,token=j.token,me=j.me,h=j.h,proxy=j.proxy,kind=k}
   owner=a
-  a.d={safe=safe,task=companion.task,pos=pos,resolve=N.resolve,
+  a.d={safe=safe,task=companion.task,pos=pos,resolve=N.resolve,both=true,
    allow=function(me,h)
     if not same(a,me,h) then return false end
     if a.kind=="walk" then return a.valid==true and (not j.formation or a.native~=nil)
@@ -1618,7 +1651,7 @@ companion.touch=(function()
   j.motion=k
   return a
  end
- local function clear()
+ local function clear(reason)
   companion.prompts.drop()
   local a=owner
   if a and a.native then leaveNative(a) end
@@ -1627,10 +1660,12 @@ companion.touch=(function()
   local j=a.j
   if a.job then companion.give.cancel(a.job) end
   j.motion=nil;j.nextWalk=0;j.nextLeisure=j.t+3;j.still=0;j.stuck=nil;j.mark=nil;j.best=nil
-  if a.kind=="walk" then log(j,"released") end
+  if a.kind=="walk" then
+   log(j,"released / "..(reason or "trigger up")..(if a.verified then " / confirmed" else " / no contact"))
+  elseif a.job then log(j,"handoff closed / "..(reason or "done")) end
  end
- function T.reset()
-  clear();held=0;armed=false;windup=nil;nextProbe=0
+ function T.reset(why)
+  clear(why or "outing reset");held=0;armed=false;windup=nil;nextProbe=0
  end
  local function gift(j,dt)
   local a=owner
@@ -1638,15 +1673,15 @@ companion.touch=(function()
   -- A host prompt can survive the first removal. Its input is already
   -- disarmed, but keep retrying even during the asynchronous handover.
   companion.prompts.drop()
-  local result=companion.give.tick(a.d,a.job,dt)
+  local result,message=companion.give.tick(a.d,a.job,dt)
   if result=="pending" then return true end
   if result=="given" and same(a,j.me,j.h) then
    local k=if drinks[a.job.item] then "giveDrink" else "gift"
    companion.moment(j,k)
    local c=Core.get(state,j.id)
    if c then Progress.record(c,k,0,gameMinute or state.gameMinute);dirty=true end
-   log(j,"confirmed "..k)
-  else log(j,"handoff unconfirmed") end
+   log(j,"confirmed "..k);hint(if k=="giveDrink" then "Drink handed over." else "Item handed over.")
+  else feedback(j,"handoff unconfirmed",message) end
   clear();nextProbe=diagnosticsClock+.6
   return true
  end
@@ -1662,34 +1697,69 @@ companion.touch=(function()
   for _,key in ipairs(mask) do safe("PAD::DISABLE_CONTROL_ACTION","i32,u32,b->",0,key,false) end
   return true
  end
+ -- No lock-on is common while using a drink. The fallback is limited to
+ -- the visible outing partner in front of Jason, never a nearest-ped scan.
+ local function selected(j)
+  local focus,invalid=nativeFocus(j.me,false,true,true)
+  if invalid or (focus and focus~=j.h) then return false,"other target" end
+  if focus then return true,"focused" end
+  local x,y,z=pos(j.me)
+  local u,v,w=pos(j.h)
+  local fx,fy=safe("ENTITY::GET_ENTITY_FORWARD_VECTOR","h->v3",j.me)
+  if not (x and y and z and u and v and w and fx and fy) then return false,"position unavailable" end
+  local dx,dy=u-x,v-y
+  local r2,len=dx*dx+dy*dy,fx*fx+fy*fy
+  return r2>.01 and r2<=4 and math.abs(w-z)<.65 and len>.25 and len<1.3
+   and (dx*fx+dy*fy)>.45*math.sqrt(r2*len),"nearby"
+ end
  local function offer(j,down)
   local a=owner
-  if a and a.kind=="walk" then clear();a=nil end
+  if a and a.kind=="walk" then clear("focus");a=nil end
   if not a and diagnosticsClock<nextProbe then companion.prompts.drop();return false end
-  local focus,invalid=nativeFocus(j.me,false,true)
-  if invalid or focus~=j.h then clear();return false end
+  local target,route=selected(j)
+  if not target then
+   if a or diagnosticsClock>=nextProbe then
+    nextProbe=diagnosticsClock+.1
+    if unarmed(j.me) and (heldItem(j.me) or 0)>0 then
+     feedback(j,"give / "..route.." out of focus",if route=="nearby" then "Face your companion within 2 m." else nil)
+    end
+   end
+   clear();return false
+  end
   if not a or diagnosticsClock>=nextProbe then
    nextProbe=diagnosticsClock+.15
-   local item=safe("TASK::GET_ITEM_INTERACTION_ITEM_ID","h,b->u32",j.me,true)
-   if type(item)~="number" or item<=0 or item>=4294967295 or not check(j,2.6) then clear();return false end
-   if not a then a=begin(j,"offer") end
-   local candidate=companion.give.offer(a.d,j.me,j.h)
-   if not candidate or (a.offer and (candidate.item~=a.offer.item or candidate.object~=a.offer.object)) then
+   local item=heldItem(j.me)
+   if not item or item==0 then
+    feedback(j,if item then "give / empty hand" else "give / item read uncertain")
     clear();return false
    end
+   if not check(j,2.6) then
+    feedback(j,"give / pair not ready","Get close on foot with your weapon put away.")
+    clear();return false
+   end
+   if not a then a=begin(j,"offer") end
+   local candidate,why=companion.give.offer(a.d,j.me,j.h)
+   if not candidate or candidate.item~=item or (a.offer and (candidate.item~=a.offer.item or candidate.object~=a.offer.object)) then
+    feedback(j,"give / "..(why or "item changed"),why)
+    clear();return false
+   end
+   if not a.offer then log(j,"give prompt / "..route) end
    a.offer=candidate
   end
-  if not companion.prompts.show(j.h,if drinks[a.offer.item] then "Give drink" else "Give item") then
+  if not companion.prompts.show(j.h,if drinks[a.offer.item] then "Give drink" else "Give item",true) then
    clear();return false
   end
   if down and not claimed and not protect(j) then clear();return false end
-  if companion.prompts.hit() then
+  if companion.prompts.hit(true) then
    companion.prompts.drop()
-   if not companion.give.valid(a.d,a.offer) or (j.formation and not companion.partner.detach(j,companion,"activity")) then
+   if not selected(j) or not companion.give.valid(a.d,a.offer)
+    or (j.formation and not companion.partner.detach(j,companion,"activity")) or not selected(j) then
+    feedback(j,"give / selection changed","Offer changed. Focus again.")
     clear();return true
    end
-   a.job=companion.give.start(a.d,a.offer)
-   if not a.job then clear();nextProbe=diagnosticsClock+.65;return true end
+   local why
+   a.job,why=companion.give.start(a.d,a.offer)
+   if not a.job then feedback(j,"give / start failed",why);clear();nextProbe=diagnosticsClock+.65;return true end
    j.motion="gift";log(j,"handoff requested")
   end
   return true
@@ -1715,6 +1785,7 @@ companion.touch=(function()
    and (u-a.su)^2+(v-a.sv)^2>=.16 and (x-a.sx)*(u-a.su)+(y-a.sy)*(v-a.sv)>0 then
    if not a.d.allow(me,h) then return false end
    a.verified=true
+   hint("Holding hands. Release R2 / RT to let go.")
    log(j,if a.native then "native walking contact confirmed" else "side walking contact confirmed")
    if not j.walkRemembered then
     j.walkRemembered=true;companion.moment(j,"walkHands")
@@ -1730,7 +1801,10 @@ companion.touch=(function()
   local me,h=j.me,j.h
   if not a then
    if not armed then return false end
-   if not unarmed(me) or distance(me,h)>5 then armed=false;return false end
+   if not unarmed(me) then armed=false;return false end
+   if distance(me,h)>5 then
+    armed=false;feedback(j,"walk / too far","Move within 5 m and hold R2 / RT again.");return false
+   end
    if windup and (windup.j~=j or windup.token~=j.token or windup.proxy~=j.proxy or windup.h~=h
     or windup.me~=me or windup.id~=j.id) then armed=false;return false end
    windup=windup or {j=j,token=j.token,proxy=j.proxy,h=h,me=me,id=j.id}
@@ -1741,23 +1815,38 @@ companion.touch=(function()
    if held<.22 then return true end
    armed=false
    local c=Core.get(state,j.id)
-   if not c or c.archived or not c.matched or not check(j,5) or not speedOK(safe("ENTITY::GET_ENTITY_SPEED","h->f32",me)) then return false end
-   if Core.score(c)<55 then hint("Hold hands unlocks at 55 points.");return true end
-   if j.handDeclined or (j.date and j.date.declined.hands) then return true end
-   if not freeHands(me) or not freeHands(h) then return false end
+   if not c or c.archived or not c.matched or not check(j,5) then
+    feedback(j,"walk / pair not ready","Stand together on foot, then hold R2 / RT.");return true
+   end
+   if not speedOK(safe("ENTITY::GET_ENTITY_SPEED","h->f32",me)) then
+    feedback(j,"walk / too fast","Slow to a walk and hold R2 / RT again.");return true
+   end
+   if Core.score(c)<55 then feedback(j,"walk / locked","Hold hands unlocks at 55 points.");return true end
+   if j.handDeclined or (j.date and j.date.declined.hands) then
+    feedback(j,"walk / declined","They declined this time.");return true
+   end
+   if not freeHands(me) or not freeHands(h) then
+    feedback(j,"walk / hands busy","Both of you need empty hands.");return true
+   end
    local hasStatus=resolves(STATUS)
-   if hasStatus and following(h)~=false then return false end
+   if hasStatus and following(h)~=false then
+    feedback(j,"walk / follow busy","Wait for your companion to stop, then try again.");return true
+   end
    j.walkRelease=nil
    if not j.walkAgreed then
     local odds=math.clamp(.72+(Core.score(c)-55)*.008+(c.personality=="outgoing" and .06 or 0),.55,.96)
-    if dateEnv.random()>=odds then
+    if not state._trial and dateEnv.random()>=odds then
      j.handDeclined=true
      if j.date then j.date.declined.hands=true end
-     companion.moment(j,"declined");log(j,"offer declined");return true
+     companion.moment(j,"declined");feedback(j,"offer declined","They declined this time.");return true
     end
     j.walkAgreed=true
    end
-   local tryNative=presetReady(j)
+   -- If the companion is trailing, walk them into reach immediately.
+   -- Starting the paired task from several metres away can leave both
+   -- walkers in ordinary follow until the player gives up on the trigger.
+   local alongside=distance(me,h)<=1.55
+   local tryNative=alongside and presetReady(j)
    if tryNative and not j.formation and companion.formationAvailable then
     companion.partner.walk(j,companion,distance(me,h),false,true)
     if j.formation and j.formation.pending then
@@ -1768,35 +1857,50 @@ companion.touch=(function()
    if not authority(j,me,h) then return false end
    a=begin(j,"walk");a.gap=0;a.link=0;a.status=hasStatus
    if not tryNative or not startNative(a) then
-    if not fallback(a,if tryNative then "preset unavailable" else "native unavailable") then clear();return false end
+    if not fallback(a,if not alongside then "approach" elseif tryNative then "preset unavailable" else "native unavailable") then
+     clear("approach unavailable");return false
+    end
    end
+  end
+  if not a.told then
+   a.told=true;hint("Keep holding R2 / RT and walk slowly side by side.")
   end
   local speed=safe("ENTITY::GET_ENTITY_SPEED","h->f32",me)
   a.valid=same(a,me,h) and speedOK(speed) and distance(me,h)<=5 and dateEnv.same(j)
    and companion.inSight(me,h)
   local c=Core.get(state,j.id)
   if not a.valid or not c or c.archived or not c.matched or Core.score(c)<55 or j.handDeclined
-   or (j.date and j.date.declined.hands) or not j.walkAgreed then clear();return false end
+   or (j.date and j.date.declined.hands) or not j.walkAgreed then
+   local reason=if not speedOK(speed) then "speed" elseif distance(me,h)>5 then "distance"
+    elseif not companion.inSight(me,h) then "sight" else "pair changed"
+   clear(reason);return false
+  end
   if a.native then
    local n=a.native
-   if j.formation~=n.group or not walkReady(j,me,h) or not freeStory(me,h)
-    or setting(me,927)~=true or setting(h,745)~=true or setting(me,836)~=false then clear();return false end
+   if j.formation~=n.group or not walkReady(j,me,h) or not freeStory(me,h) then
+    clear("movement or ownership changed");return false
+   end
+   if setting(me,927)~=true or setting(h,745)~=true or setting(me,836)~=false then
+    clear("partner flags changed");return false
+   end
    local active=following(h)
-   if active==nil then clear();return false end
+   if active==nil then clear("task read failed");return false end
    if active then
     n.seen=true
     local side=companion.reach.contact(a.d,me,h)
     if side and side~=a.side then a.side=side;a.link=0 end
     if not observe(a,dt,side~=nil) then clear();return false end
-    if a.gap<2.6 then return true end
+    -- Allow the stock motion to settle. Stop waiting sooner when the game
+    -- sent the guest back into a distant following position.
+    if a.gap<(if distance(me,h)>1.55 then .65 else 1.35) then return true end
    elseif not n.seen and diagnosticsClock<n.by then return true end
-   if not fallback(a,if active then "no native contact" else "gait unavailable") then clear();return false end
+   if not fallback(a,if active then "no native contact" else "gait unavailable") then clear("fallback unavailable");return false end
    -- Let the native unwind before the first IK or offset write.
    return true
   end
   if a.status and following(h)~=false then
    if a.pendingOffset and T.releasing(j) and walkReady(j,me,h) then return true end
-   clear();return false
+   clear("other follow task");return false
   end
   j.walkRelease=nil
   if a.pendingOffset then
@@ -1813,8 +1917,13 @@ companion.touch=(function()
   end
   a.lastStep=x;a.lastY=y
   local stateIK=companion.reach.frame(a.d,me,h,a.side,a.phase)
-  if stateIK=="failed" or (stateIK=="apart" and not a.d.allow(me,h)) or not observe(a,dt,stateIK=="linked") then clear();return false end
-  if a.gap>=6 then log(j,"reach not confirmed");clear();return false end
+  if stateIK=="failed" or (stateIK=="apart" and not a.d.allow(me,h)) or not observe(a,dt,stateIK=="linked") then
+   clear("arm target / "..stateIK);return false
+  end
+  if a.gap>=6 then
+   feedback(j,"reach not confirmed","Stand side by side on level ground and try again.")
+   clear("out of reach");return false
+  end
   local moving=speed>.10
   local restart=moving and a.stopped
   a.stopped=not moving
@@ -1825,7 +1934,7 @@ companion.touch=(function()
     not companion.task("TASK::TASK_FOLLOW_TO_OFFSET_OF_ENTITY","h,h,v3,f32,i32,f32,b,b,b,b,b->",
      h,me,a.side*.84,.07,0,math.clamp(speed+(if catching then .60 else .18),1.12,2.55),
      if catching then 1450 else 2350,.16,false,false,false,false,false) then
-    clear();return false
+    clear("offset rejected");return false
    end
   end
   return true
@@ -1838,7 +1947,7 @@ companion.touch=(function()
   if not down or claimed~=j then claimed=false end
   -- A voice or gesture may suspend the interaction mid-press. Retain only
   -- that existing unarmed claim. Never transfer it to another outing.
-  if claimed and not protect(j) then T.reset();return false end
+  if claimed and not protect(j) then T.reset("weapon or vehicle");return false end
   -- Group membership can arrive on a later simulation tick. Preserve this
   -- exact press while the normal hangout checks finish. No pose writes yet.
   if windup and windup.join then
@@ -1854,7 +1963,7 @@ companion.touch=(function()
    q.join=nil;armed=true
   end
   if blocked or not eligible(j,me) or (owner and not same(owner,me,j.h)) then
-   T.reset();return false
+   T.reset(if blocked then "menu or activity" else "pair / "..tostring(j.phase));return false
   end
   if owner and owner.job then
    if down and not claimed then protect(j) end
@@ -3355,4 +3464,4 @@ vise.on_unload(function(reason)
  Beacon.clear(beacon);Gestures.cancel(gestures);endActivity("unload");Arrival.cancel(arrivals);companion.unproject();save();cancelInvite();Dance.cancel(dance)
  if reason~="shutdown" then hidePrompt();closeGroup();pcall(Phone.reset,phoneLink) end
 end)
-vise.log("[Connection] v2.9.15 ready. Staged startup and incremental wardrobe scan. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")
+vise.log("[Connection] v2.9.16 ready. Paired walk, handover and companion recovery. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")

@@ -261,7 +261,18 @@ local function catchUp(j,d,r,dt)
  j.stuck=(j.stuck or 0)+dt
  return j.stuck<18
 end
+-- Give the ordinary guest enough margin to reach the interaction radius.
+-- Refresh just before each short task expires, including at low tick rates.
+local function followFoot(j,d,r)
+ if j.t<j.nextWalk or j.formation or j.motion or j.controlLost then return false end
+ local speed=if r<=7 then d.safe("ENTITY::GET_ENTITY_SPEED","h->f32",j.me) else nil
+ local pace=if r>7 then 2.5 else math.clamp((if number(speed) then speed else 1)+.5,1.25,2.35)
+ j.nextWalk=j.t+(if r>7 then 1.75 else 2.1)
+ return task(j,d,"TASK::TASK_FOLLOW_TO_OFFSET_OF_ENTITY","h,h,v3,f32,i32,f32,b,b,b,b,b->",
+  j.me,1.35,-.55,0,pace,2600,.48,false,false,false,false,false)
+end
 local function clearRide(j)
+ j.offsetReturn=nil
  j.ride=nil;j.rideModel=nil;j.enter=nil;j.seat=nil;j.aboard=nil;j.leaveAt=nil
  j.parkSince=nil;j.parkLast=nil;j.rideReason=nil;j.climb=nil;j.entryAt=nil
  j.uncertainAt=nil;j.groupGrace=nil;j.approachSince=nil;j.tries=0;j.nextBoard=0;j.nextExit=0
@@ -514,10 +525,30 @@ function Hangout.tick(j,dt,d)
   if j.formation then d.partner.detach(j,d,"out of range") end
   if d.interrupt and (j.scene or j.exchange) then d.interrupt(j,d) end
   j.away+=dt;setPhase(j,"separated")
-  if j.away>=12 then return close(j,"Too far apart. Meet up to retry.") end
+  j.awayTotal=(j.awayTotal or 0)+dt
+  -- Only a shrinking gap buys more time. No task can grant credit or
+  -- extend this window by merely returning success or moving sideways.
+  local recover=d.partner and d.partner.canRegroup and d.partner.canRegroup(j,d)
+  if recover and (not j.awayBest or r<=j.awayBest-1) then
+   if j.awayBest then j.away=0 end
+   j.awayBest=r
+  end
+  if j.away>=12 or j.awayTotal>=30 then return close(j,"Too far apart. Meet up to retry.") end
+  if recover then
+   if not j.offsetReturn then j.nextWalk=0;j.stuck=nil;j.mark=nil;j.best=nil end
+   j.offsetReturn=true
+   if j.t>=j.nextWalk then
+    local sent=followFoot(j,d,r)
+    if sent and not j.regrouping and d.trace then
+     d.trace("companion",j.id.." regroup on foot / "..string.format("%.1f m",r))
+    end
+    j.regrouping=sent
+   end
+  else j.regrouping=nil end
   return
  end
- j.away=0
+ j.away=0;j.awayBest=nil;j.awayTotal=nil;j.regrouping=nil
+ if r<=2.7 then j.offsetReturn=nil end
  local mine,seenMe=vehicle(d,me)
  local theirs,seenThem=vehicle(d,h)
  if j.token and (not seenMe or not seenThem) and (mine or theirs or j.ride or j.enter or j.rideTarget
@@ -617,11 +648,14 @@ function Hangout.tick(j,dt,d)
   if j.formation and j.formation.pending then setPhase(j,"waiting");return end
  end
  -- No constant retasking in formation. A short lateral walk is the fallback.
- if not native and r>2.7 and j.t>=j.nextWalk then
-  j.nextWalk=j.t+(if j.token then 2.85 else 2.25)
-  task(j,d,"TASK::TASK_FOLLOW_TO_OFFSET_OF_ENTITY","h,h,v3,f32,i32,f32,b,b,b,b,b->",
-   me,if j.token and not j.meetingOnly then 1.9 else 1.15,
-   if j.token and not j.meetingOnly then -0.8 else -0.35,0,if r>7 then 1.85 else 1.15,2600,1.15,false,false,false,false,false)
+ if not native and j.t>=j.nextWalk then
+  if j.token and not j.meetingOnly then
+   if r>2.5 then followFoot(j,d,r) end
+  elseif r>2.7 then
+   j.nextWalk=j.t+(if j.token then 2.85 else 2.25)
+   task(j,d,"TASK::TASK_FOLLOW_TO_OFFSET_OF_ENTITY","h,h,v3,f32,i32,f32,b,b,b,b,b->",
+    me,1.15,-.35,0,if r>7 then 1.85 else 1.15,2600,1.15,false,false,false,false,false)
+  end
  end
  setPhase(j,if r>2.7 then "following" else "together")
  if not j.meetingOnly and r<=4.5 and j.kind=="hangout" then return together(j,dt) end

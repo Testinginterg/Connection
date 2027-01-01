@@ -25,7 +25,7 @@ function P.label(j)
  if j.phase=="boarding" then return "Getting in" end
  if j.phase=="no_seat" then return "No free passenger seat" end
  if j.phase=="leaving" then return "Getting out" end
- if j.phase=="separated" then return "Too far apart" end
+ if j.phase=="separated" then return if j.regrouping then "Catching up" else "Too far apart" end
  if j.leisure then return j.leisure end
  if j.phase=="following" then return if j.formation then "Walking together" else "Catching up" end
  if j.phase=="together" then return "Together" end
@@ -377,7 +377,7 @@ function P.detach(j,d,why)
    return defer("removal readback unavailable")
   end
  end
- j.detachNote=nil;j.formation=nil;j.nextGroup=j.t+6
+ j.detachNote=nil;j.formation=nil;j.idleSince=nil;j.nextGroup=j.t+6
  trace(d,j,"group left / "..why.." / "..kind)
  return true
 end
@@ -413,7 +413,8 @@ function P.walk(j,d,r,boarding,hand)
  if not d.formationAvailable or j.meetingOnly or not j.token or j.controlLost then return false end
  local n=d.safe
  local a=j.formation
- if not a and (j.nativeBlocked or j.t<(j.nextGroup or 0) or r>10) then return false end
+ if not a and (j.nativeBlocked or j.t<(j.nextGroup or 0) or r>10
+   or (j.offsetReturn and r>2.7 and not boarding and not hand)) then return false end
  -- Pin this outing before authorization or any native read. Replacement
  -- proxies can have the same handle, model and outfit as the old contact.
  local joining,permit=nil,d.permit
@@ -422,21 +423,34 @@ function P.walk(j,d,r,boarding,hand)
  local speed=n("ENTITY::GET_ENTITY_SPEED","h->f32",j.me)
  -- An explicit hand offer can start at rest and retain a confirmed
  -- formation. It is still a foot join, with all the usual group checks.
- if not boarding and (type(speed)~="number" or (not hand and speed<.45)) then
-  if a then
-   j.idleSince=j.idleSince or j.t
-   if j.t-j.idleSince>=1.25 then P.detach(j,d,"stopped") end
-  end
+ if not boarding and type(speed)~="number" then return a~=nil end
+ local resting=not boarding and not hand and speed<.45
+ if resting and not a then return false end
+ if resting and r<=2.7 then
+  -- Retain the normal idle window for standing invites and mingling.
+  -- Only count stopped time once the guest is close enough to interact.
+  j.idleSince=j.idleSince or j.t
+  a.best=r;j.progressUntil=j.t+5
+  if j.t-j.idleSince>=1.25 then P.detach(j,d,"stopped") end
   return j.formation~=nil
  end
  j.idleSince=nil
  if a then
+  -- Don't release an approaching companion just because the player stops.
+  -- If the group instead drifts away, hand off to a finite foot task.
+  if not boarding and not hand and (r>12 or (r>7 and r>(a.best or r)+2)) then
+   if P.detach(j,d,"regroup") then j.offsetReturn=true;j.nextWalk=0 end
+   return j.formation~=nil
+  end
   if j.t<a.next then return true end
   a.next=j.t+1
   if j.nativeBlocked or not owner(d,a) or not leads(d,a.me,a.group) or not belongs(d,a.h,a.group)
-    or n("PLAYER::_IS_SWITCH_PARTNER_ACTIVE","->b")~=false or r>12 or j.t>(j.progressUntil or 0) then
+    or n("PLAYER::_IS_SWITCH_PARTNER_ACTIVE","->b")~=false then
    P.detach(j,d,"formation changed");j.nativeBlocked=true
-  elseif r<=4 or r<(a.best or 100)-.5 then a.best=r;j.progressUntil=j.t+5 end
+  elseif (not resting and r<=4) or r<(a.best or 100)-.5 then a.best=r;j.progressUntil=j.t+5
+  elseif j.t>(j.progressUntil or 0)-(if resting then 2.5 else 0) then
+   if P.detach(j,d,"regroup") then j.offsetReturn=true;j.nextWalk=0 end
+  end
   return j.formation~=nil
  end
  j.nextGroup=j.t+8
@@ -506,6 +520,7 @@ function P.command(j,d,key,token,op)
  if not P.detach(j,d,"wait") then return false,"Wait for them to stop." end
  j.rejoining=op=="resume"
  j.waiting=op=="wait";j.waitAge=0;j.away=0;j.stuck=nil;j.mark=nil;j.best=nil
+ j.offsetReturn=nil;j.regrouping=nil;j.awayBest=nil;j.awayTotal=nil
  j.nextHold=0;j.nextWalk=0;j.phase=if j.waiting then "holding" else "waiting"
  j.nextLeisure=j.t+5
  trace(d,j,op)
@@ -562,6 +577,17 @@ local function calmPair(j,d)
   and n("PED::_IS_PED_INTIMIDATED","h->b",j.h)==false
   and n("PED::IS_PED_RESPONDING_TO_THREAT","h->b",j.h)==false
   and footPair(d,j)
+end
+-- Recovery beyond ordinary follow range must never start a vehicle task,
+-- take a new actor, override a date or pursue somebody reacting to danger.
+function P.canRegroup(j,d)
+ return j.token~=nil and not j.ended and not j.meetingOnly and not j.waiting and not j.formation
+  and not j.motion and not j.scene and not j.exchange and not j.dateWorld and not (j.date and j.date.work)
+  and not j.ride and not j.enter and not j.rideTarget and not j.aboard and not j.rideGuard and not j.ridePending
+  and not j.rideCheck and not j.ridePanic and not j.distress and not P.checking(j)
+  and d.me==j.me and not d.paused and not d.blocked and not d.suspended
+  and d.safe("PLAYER::_IS_SWITCH_PARTNER_ACTIVE","->b")==false and calmPair(j,d)
+  and d.permit~=nil and d.permit(j)==true and P.authorized(j,d)
 end
 function P.space(j,d)
  if j.ended or not j.token or j.meetingOnly or d.blocked or d.paused or j.controlLost

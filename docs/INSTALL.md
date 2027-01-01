@@ -1,4 +1,4 @@
-# Install and use Connection 2.9.15
+# Install and use Connection 2.9.16
 
 Connection adds street conversations, phone messages and outings in GTA VI free roam. Its phone app is called **Plenty of Flakes**. Play as **Jason** to use the 70 relationship topics and follow-up texts about shared moments.
 
@@ -44,7 +44,7 @@ Street small talk uses the game’s ambient speech. The separate model-specific 
    | Outfit, preferences and milestones | `scripts/lib/connection_appearance.luau`, `scripts/lib/connection_bonds.luau`, `scripts/lib/connection_progress.luau` |
    | Phone app | `scripts/phone_kit/apps/connection/app.json`, with `app.js`, `index.html` and the app assets alongside it |
 
-4. Keep only one active copy of the main script. Start the game and enter free roam as Jason. The `[Connection] v2.9.15 ready.` line in `vise.log` marks script startup. Saved relationships load on the following ticks.
+4. Keep only one active copy of the main script. Start the game and enter free roam as Jason. The `[Connection] v2.9.16 ready.` line in `vise.log` marks script startup. Saved relationships load on the following ticks.
 5. Open **Plenty of Flakes**. Check **Chats** for an existing contact or **Discover** on a new save. If the app says **Waiting for Connection…**, let the initial read finish. See [the startup log guide](2.9.15.md#check-the-startup-log) if no data arrives.
 
 ### Optional portrait setup on Windows
@@ -127,17 +127,19 @@ Open **Chats → contact → Plans**. Hangouts and drives unlock at 15 points, s
 
 Start a hangout or date with your matched contact. The person must be your active companion. The confirmation in **Plans** matters even if a similar-looking pedestrian is standing nearby.
 
+When an active companion falls behind, stop in a safe place on foot and put your weapon away. A calm companion may catch up from as far as 55 metres away. An explicit **Wait here** order still holds. See the [recovery limits and diagnostics](2.9.16.md#when-a-companion-falls-behind).
+
 ### Walk hand in hand
 
 1. At **55 relationship points** or more, close the phone and any open menus. Put your weapon away and make sure neither of you is holding an item. If your companion is waiting, choose **Come along**. If they are exploring, choose **Stay together**.
-2. Walk side by side on level ground, facing the same way. Leave about an arm’s length between you. Release **L2 / LT**, then hold **R2 / RT** while they follow. The contact can decline. If they do, give them space.
+2. Start within five metres on level ground. Release **L2 / LT**, then hold **R2 / RT** while they follow. Stay on a straight path so they have room to come alongside. Real contacts can decline. Temporary developer contacts skip the random refusal for walking and standing hand offers.
 3. Keep walking at a similar pace. Give your companion room to line up. Sharp turns, crossing sides, stairs or drifting too far apart can break contact. Release **R2 / RT** to let go.
 
-Connection tries the game’s follow-and-converse task with your current companion. They keep their own appearance and profile. If their hands fail to meet, Connection can switch to guiding the two arms while your companion follows alongside. Skeletons, terrain and other mods can affect the result. Both people must move with their hands together to record **Walking hand in hand**.
+If your companion is still approaching, Connection guides them to your side. When you start close together, it tries the game’s follow-and-converse task. They keep their own appearance and profile. If their hands fail to meet, Connection can switch to guiding the two arms while your companion follows alongside. Skeletons, terrain and other mods can affect the result. Both people must move with their hands together to record **Walking hand in hand**.
 
 ### Give an item
 
-Hold an item that the game allows Jason to hand over. Approach within about two metres on foot. Hold **L2 / LT** or the **right mouse button** to focus on your companion. Use **Give drink** or **Give item** as shown. If the game cannot draw the native prompt, wait for the fallback hint, then press **D-pad Right** or **G** once while still focused. Release the action button before trying another item.
+Hold an item that the game allows Jason to hand over. Approach within about two metres on foot. Hold **L2 / LT** or the **right mouse button** to focus on your companion. Use **Give drink** or **Give item** as shown. When the Give hint appears, **D-pad Right** or **G** also works, even if another prompt hides the native one. If there is no lock-on, face your visible companion within two metres and on the same level. Targeting another actor cancels the offer. Release the action button before trying another item.
 
 Your companion must have empty hands and the game must approve the interaction. A prop in the world, an item stored in a bag or an inventory entry alone cannot trigger it. Stay nearby for up to six seconds. Connection checks that Jason lost the item and that the same companion received it. An unconfirmed handover earns no memory credit.
 

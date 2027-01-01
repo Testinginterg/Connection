@@ -255,3 +255,117 @@ do
  assert(remove(nil)==1 and writes==2 and cancels==1 and #state.contacts==0)
 end
 print("PASS 311 actual Finish and Delete functions protect only the actor under cleanup")
+
+
+-- Extend the passenger fixture with the on-foot readings used by both
+-- the ordinary walk and the longer return. The mock never moves the NPC.
+local function walkingPair(range)
+ local w,j,d,tick=fixture()
+ w.vMe=Z;w.driver=Z;w.distance=range;w.pace=1;w.routes={}
+ j.kind="hangout"
+ d.distance=function()return w.distance end
+ d.permit=function(a)return a==j and not w.revoked end
+ d.unarmed=function()return not w.armed end
+ local read,task=d.safe,d.task
+ d.safe=function(name,sig,h,...)
+  if name=="ENTITY::GET_ENTITY_SPEED" and h==M then return w.pace end
+  if name=="PED::GET_RELATIONSHIP_BETWEEN_PEDS" then
+   if w.unreadable then return nil end
+   return if w.hostile then 5 else 3
+  end
+  if name=="PED::IS_PED_IN_COMBAT" then return w.combat==true end
+  if name=="PED::_IS_PED_INTIMIDATED" then return w.scared==true end
+  if name=="PLAYER::_IS_SWITCH_PARTNER_ACTIVE" then return w.switch==true end
+  return read(name,sig,h,...)
+ end
+ d.task=function(name,sig,h,a,...)
+  if name=="TASK::TASK_FOLLOW_TO_OFFSET_OF_ENTITY" then
+   local x,y,z,speed,ms,tolerance=...
+   if h~=N or a~=M or w.group~=Z or w.revoked or w.scared or w.combat or w.vMe~=Z or w.vNpc~=Z
+     or j.waiting or j.motion or j.distress or j.ended or j.formation then w.unsafe=true end
+   table.insert(w.routes,{speed=speed,t=j.t,ms=ms,radius=math.sqrt(x*x+y*y+z*z)+tolerance})
+  end
+  return task(name,sig,h,a,...)
+ end
+ return w,j,d,tick
+end
+do
+ local w,j,d,t=walkingPair(6)
+ t(1);assert(j.formation and w.group==G)
+ w.pace=0
+ for i=1,9 do w.distance=6-i*.3;t(1) end
+ assert(w.group==G and #w.routes==0,"dismissed a guest still approaching")
+ w.distance=1.8;t(6)
+ assert(w.group==Z and not j.formation and j.phase=="together","standing invites blocked")
+ w.distance=3.3;t(1)
+ assert(#w.routes==1 and w.routes[1].radius<2.5 and not w.unsafe)
+end
+do
+ local w,j,d,t=walkingPair(2)
+ t(1);w.distance=9;t(1)
+ assert(not j.formation and w.group==Z and j.offsetReturn and #w.routes==1)
+ assert(w.routes[1].speed>2 and w.routes[1].ms<3000)
+ w.distance=6;t(28)
+ assert(not j.formation and w.calls.SET_PED_AS_GROUP_MEMBER==1 and #w.routes>=3)
+ for i=2,#w.routes do
+  local gap=w.routes[i].t-w.routes[i-1].t
+  assert(gap>=1.5 and gap<w.routes[i-1].ms/1000,"task spam or idle gap")
+ end
+ w.distance=2;t(1)
+ assert(j.formation and w.group==G and not j.offsetReturn and not w.unsafe)
+end
+do
+ local w,j,d,t=walkingPair(2)
+ t(1);local earned=j.seconds
+ w.distance=48;t(1)
+ assert(w.group==Z and #w.routes==1 and j.regrouping and C.label(j)=="Catching up")
+ for i=1,64 do w.distance=48-i*.3;t(1) end
+ assert(not j.ended and j.phase=="separated" and j.seconds==earned and not j.creditSent)
+ w.distance=8;t(4)
+ assert(j.phase=="following" and not j.formation and j.offsetReturn)
+ w.distance=2;t(1)
+ assert(j.phase=="together" and not j.regrouping and not j.offsetReturn and not w.unsafe)
+ zero(w,"TASK_ENTER_VEHICLE");zero(w,"TASK_STAND_STILL")
+end
+for _,mode in ipairs({"stationary","sideways","slow"}) do
+ local w,j,d,t=walkingPair(50)
+ local limit=if mode=="slow" then 120 else 48
+ for i=1,limit do
+  w.distance=if mode=="slow" then 50-i*.1 elseif mode=="sideways" then 50+i%2*.5 else 50
+  t(1)
+  assert(j.ended==(if i==limit then true else nil),mode)
+ end
+ assert(not w.unsafe and j.seconds==0 and #w.routes>0 and #w.routes<limit/4)
+end
+for _,mode in ipairs({"wait","vehicle","entering","boarding","threat","combat","armed","hostile","unknown",
+ "switch","date","handover","meeting","permission","foreign","uncertain","pause","boundary"}) do
+ local w,j,d,t=walkingPair(34)
+ if mode=="wait" then assert(C.command(j,d,j.id,j.token,"wait"))
+ elseif mode=="vehicle" then w.vMe=V
+ elseif mode=="entering" then w.aim=V
+ elseif mode=="boarding" then j.enter=V
+ elseif mode=="threat" then w.scared=true
+ elseif mode=="combat" then w.combat=true
+ elseif mode=="armed" then w.armed=true
+ elseif mode=="hostile" then w.hostile=true
+ elseif mode=="unknown" then w.unreadable=true
+ elseif mode=="switch" then w.switch=true
+ elseif mode=="date" then j.date={work={}}
+ elseif mode=="handover" then j.motion="gift"
+ elseif mode=="meeting" then j.meetingOnly=true
+ elseif mode=="permission" then w.revoked=true
+ elseif mode=="foreign" then w.group=X
+ elseif mode=="uncertain" then w.unknown.GET_VEHICLE_PED_IS_ENTERING=true
+ elseif mode=="pause" then d.paused=true
+ else w.distance=55.1 end
+ t(4)
+ assert(#w.routes==0 and j.seconds==0 and not j.regrouping,mode)
+ if mode=="wait" then assert(j.waiting and not j.ended and j.phase=="holding") end
+ if mode=="threat" then
+  assert(j.distress and j.phase=="space")
+  w.scared=false;t(7);assert(#w.routes==0)
+  t(1);assert(#w.routes==1 and not j.distress and not w.unsafe)
+ end
+ if mode=="combat" or mode=="foreign" or mode=="boundary" then assert(j.ended,mode) end
+end
+print("PASS on-foot regroup, standing invites, progress timeout, shared movement and safety gates")

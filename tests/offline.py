@@ -1,4 +1,4 @@
-"""Run isolated 2.9.15 regression cases against the extracted public scripts."""
+"""Run isolated 2.9.16 regression cases against the extracted public scripts."""
 from pathlib import Path
 import argparse
 import subprocess
@@ -35,7 +35,7 @@ def cases():
     pair += "".join(part(tag) for tag in ["give", "prompts", "reach", "touch"])
     yield "controls", read("controls.luau").replace("-- MODULES", pair)
 
-    for label in ("walk", "native"):
+    for label in ("walk", "native", "pair"):
         tests = read(label+"_tests.luau")
         if label == "native":
             tests = tests.replace("-- CAN_DIRECT", section(lib("hangout"), "local function canDirect(j,d)", "-- Validate again before dispatch."))
@@ -87,7 +87,7 @@ def main():
     subprocess.run([args.node, HERE / "private_test.cjs", app], check=True, timeout=30)
     subprocess.run([args.node, HERE / "settings_test.cjs", app], check=True, timeout=30)
     subprocess.run([args.node, HERE / "startup_test.cjs", app], check=True, timeout=30)
-    print("PASS Connection 2.9.15 offline regressions")
+    print("PASS Connection 2.9.16 offline regressions")
 
 
 if __name__ == "__main__":

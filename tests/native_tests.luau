@@ -173,7 +173,7 @@ do
   local j=make()
   w.delay=true;w.gap=.22
   press()
-  for i=1,27 do step(.1) end
+  for i=1,14 do step(.1) end
   assert(w.stop==1 and w.detach==0 and w.ik==0 and j.motion=="walk")
   local ok,why=canDirect(j,companion)
   assert(ok==nil and why=="releasing walk")
@@ -214,6 +214,14 @@ do
   else assert(w.started==0 and w.writes==0 and not j.motion,mode) end
   release()
   restored()
+ end
+ do
+  local j=make()
+  w.distance=3.6
+  press()
+  assert(w.started==0 and w.join==0 and w.follow==1 and j.motion=="walk","trailing partner never approached")
+  release()
+  assert(not j.motion and not j.walkRemembered)
  end
  assert(calls>=12 and not w.bad)
  print("PASS native gait, task ownership, contact, handback, rollback, missed starts and fallback")
