@@ -61,6 +61,29 @@ function M.profile(s,r,source,active,release,knownName,nameSource)
  if #s.deck<40 then table.insert(s.deck,c.id) end
  return c
 end
+function M.resumeThreads(s)
+ local changed=false
+ for _,id in ipairs(s.contacts) do
+  local c=s.profiles[id]
+  local a=c and c.texting
+  if a then
+   local last=c.lastText or -1000
+   if a.nextAt>last+1 then a.nextAt=math.max(0,last+1);changed=true end
+   if #a.sends>4 then
+    local n=#a.sends
+    a.sends={a.sends[n-3],a.sends[n-2],a.sends[n-1],a.sends[n]}
+    changed=true
+   end
+   if not a.pulse then
+    for i,item in ipairs(a.queue) do
+     local by=s.clock+8+i*2
+     if item.due>by then item.due=by;changed=true end
+    end
+   end
+  end
+ end
+ return changed
+end
 function M.get(s,id) if type(id)~="string" then return nil end;return s.profiles[id] end
 function M.list(s)
  local a={};for _,id in ipairs(s.contacts) do local c=s.profiles[id];if c then table.insert(a,{id=c.id,name=c.name,personality=c.personality,points=score(c),tierName=Texts.tier(c),favorite=c.favorite,activity=c.activity,plan=c.plan,lastMessage=c.messages[#c.messages] and c.messages[#c.messages].text or "",dates=c.dates,dateAccepted=c.dateAccepted==true,canAsk=score(c)>=55}) end end
@@ -94,7 +117,20 @@ function M.sharedDance(c,now)
  if not c or not c.matched or (c.danceCredit and now-c.danceCredit<300) then return false end
  c.danceCredit=now;change(c,3,2,2);return true
 end
-function M.offer(s,c,style,r,look,inPerson)
+-- Preserve real progress on old saves and never reroll on reconnect.
+function M.fresh(c)
+ return c and c.opening==nil and not c.greeted and not c.matched and not c.archived
+  and not c.streetTurns and not c.lastStreet and not c.texting and not c.smsSince
+  and c.friendship==0 and c.trust==0 and c.attraction==0 and #c.messages==0
+end
+function M.introduce(c,value)
+ if not M.fresh(c) then return false end
+ if type(value)~="number" or value%1~=0 or value<0 or value>3 then value=1 end
+ c.opening=value
+ c.friendship=value;c.trust=value;c.attraction=value
+ return true
+end
+function M.offer(s,c,style,r,look,inPerson,opening)
  if c.matched then return true,"Already in your contacts." end
  if c.archived and inPerson==true and s.profiles[c.id]==c and not table.find(s.contacts,c.id) then
   c.archived=nil;c.matched=true;table.insert(s.contacts,c.id)
@@ -105,10 +141,8 @@ function M.offer(s,c,style,r,look,inPerson)
  local chance=0.36+(M.affinity(c,style)-50)*0.004+c.trust*0.003+c.friendship*0.002+memoryBias(c)
  if c.personality=="reserved" then chance-=0.10 elseif c.personality=="outgoing" then chance+=0.10 end
  if r()>=clamp(chance,0.10,0.90) then return false,"They aren't interested right now." end
+ M.introduce(c,opening)
  c.matched=true
- if Texts.replaces(s) and c.source=="app" and not inPerson and score(c)==0 then
-  change(c,1,1,1)
- else change(c,8,8,10) end
  table.insert(s.contacts,c.id)
  if inPerson or (Texts.replaces(s) and c.source=="app") then c.smsSince=s.clock end
  if not inPerson then hist(c,"them",intros[c.personality] or "Hey, how was your day?") end
@@ -295,11 +329,11 @@ function M.streetTalk(c,topic,now,verifiedMood,audioOnly)
  hist(c,"you",playerLine);hist(c,"them",msg)
  return msg,mood,playerLine
 end
-local function planCheck(s,c,kind)
+local function planCheck(s,c,kind,phone)
  if not M.can(c,"hangout") or (kind~="drive" and kind~="hangout") then return false,"Reach 15 points before making plans." end
  if Texts.planPending(c) then return false,"Wait for their answer first." end
  if c.plan then return false,"You already have plans together." end
- if c.lastPlan and s.clock-c.lastPlan<30 then return false,"Give them time before making another plan." end
+ if not phone and c.lastPlan and s.clock-c.lastPlan<30 then return false,"Give them time before making another plan." end
  return true
 end
 local function planLines(c,kind)
@@ -309,7 +343,7 @@ local function planLines(c,kind)
  return "Got a little time to kill. Want to get out of here for a bit? You pick the spot.",if c.activity==kind then "I'd love to. I could use some company." else "Yeah, let's catch up."
 end
 function M.phonePlan(s,c,kind,r,minute)
- local ok,why=planCheck(s,c,kind)
+ local ok,why=planCheck(s,c,kind,true)
  if not ok then return false,why end
  local outgoing,reply=planLines(c,kind)
  local sent,msg=Texts.queuePlan(s,c,"plan_"..kind,outgoing,reply,r,minute)
@@ -344,11 +378,11 @@ function M.activity(s,id,kind,verified)
  if c.plan==kind then c.plan=nil;c.meeting=nil end
  c.lastActivity=s.clock;c.lastActivityKind=kind;if c.dateAccepted then c.dates+=1;c.dateAccepted=false end;local like=c.activity==kind;change(c,like and 12 or 6,like and 10 or 5,like and 8 or 3);return true
 end
-local function askCheck(s,c)
+local function askCheck(s,c,phone)
  if not M.can(c,"ask") then return false,"Get to know them better first." end
  if Texts.planPending(c) then return false,"Wait for their answer first." end
  if c.dateAccepted then return false,"A date is already planned." end
- if s.clock-(c.lastInvite or -1000)<300 then return false,"Wait before asking again." end
+ if not phone and s.clock-(c.lastInvite or -1000)<300 then return false,"Wait before asking again." end
  return true
 end
 local function dateAnswer(c,r)
@@ -357,7 +391,7 @@ local function dateAnswer(c,r)
  return true,"I'd like to go out with you."
 end
 function M.phoneAsk(s,c,r,minute)
- local ok,why=askCheck(s,c)
+ local ok,why=askCheck(s,c,true)
  if not ok then return false,why end
  local can,reason=Texts.canPlan(s,c,minute)
  if not can then return false,reason end
@@ -382,20 +416,17 @@ function M.privateBlock(s,c,minute,view)
  end
  local ok,why=Texts.canPlan(s,c,minute)
  if not ok then return why end
- if c.lastPrivateInvite and s.clock-c.lastPrivateInvite<300 then return "Wait before asking again." end
 end
 function M.invite(s,id,r,preference,minute)
  local c=M.get(s,id);if not c or not c.matched or c.dates<1 or score(c)<70 then return false,"Complete a date and reach 70 points first." end
  if M.chatBusy(c) then return false,"Finish your conversation before inviting them." end
  local blocked=M.privateBlock(s,c,minute,Texts.view(s,c,minute,true))
  if blocked then return false,blocked end
- local ok,why,a,q,sends=Texts.canPlan(s,c,minute)
+ local ok,why,a,q=Texts.canPlan(s,c,minute)
  if not ok then return false,why end
  local accepted=r()<clamp(0.25+score(c)*0.006,0.15,0.9)
- table.insert(sends,minute)
- a.sends=sends;a.queue=q;a.lastMinute=minute;a.lastIncoming=s.clock
- a.nextAt=s.clock+math.clamp(5+math.floor(r()*26),5,30)
- c.texting=a;c.lastPrivateInvite=s.clock;c.lastText=s.clock
+ Texts.noteSent(s,c,a,q,minute,true)
+ c.lastPrivateInvite=s.clock
  hist(c,"you",if preference then "Feel like "..preference.." tonight?" else "Want to spend some time together, just us?")
  if not accepted then hist(c,"them","Maybe another time.");return false,"They declined the invitation." end
  hist(c,"them",if preference then "I'd like that. Just us." else "Yes, let's spend some time together.")

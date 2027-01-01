@@ -1,8 +1,7 @@
--- Contact-local message history, in-flight replies and a rolling game-time quota.
+-- Contact-local message history, pending replies and adaptive timing.
 -- s.clock counts active seconds. minute is the protagonist's unwrapped game minute.
 local Texts = {}
 local topics = {"music", "food", "sports", "cars", "travel", "movies"}
-local MAX = 50
 local declineQuestion={music="What song gets you singing in the car?",food="Where do you go when you're hungry at midnight?",sports="Are you better at shooting hoops or talking trash?",cars="You ever take the long way home just for the drive?",travel="If we had a free weekend, where would you go?",movies="Scary movie or something that'll make us laugh?"}
 local threads={
  cars={
@@ -417,19 +416,6 @@ end
 local function choose(lo,hi,rand)
  return math.max(lo,math.min(hi,lo+math.floor(rand()*(hi-lo+1))))
 end
-local function delay(minute,c,rand)
- local h=math.floor(minute%1440/60)
- local lo,hi
- if h<6 then lo,hi=30,90
- elseif h<9 or h>=22 then lo,hi=12,38
- elseif h<12 or (h>=14 and h<17) then lo,hi=8,30
- else lo,hi=3,15 end
- -- Two draws bias toward ordinary delays, with occasional quick or slow replies.
- local seconds=math.floor((choose(lo,hi,rand)+choose(lo,hi,rand)+1)/2)
- if c.personality=="reserved" then seconds+=4
- elseif c.personality=="outgoing" then seconds=math.max(2,seconds-2) end
- return seconds
-end
 local function moodOf(c,t)
  if t==c.favorite then return "positive" end
  local d=c.disliked
@@ -457,6 +443,35 @@ local function warmth(c,a)
  if attraction>=77+threshold and trust>=65+threshold and vibe>=2 and (mem.score or 0)>=5
   and (a.mutual or (c.dates or 0)>0) then return 3 end
  return 2
+end
+-- Count only sent and delivered lines, never previews or discarded branches.
+-- One scalar per contact. Each gap drains momentum, which expires after
+-- thirty active seconds of silence. Pauses and game-calendar jumps are free.
+local function recent(s,c,a)
+ local age=s.clock-math.max(c.lastText or -1000,a.lastIncoming or -1000)
+ if age<0 or age>=30 then return 0 end
+ return math.clamp(a.pulse or 0,0,8)*(1-age/30)
+end
+local function noteIncoming(s,c,a)
+ a.pulse=math.min(8,recent(s,c,a)+1)
+ a.lastIncoming=s.clock
+end
+local function waitLeft(s,c,a)
+ -- Ignore the remainder of a 5-30 second cooldown from an older save.
+ return math.max(0,math.min(a.nextAt or 0,(c.lastText or -1000)+1)-s.clock)
+end
+local tempo={outgoing=-.45,reserved=.60,competitive=-.20,creative=.10,relaxed=.35}
+local function delay(s,c,a,minute,rand,effect,tone)
+ local h=math.floor(minute%1440/60)
+ local night=if h<6 then 1.45 elseif h<9 or h>=22 then .7 else 0
+ local cold=effect=="negative" or (a.vibe or 0)<0 or ((c.memory or {}).lastGrade or 0)<0
+   or c.path=="repair" or c.path=="distance" or c.path=="declined" or c.path=="rough"
+ local engaged=tone=="playful" or tone=="personal" or tone=="warm"
+ local heat=if cold then -1 else .30*warmth(c,a)+.16*math.clamp(a.vibe or 0,0,3)
+   +(if effect=="positive" then .40 elseif engaged then .25 else 0)
+ local jitter=(rand()+rand()-1)*.85
+ local seconds=5.9+night+(tempo[c.personality] or 0)+jitter-heat-recent(s,c,a)*(if cold then .14 else .33)
+ return math.clamp(seconds,1.5,10)
 end
 -- Small per-topic bitsets. A Luau double stores all 50 flags exactly.
 -- Previews are pure. Only confirmed NPC messages spend a variation.
@@ -1212,18 +1227,10 @@ local function summarize(s,c,minute)
  local a=if good then c.texting or {} else {}
  local q=a.queue or {}
  local ready=good and finite(minute) and minute>=(a.lastMinute or 0)
- local sends={}
- if ready then
-  for _,at in ipairs(a.sends or {}) do
-   if minute-at<60 then table.insert(sends,at) end
-  end
- end
- local left=if ready then math.max(0,MAX-#sends) else 0
- local limited=ready and left==0
- local wait=if good then math.max(0,math.ceil((a.nextAt or 0)-s.clock)) else 0
- return {secondsUntilText=wait,remainingTexts=left,hourLimited=limited,pendingReply=#q>0,
-  branchPending=(q[1]~=nil and type(q[1].topic)=="string" and string.sub(q[1].topic,1,2)=="b_"),pendingCount=#q,clockReady=ready==true,minutesUntilReset=if limited then math.max(1,math.ceil(sends[1]+60-minute)) else 0,
-  suggestions={}},a,q,sends
+ local wait=if good then waitLeft(s,c,a) else 0
+ return {secondsUntilText=wait,pendingReply=#q>0,
+  branchPending=(q[1]~=nil and type(q[1].topic)=="string" and string.sub(q[1].topic,1,2)=="b_"),
+  pendingCount=#q,clockReady=ready==true,suggestions={}},a,q
 end
 local actions={plan_drive=true,plan_hangout=true,ask_yes=true,ask_no=true}
 function Texts.planPending(c)
@@ -1291,21 +1298,29 @@ local function schedule(c,minute,topic,point)
 end
 function Texts.withdraw(c)
  if not c or not c.matched or c.plan or not Texts.planPending(c) then return false end
- -- Retain the history, cooldown, quotas and unrelated pending topics. A withdrawn
+ -- Retain the history, timing and unrelated pending topics. A withdrawn
  -- question was really sent, but its delayed reply cannot restore the plan.
  local q=c.texting.queue
  for i=#q,1,-1 do if actions[q[i].topic] then table.remove(q,i) end end
  return true
 end
-local function enqueue(s,c,t,rand,minute,a,q,sends,text,reply,mood)
- rand=rand or math.random
- local nextAt=s.clock+choose(5,30,rand)
- local due=s.clock+delay(minute,c,rand)
- if #q>0 then due=math.max(due,q[#q].due+2) end
- table.insert(sends,minute)
- table.insert(q,{topic=t,due=due,text=sms(reply),mood=mood})
- a.nextAt=nextAt;a.queue=q;a.sends=sends;a.lastMinute=minute
+-- The existing save schema requires a list of game minutes. Keep a small
+-- tail for backward compatibility. No action depends on its size.
+function Texts.noteSent(s,c,a,q,minute,answered)
+ local sends=a.sends or {}
+ local tail={}
+ for i=math.max(1,#sends-2),#sends do tail[#tail+1]=sends[i] end
+ tail[#tail+1]=minute
+ a.pulse=math.min(8,recent(s,c,a)+1)
+ a.nextAt=s.clock+1;a.queue=q;a.sends=tail;a.lastMinute=minute
  a.waiting=nil;c.texting=a;c.lastText=s.clock
+ if answered then noteIncoming(s,c,a) end
+end
+local function enqueue(s,c,t,rand,minute,a,q,text,reply,mood,tone,effect)
+ local due=s.clock+delay(s,c,a,minute,rand or math.random,effect or mood,tone)
+ if #q>0 then due=math.max(due,q[#q].due+2) end
+ table.insert(q,{topic=t,due=due,text=sms(reply),mood=mood})
+ Texts.noteSent(s,c,a,q,minute)
  hist(c,"you",text)
  return true,"Message sent."
 end
@@ -1989,7 +2004,7 @@ local Packs=(function()
   end
   return v
  end
- function P.send(s,c,a,q,sends,t,rand,minute)
+ function P.send(s,c,a,q,t,rand,minute)
   if #q>0 or not contexts[s] then return false,"Wait for this conversation." end
   local p,d=current(s,c,a)
   local answer,memory
@@ -2015,7 +2030,7 @@ local Packs=(function()
   end
   if not answer then return false,"That choice changed. Reopen the thread." end
   local r=row(p,d.node,answer)
-  local sent,note=enqueue(s,c,"pack:"..p.id,rand,minute,a,q,sends,r.say,r.reply,nil)
+  local sent,note=enqueue(s,c,"pack:"..p.id,rand,minute,a,q,r.say,r.reply,nil,r.tone,r.effect)
   if sent then
    -- A preview, a stale click or a rejected send cannot spend a moment.
    if memory then memory.used=true end
@@ -2087,28 +2102,27 @@ function Texts.view(s,c,minute,modern)
 end
 local function gate(s,c,minute)
  if not usable(s,c) then return false,"Invalid conversation." end
- local status,a,q,sends=summarize(s,c,minute)
+ local status,a,q=summarize(s,c,minute)
  if not status.clockReady then return false,"Waiting for the game clock." end
  if status.branchPending or ((a.story or a.pack) and #q>0) then return false,"Wait for their answer first." end
- if status.hourLimited then return false,"50 texts this game hour. Give them a little time." end
  if status.secondsUntilText>0 then return false,"Wait a moment before texting again." end
- return true,nil,a,q,sends
+ return true,nil,a,q
 end
 function Texts.canPlan(s,c,minute)
- local ok,why,a,q,sends=gate(s,c,minute)
+ local ok,why,a,q=gate(s,c,minute)
  if not ok then return false,why end
  if a.pack then return false,"Finish the current topic first." end
  if Texts.planPending(c) then return false,"Wait for their answer first." end
- return true,nil,a,q,sends
+ return true,nil,a,q
 end
 function Texts.send(s,c,t,rand,minute,branches)
  if type(t)~="string" or t=="" or #t>96 or actions[t] or
     (not threads[t] and (type(branches)~="table" or type(branches.compose)~="function")) then
   return false,"Invalid conversation."
  end
- local ok,why,a,q,sends=gate(s,c,minute)
+ local ok,why,a,q=gate(s,c,minute)
  if not ok then return false,why end
- if t:sub(1,2)=="p:" then return Packs.send(s,c,a,q,sends,t,rand,minute) end
+ if t:sub(1,2)=="p:" then return Packs.send(s,c,a,q,t,rand,minute) end
  if Packs.replaces(s) and not Story.view(c,a,q).active then
   return false,"Choose a topic from the conversation."
  end
@@ -2116,7 +2130,7 @@ function Texts.send(s,c,t,rand,minute,branches)
  if t:match("^[qr]%d+%.%d+$") then
   local d,intent,text,reply,mood=Story.compose(c,a,q,t)
   if not d then return false,"That choice changed. Check the conversation." end
-  local sent,msg=enqueue(s,c,"tale"..d.i,rand,minute,a,q,sends,text,reply,mood)
+  local sent,msg=enqueue(s,c,"tale"..d.i,rand,minute,a,q,text,reply,mood,intent)
   if sent then
    c.topicSerial=(c.topicSerial or 0)+1
    if not d.page and d.step==2 and intent=="curious" then d.page=5 end
@@ -2137,7 +2151,7 @@ function Texts.send(s,c,t,rand,minute,branches)
   local choice=branches.compose(c,t,rand or math.random)
   if type(choice)~="table" or type(choice.outgoing)~="string" or choice.outgoing==""
      or type(choice.reply)~="string" or choice.reply=="" then return false,"Invalid conversation." end
-  local sent,msg=enqueue(s,c,t,rand,minute,a,q,sends,choice.outgoing,choice.reply,choice.mood)
+  local sent,msg=enqueue(s,c,t,rand,minute,a,q,choice.outgoing,choice.reply,choice.mood)
   -- Legacy queued replies predate these guards and remain deliverable.
   local row=q[#q]
   row.sent=choice.outgoing
@@ -2146,7 +2160,7 @@ function Texts.send(s,c,t,rand,minute,branches)
   return sent,msg
  end
  local text,reply,mood,soft,i,node,heat,reset=exchange(c,a,t)
- local sent,msg=enqueue(s,c,t,rand,minute,a,q,sends,text,reply,mood)
+ local sent,msg=enqueue(s,c,t,rand,minute,a,q,text,reply,mood)
  if soft then q[#q].softExit=true end
  if i then
   local head=q[#q]
@@ -2158,9 +2172,9 @@ function Texts.queuePlan(s,c,t,outgoing,reply,rand,minute)
  if not actions[t] or type(outgoing)~="string" or outgoing=="" or type(reply)~="string" or reply=="" then
   return false,"Invalid invitation."
  end
- local ok,why,a,q,sends=Texts.canPlan(s,c,minute)
+ local ok,why,a,q=Texts.canPlan(s,c,minute)
  if not ok then return false,why end
- local sent,msg=enqueue(s,c,t,rand,minute,a,q,sends,outgoing,reply,nil)
+ local sent,msg=enqueue(s,c,t,rand,minute,a,q,outgoing,reply,nil)
  if sent then q[#q].offered=minute end
  return sent,msg
 end
@@ -2183,7 +2197,7 @@ function Texts.advance(s,c,minute,point)
   end
  end
  a.softExit=head.softExit
- a.replyTopic=nil;a.replyNode=nil;a.lastIncoming=s.clock
+ a.replyTopic=nil;a.replyNode=nil
  if head.variant and threads[head.topic] then
   local row=threads[head.topic][head.variant]
   if row and row[1]==head.node and row[8]==head.heat then
@@ -2215,6 +2229,7 @@ function Texts.advance(s,c,minute,point)
   end
  end
  head.text=sms(head.text)
+ noteIncoming(s,c,a)
  hist(c,"them",head.text)
  return head.text,head.mood,head.topic,event
 end
@@ -2230,7 +2245,7 @@ local function canOpen(s,c,minute)
  end
  local a=c.texting or {}
  if a.pack or a.story or (a.queue and #a.queue>0) or a.waiting or minute<(a.lastMinute or 0)
-  or (a.nextAt or 0)>s.clock or minute<(a.nextHello or 0) then return false end
+  or waitLeft(s,c,a)>0 or minute<(a.nextHello or 0) then return false end
  if c.path and c.path~="home" and c.path~="open" and c.path~="warm" and c.path~="close" then return false end
  local last=c.messages[#c.messages]
  local intro=Packs.replaces(s) and not c.topicSerial and c.source=="app" and #c.messages==1
@@ -2243,9 +2258,7 @@ local function canOpen(s,c,minute)
  if not intro and (score<6 or (c.personality=="reserved" and score<14)) then return false end
  local quiet=math.max(90,linger[c.personality]-math.floor(score*.45))
  if s.clock-math.max(c.lastText or -1000,a.lastIncoming or -1000,c.smsSince or -1000)<quiet then return false end
- local used=0
- for _,at in ipairs(a.sends or {}) do if minute-at<60 then used+=1 end end
- return used<MAX
+ return true
 end
 local function starter(c,a,rand)
  local recent=if c.lastActivityKind=="drive" then "cars" elseif c.lastDance then "music" else c.streetTopic
@@ -2308,7 +2321,8 @@ function Texts.initiate(s,minute,rand,modern)
  a.openers=used+bit;a.replyTopic=t;a.replyNode=row[1];a.lastHeat=heat
  end
  a.starts=(a.starts or 0)+1
- a.lastHello=t;a.waiting=if a.pack then nil else true;a.lastIncoming=s.clock
+ a.lastHello=t;a.waiting=if a.pack then nil else true
+ noteIncoming(s,pick,a)
  a.nextHello=minute+cadence[pick.personality]+choose(0,90,rand)
  pick.texting=a
  text=sms(text)

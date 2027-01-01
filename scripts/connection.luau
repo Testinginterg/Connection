@@ -463,7 +463,7 @@ local function selectPlayer(me)
    end
    requestQueue={};status="Character changed. Open Connection again."
   end
-  resetStreet();save();Portrait.cancel(portraits);discovery=Discovery.new();gameMinute=nil;nextMessages=0;openContact=nil;styleKey=nil;nextStyle=0;nextSync=0;poseKey=nil;cancelInvite();pendingDance=nil;Dance.cancel(dance);Selfie.cancel(selfie);currentPlayer=m;if type(stateByPlayer[m])~="table" or stateByPlayer[m].schema~=1 or type(stateByPlayer[m].profiles)~="table" then stateByPlayer[m]=Core.new() end;state=stateByPlayer[m];Core.packScope(state,m,token());handles={};live={};candidate=nil;activity=nil;greet=Greet.new();Voice.cancel(voice);SpeechScore.clear(speechScore);speechTarget=nil;speechUntil=0;prevPlayerSpeech=false end
+  resetStreet();save();Portrait.cancel(portraits);discovery=Discovery.new();gameMinute=nil;nextMessages=0;openContact=nil;styleKey=nil;nextStyle=0;nextSync=0;poseKey=nil;cancelInvite();pendingDance=nil;Dance.cancel(dance);Selfie.cancel(selfie);currentPlayer=m;if type(stateByPlayer[m])~="table" or stateByPlayer[m].schema~=1 or type(stateByPlayer[m].profiles)~="table" then stateByPlayer[m]=Core.new() end;state=stateByPlayer[m];Core.packScope(state,m,token());if Core.resumeThreads(state) then dirty=true end;handles={};live={};candidate=nil;activity=nil;greet=Greet.new();Voice.cancel(voice);SpeechScore.clear(speechScore);speechTarget=nil;speechUntil=0;prevPlayerSpeech=false end
  return true
 end
 local function queuePortrait(c,h,me,replace)
@@ -656,6 +656,31 @@ local function decorate(a,c)
   a.photo="photos/live/"..c.portrait;a.photoExact=true
  end
  return a
+end
+-- Freeze the opening when the conversation starts, never when a background
+-- scan sees a ped. The contact owns it through wardrobe and actor changes.
+function companion.introduction(c,me)
+ if not Core.fresh(c) or not me or not Rendezvous.jason(currentPlayer)
+  or me~=player() or model(me)~=currentPlayer then return nil end
+ local extra
+ if vise.exports and vise.exports.has and vise.exports.call then
+  local ok,v=pcall(function()
+   if vise.exports.has("connection.player_build_v1") then
+    return vise.exports.call("connection.player_build_v1",currentPlayer)
+   end
+  end)
+  if ok and type(v)=="table" then extra=v end
+ end
+ local data,peak=companion.bonds.sample(me,safe,extra,state.focusPeak)
+ if me~=player() or model(me)~=currentPlayer then return nil end
+ if peak then state.focusPeak=peak end
+ local opening=companion.bonds.initial(c,data)
+ local function present(k) return if data[k]~=nil then "1" else "0" end
+ vise.log("[Connection] impression "..c.id.." base="..opening.." profile="..present("crime")
+  .." build="..present("weight")..present("height")..present("muscle")
+  .." meters="..present("health")..present("stamina")..present("focus")
+  .." fat="..(if data.fatProxy then "tier" elseif data.fat then "provider" else "unknown"))
+ return opening
 end
 local function present(c)
  local a=Core.public(c);a.affinity=Core.affinity(c,style);return decorate(a,c)
@@ -1896,7 +1921,7 @@ local function handle(fn,args,inPerson)
   result.danceActive=dance.job~=nil or pendingDance~=nil
   local view=Core.textView(state,c,gameMinute,true)
   for k,v in pairs(view) do result[k]=v end
-  if result.canInvite then result.privateBlock=Core.privateBlock(state,c,gameMinute,view) end
+  if result.canInvite and view.secondsUntilText==0 then result.privateBlock=Core.privateBlock(state,c,gameMinute,view) end
   result.planPending=Core.planPending(c)
   result.branches=if c.topicSerial then {} else Branches.options(c,true)
   result.history=Progress.view(c,true);result.gameMinute=gameMinute or state.gameMinute
@@ -1976,7 +2001,7 @@ local function handle(fn,args,inPerson)
   status=dateEnv.dates.select(activity,c,args[1],args[2],args[3],dateEnv)
   return snapshot()
  end
- if fn=="connection.swipe" then local c=Core.get(state,args[1]);if c and c.source=="app" and not c.attempted then if args[2]==true then local _,msg=Core.offer(state,c,style,math.random,look(player()));status=msg else c.attempted=true;status="Profile skipped." end;dirty=true end end
+ if fn=="connection.swipe" then local c=Core.get(state,args[1]);if c and c.source=="app" and not c.attempted then if args[2]==true then local _,msg=Core.offer(state,c,style,math.random,look(player()),false,companion.introduction(c,player()));status=msg else c.attempted=true;status="Profile skipped." end;dirty=true end end
  if fn=="connection.route" then
   local c=Core.get(state,args[1])
   local m=c and c.meeting
@@ -2462,6 +2487,7 @@ local function scoreNativeSpeech(me,focused,positivePressed)
   local speaking=safe("AUDIO::IS_AMBIENT_SPEECH_PLAYING","h->b",speaker)
   local hash=scoreContext(role,speaker,speaking)
   local delta,textHash=SpeechScore.observe(speechScore,role,c.id,model(speaker),hash,speaking,diagnosticsClock,scoreIndex,speechAliases)
+  if delta~=0 and Core.fresh(c) then Core.introduce(c,companion.introduction(c,me)) end
   if delta~=0 and Core.applySpeech(c,delta) then
    dirty=true;grade(c,"speech",delta)
    vise.log("[Connection] speech score "..tostring(delta).." role="..role.." npc="..c.id.." speech="..string.format("%08X",hash%4294967296).." text="..string.format("%08X",textHash))
@@ -2520,7 +2546,7 @@ local function tickStreet(me)
    elseif string.sub(action,1,6)=="topic:" then topicResponse(c,string.sub(action,7),me)
    elseif action=="contact" then
     local reconnect=c.archived
-    local matched,msg=Core.offer(state,c,style,math.random,look(me),true)
+    local matched,msg=Core.offer(state,c,style,math.random,look(me),true,companion.introduction(c,me))
     status=msg;dirty=true
     if matched then if not reconnect then grade(c,"contact",1) end;syncPhone();topicResponse(c,"thanks",me) end
    elseif action=="hangout" or action=="drive" then dispatch("connection.activity",{c.id,action},true)
@@ -2602,6 +2628,7 @@ local function tickStreet(me)
    elseif type(result)=="number" then
     vise.log("[Connection] confirmed "..c.id.." "..tostring(result).."/2")
     if result>=2 and not c.greeted then
+     Core.introduce(c,companion.introduction(c,me))
      c.greeted=true;dirty=true;grade(c,"greet",0)
      pinned.ready=true;pinned.by=now+12
     else street.pin=nil end
@@ -2693,8 +2720,8 @@ local function tickActivity(me,dt)
   vise.log("[Connection] hangout milestone "..j.id.." awarded="..tostring(j.awarded))
  end
 end
--- Time of day controls reply latency. The per-contact quota advances with
--- game minutes, including midnight and calendar changes, never wall time.
+-- The game calendar schedules plans and influences NPC pace. Short reply
+-- timers run on active play time and never spend an hourly allowance.
 local function readTime()
  local hour=safe("CLOCK::GET_CLOCK_HOURS","->i32")
  local minute=safe("CLOCK::GET_CLOCK_MINUTES","->i32")
@@ -2714,7 +2741,7 @@ local function readTime()
 end
 local function messagesTick(me,allowStarter)
  if diagnosticsClock<nextMessages then return end
- nextMessages=diagnosticsClock+0.4
+ nextMessages=diagnosticsClock+.25
  gameMinute=readTime()
  if not gameMinute then diagnostic("game clock","unavailable, messages held");return end
  local quiet=allowStarter==true
@@ -3068,4 +3095,4 @@ vise.on_unload(function(reason)
  Beacon.clear(beacon);Gestures.cancel(gestures);endActivity("unload");Arrival.cancel(arrivals);companion.unproject();save();cancelInvite();Dance.cancel(dance)
  if reason~="shutdown" then hidePrompt();closeGroup();pcall(Phone.reset,phoneLink) end
 end)
-vise.log("[Connection] v2.9.12 ready. Native paired walking and shared moments. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")
+vise.log("[Connection] v2.9.13 ready. Personal first impressions and adaptive texting. Cooperative NPC ownership and passenger safety. 255 character SMS. Personality SMS with seven tiers and six reply styles. Native list="..tostring(panel.native).." fallback HUD="..tostring(panel.enabled).."  Audio only. Focus + D-pad Right / G.")

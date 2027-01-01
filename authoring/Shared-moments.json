@@ -1,5 +1,5 @@
 {
-  "release": "2.9.12",
+  "release": "2.9.13",
   "referenceOnly": true,
   "notes": [
     "Keep this reference outside Topics. The builder accepts authored topic files only.",

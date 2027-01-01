@@ -69,13 +69,13 @@ async function open(initial) {
     }};
 }
 async function tests() {
-  const ready={...person,canInvite:true,nearby:true,unlock:'Test scene',clockReady:true,secondsUntilText:0,remainingTexts:45,
+  const ready={...person,canInvite:true,nearby:true,unlock:'Test scene',clockReady:true,secondsUntilText:0,remainingTexts:0,hourLimited:true,
     dialogue:{topics:[],choices:[],waiting:false}};
   for (const button of ['Private invitation','Ask for Test scene']) {
     const special=button!=='Private invitation';
     for (const guard of [{pendingReply:true},{privateBlock:'Wait before asking again.'},
       {dialogue:{active:{label:'Our dance',turn:2,total:3},topics:[],choices:[]}},
-      {secondsUntilText:25},{clockReady:false},{remainingTexts:0}]) {
+      {secondsUntilText:1},{clockReady:false}]) {
       const p=await open({...ready,...guard});
       if (special) p.btn('Profile').onclick();
       const blocked=p.btn(button);
@@ -96,6 +96,6 @@ async function tests() {
     await flush();
     assert.deepEqual(p.writes,[[special?'connection.special':'connection.invite',ready.id]]);
   }
-  console.log('PASS both private buttons respect active conversations, quota, cooldown and stale clicks');
+  console.log('PASS both private buttons respect active conversations, legacy quota removal, double taps and stale clicks');
 }
 tests().catch(e=>{console.error(e);process.exitCode=1;});

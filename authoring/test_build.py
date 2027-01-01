@@ -82,9 +82,10 @@ class Tests(unittest.TestCase):
 
     def test_reference(self):
         data = build.export_moments(BASE)
+        self.assertEqual(data, (build.HERE / build.REFERENCE).read_bytes())
         doc = json.loads(data)
         self.assertTrue(doc["referenceOnly"])
-        self.assertEqual(doc["release"], "2.9.12")
+        self.assertEqual(doc["release"], "2.9.13")
         moments = {m["id"]: m for m in doc["moments"]}
         self.assertEqual(len(moments), 26)
         self.assertEqual(len({line for m in moments.values()

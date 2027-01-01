@@ -326,7 +326,6 @@
     if (!c || !c.canInvite || !c.nearby || c.danceActive) return 'Meet in person after completing a date.';
     if (c.privateBlock) return c.privateBlock;
     if (c.dialogue?.active || waiting(c) || c.pendingCount > 0) return 'Finish your conversation before inviting them.';
-    if (limited(c)) return 'Hourly text limit reached.';
     if (c.clockReady === false || c.readyAt > Date.now()) return 'Wait before texting again.';
     return '';
   }
@@ -1044,10 +1043,13 @@
       name.textContent = c.name;
       temperament.textContent = title(cleanText(c.personality));
       points.textContent = standing(c);
-      const about = JSON.stringify([c.bio,c.interests,c.favorite]);
+      const about = JSON.stringify([c.bio,c.interests,c.favorite,c.opening]);
       if (about !== bioKey) {
         bioKey = about;
         bio.replaceChildren(node('h2','','About me'),node('p','',cleanText(c.bio) || 'Still getting to know each other.'));
+        if (Number.isInteger(c.opening) && c.opening >= 0 && c.opening <= 3) {
+          bio.append(node('p','found','First impression · ' + c.opening + '%'));
+        }
         const likes = [...new Set(list(c.interests).map(cleanText).filter(Boolean))];
         if (!likes.length && cleanText(c.favorite)) likes.push(c.favorite);
         if (likes.length) {
@@ -1305,7 +1307,6 @@
     const last = history[history.length - 1];
     if (last && last.text === status.textContent) status.textContent = 'Message delivered.';
   }
-  const limited = x => x.hourLimited === true || x.remainingTexts === 0;
   const waiting = x => !!(x.pendingReply || x.typing || x.planPending || x.branchPending || x.dialogue?.waiting);
   function updateRow(fresh) {
     const contacts = list(state.contacts);
@@ -1340,11 +1341,11 @@
       if (hasCompanionStatus(session)) {
         session = {...session,companion:true,progress:null,phase:canRegroup(session,c.id),leisure:null};
       }
-      return JSON.stringify([x.dialogue,x.tierName,x.bio,x.interests,x.discoveries,x.discoveryCount,x.unlock,x.photo,x.photoExact,x.personality,x.name, x.messages, x.suggestions, x.branches, x.branchPending, x.pendingReply,
+      return JSON.stringify([x.dialogue,x.tierName,x.opening,x.bio,x.interests,x.discoveries,x.discoveryCount,x.unlock,x.photo,x.photoExact,x.personality,x.name, x.messages, x.suggestions, x.branches, x.branchPending, x.pendingReply,
         x.memoryScore, x.lastInteraction, x.lastGrade, x.history, dayOf(x.gameMinute), x.meeting,
         skipHint ? null : [x.arrivalHint,x.arrivalStage,x.waitingAtVenue,x.atMeetingPin,x.contactDistance],
-        x.canRepin, x.canJoin, !!(x.meeting && canMeet(x)), !!(x.meeting && pinVeto(x) && (x.canJoin ?? x.nearby)), x.canWithdraw, skipHint ? null : x.meetingDistance, x.typing, x.planPending, x.pendingCount, x.remainingTexts, x.hourLimited,
-        x.clockReady, x.privateBlock, x.points, x.plan, session, x.dateAccepted, x.nearby, x.minutesUntilReset, x.canAsk, x.canInvite, x.canHangout, x.canSelfie, x.danceActive]);
+        x.canRepin, x.canJoin, !!(x.meeting && canMeet(x)), !!(x.meeting && pinVeto(x) && (x.canJoin ?? x.nearby)), x.canWithdraw, skipHint ? null : x.meetingDistance, x.typing, x.planPending, x.pendingCount,
+        x.clockReady, x.privateBlock, x.points, x.plan, session, x.dateAccepted, x.nearby, x.canAsk, x.canInvite, x.canHangout, x.canSelfie, x.danceActive]);
     }
     async function refresh() {
       if (!active || polling || writing || !live() || document.hidden || Date.now() < nextUpdate) return;
@@ -1352,7 +1353,8 @@
       const before = countdown();
       const lifetime = session;
       polling = true;
-      nextUpdate = Date.now() + (waiting(c) || paintCompanion || dateOf(c.activity) || (c.meeting?.open && !c.meeting.expired) ? 1000 : 4000);
+      nextUpdate = Date.now() + (waiting(c) ? 450 : paintCompanion || dateOf(c.activity) ||
+        (c.meeting?.open && !c.meeting.expired) ? 1000 : 4000);
       try {
         const fresh = await phone.call('connection.profile', c.id);
         if (!active || token !== revision || !live() || writing || !fresh || fresh.id !== c.id || !fresh.name) return;
@@ -1409,7 +1411,7 @@
         // Retain the preview only for this exact recipient, text and ticket.
         // The pending write and cooldown checks still run on confirmation.
         if (textReview?.c === c && !textReview.sent && same && c.name === next.name &&
-            !waiting(next) && !limited(next) && next.clockReady !== false && !seconds) {
+            !waiting(next) && next.clockReady !== false && !seconds) {
           for (const k of Object.keys(c)) if (!(k in next)) delete c[k];
           Object.assign(c,next);
           if (!c.dialogue) legacyPage.set(c,legacyPage.get(next)||0);
@@ -1426,10 +1428,10 @@
     function pulse() {
       if (!live() || !active) return;
       const left = countdown();
-      if (paintProfile || textReview || waiting(c) || limited(c) || c.clockReady === false || c.plan || running() || section === 'plans' || section === 'history') refresh();
+      if (paintProfile || textReview || waiting(c) || c.clockReady === false || c.plan || running() || section === 'plans' || section === 'history') refresh();
       else if (!left) clearInterval(ticker);
     }
-    ticker = setInterval(pulse, 1000);
+    ticker = setInterval(pulse, waiting(c) ? 500 : 1000);
     pulse();
   }
   function tier(c) {
@@ -1445,7 +1447,7 @@
     const d = c.dialogue;
     const topic = d.active;
     const valid = item => item && cleanText(item.id) && cleanText(item.label);
-    const busy = () => waiting(c) || c.clockReady === false || limited(c);
+    const busy = () => waiting(c) || c.clockReady === false;
     const live = () => active && selected === c.id && section === 'chat' &&
       profile === c && c.dialogue === d && main.contains(group);
     const compact = window.matchMedia?.('(max-width:360px), (max-height:620px)')?.matches;
@@ -1506,13 +1508,10 @@
     }
     function countdown() {
       const seconds = left();
-      const reset = Math.ceil(Number(c.minutesUntilReset));
-      const remaining = Number.isFinite(c.remainingTexts) ? c.remainingTexts + ' left this game hour' : '';
       const text = sent || writing ? 'Sending...' : waiting(c) ? 'Waiting for a reply'
         : c.clockReady === false ? 'Waiting for the game clock'
-        : limited(c) ? (reset > 0 ? 'Text again in ' + reset + ' game min' : 'Hourly limit reached')
         : seconds ? 'Next text in ' + seconds + ' s' : !sends.length ? 'No messages available'
-        : [topic ? 'Reply' : 'Start a topic',remaining].filter(Boolean).join(' / ');
+        : topic ? 'Reply' : 'Start a topic';
       if (prompt.textContent !== text) prompt.textContent = text;
       for (const b of sends) b.disabled = blocked();
       return seconds;
@@ -1587,7 +1586,7 @@
           if (!dismissReader && main.contains(option) && section === 'chat' && profile === c && selected === c.id) send();
         };
         previewLong(c,option,t.topic,t.text,'',() => !!c.branchPending ||
-          c.clockReady === false || limited(c) || c.readyAt > Date.now());
+          c.clockReady === false || c.readyAt > Date.now());
         choices.append(option);
       }
     }
@@ -1600,13 +1599,10 @@
     }
     function countdown() {
       const left = Math.max(0, Math.ceil((c.readyAt - Date.now()) / 1000));
-      const remaining = Number.isFinite(c.remainingTexts) ? c.remainingTexts + ' left this game hour' : '';
-      const reset = Number(c.minutesUntilReset);
       prompt.textContent = c.branchPending ? 'Waiting for a reply' : c.clockReady === false ? 'Waiting for the game clock'
-        : limited(c) ? (reset > 0 ? 'Text again in ' + Math.ceil(reset) + ' game min' : 'Hourly limit reached. Try again later.')
-        : left ? 'Next text in ' + left + ' s' + (remaining ? '  /  ' + remaining : '')
-        : choices.children.length ? (remaining || 'Send a message') : 'Waiting for a reply';
-      for (const b of choices.children) b.disabled = writing || !!c.branchPending || c.clockReady === false || limited(c) || left > 0;
+        : left ? 'Next text in ' + left + ' s'
+        : choices.children.length ? 'Send a message' : 'Waiting for a reply';
+      for (const b of choices.children) b.disabled = writing || !!c.branchPending || c.clockReady === false || left > 0;
       return left;
     }
     if (options.length > step) {
@@ -1969,7 +1965,6 @@
       const left = Math.max(0, Math.ceil((c.readyAt - Date.now()) / 1000));
       const notice = c.branchPending ? 'Waiting for a reply.' : c.planPending ? (c.typing ? c.name + ' is typing...' : 'Invitation sent. Waiting for a reply.')
         : c.clockReady === false ? 'Waiting for the game clock.'
-        : limited(c) ? (c.minutesUntilReset > 0 ? 'Invite again in ' + Math.ceil(c.minutesUntilReset) + ' game min.' : 'Hourly text limit reached. Try again later.')
         : left ? 'Send another invitation in ' + left + ' s.' : '';
       const reason = privateReason(c);
       privateButton.disabled = writing || !!reason;

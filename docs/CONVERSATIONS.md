@@ -1,4 +1,4 @@
-# Write a conversation for Connection 2.9.12
+# Write a conversation for Connection 2.9.13
 
 You can edit the 70 included conversations or add your own. **Studio.html** lets you write both sides and try the replies offline. A small Python tool checks the whole collection and builds the two game files. You decide when to install them.
 
@@ -14,6 +14,10 @@ Read the [writer’s reference guide](Connection-Dialogue-References.md) for sev
 
 The seven tiers are **Greetings**, **Get to Know**, **Friendly**, **Flirty**, **Relationship**, **In Love** and **Soulmates**. Each ships with ten topics. The five contact personalities are outgoing, reserved, competitive, creative and relaxed.
 
+A new contact can start in **Greetings** at 0–1% or **Get to Know** at 2–3%. Write openers in either tier that work without a previous chat. Use a memory callback when a line depends on something the contact has actually experienced.
+
+The game schedules one pending story reply at a time. It sets the pace from the recent exchange, the selected response and the contact’s mood. A warm answer can arrive quickly. Let the next turn make sense even if the player takes a break. Studio previews the writing without simulating the timer.
+
 Studio edits the JSON stories. The builder preserves the reader’s existing handling of earlier messages and shared moments. Leave the release’s `connection_variants.luau` installed when copying a custom build. The 50-opening cycle only applies to original stories with a matching content stamp. New or revised stories use their own **NPC first** opening. Write it so the first set of answers works from either side.
 
 ## Export the shared conversations
@@ -26,11 +30,11 @@ py build.py --export-moments
 
 Open `Shared-moments.json` in the new `Build/` folder. If that folder already exists, look in `Build-2/`, `Build-3/` or the folder named in the output. The export contains **26 event conversations**, **130 personality-specific openings** and **22 callback rules with 110 lines**. Each callback rule describes when a contact can refer to an earlier story.
 
-Keep this JSON as a reference outside `Topics/` and the game. The exporter reads the original 2.9.12 `connection_texts.luau` and `connection_packs.luau` in `scripts/lib/`. It works with an edited `Topics/` folder and needs no saves, logs or game installation.
+Keep this JSON as a reference outside `Topics/` and the game. The exporter reads the original 2.9.13 `connection_texts.luau` and `connection_packs.luau` in `scripts/lib/`. It works with an edited `Topics/` folder and needs no saves, logs or game installation.
 
 ## Try the 71st topic
 
-1. Extract a clean copy of the 2.9.12 release somewhere outside the game. Keep the `authoring` and `scripts` folders side by side. Keep a separate copy of the original files for rollback.
+1. Extract a clean copy of the 2.9.13 release somewhere outside the game. Keep the `authoring` and `scripts` folders side by side. Keep a separate copy of the original files for rollback.
 2. Open `authoring/Studio.html` in a browser. It starts with **The lucky ticket**. Try **Jason first** and **NPC first**, then select different responses. **Back one turn** lets you try another route.
 3. Copy `authoring/Examples/pier.ticket.json` into `authoring/Topics/`. The example is already complete. Leave the 70 existing files in place.
 4. Open a terminal in `authoring`. On Windows, you can open the folder in File Explorer, type `powershell` in the address bar and press Enter. Run the two commands below. Use Python 3.10 or newer. If your system uses `python` or `python3` instead of `py`, substitute that command.
@@ -42,7 +46,7 @@ Keep this JSON as a reference outside `Topics/` and the game. The exporter reads
 
 5. Look for **71 topics** and **Friendly 11**. The builder prints the output folder, starting with `Build`, then `Build-2`, `Build-3` and so on. Each run keeps earlier builds intact. The check command writes nothing.
 
-The new topic is available to Jason with a **Friendly** contact. If you skip step 3 and build the untouched files, the two outputs match the original 2.9.12 files byte for byte.
+The new topic is available to Jason with a **Friendly** contact. If you skip step 3 and build the untouched files, the two outputs match the original 2.9.13 files byte for byte.
 
 ## Write or revise a topic
 
@@ -78,6 +82,6 @@ A preview or failed send preserves the moment. Once either side starts the excha
 
 Only JSON files directly inside `Topics/` are compiled. Messages can contain up to 255 characters on one line. Titles can contain up to 36. The check rejects missing originals, repeated IDs, duplicate JSON keys, broken or circular links, unreachable replies and choices that leave a partner stuck. It also checks that every partner has a topic at each tier. The compiled catalog must be smaller than 256 KiB.
 
-The catalog contains the text and content stamps for every topic. When the count exceeds 70, the builder adjusts three checks in a clean copy of the 2.9.12 reader to match the total and the seven tier counts. The game still controls timing, eligibility and rewards. Studio previews the writing only.
+The catalog contains the text and content stamps for every topic. When the count exceeds 70, the builder adjusts three checks in a clean copy of the 2.9.13 reader to match the total and the seven tier counts. The game still controls timing, eligibility and rewards. Studio previews the writing only.
 
 A **Reader mismatch** means the base reader differs from the original. Use an untouched release copy with its original line endings. If it is in a different folder, pass `--base "path/to/scripts/lib"` to each build command. To verify the original kit before editing, run `py test_build.py`. Its tests use temporary copies and expect the original 70 topics.

@@ -1,4 +1,4 @@
-# Install and use Connection 2.9.12
+# Install and use Connection 2.9.13
 
 Connection adds street conversations, phone messages and outings in GTA VI free roam. Its phone app is called **Plenty of Flakes**. Play as **Jason** to use the 70 relationship topics and follow-up texts about shared moments.
 
@@ -22,6 +22,7 @@ Install external dependencies separately, following each project's instructions.
 - **Native list menus** use `scripts/lib/list_menu_helpers.luau` when available. Connection also has a street menu fallback.
 - **Perpetuity Extended** can share resident identity and memory through compatible integration APIs. Connection maintains its own contact history. A partial or outdated integration can block an outing if it cannot confirm control of the actor.
 - **Dance invitations** use a compatible Dance With Me provider and the Connection Dance bridge (`plugins/ConnectionDance.asi`). **Stationary paired animations**, including the **Hold hands** menu option, use a compatible OStimGTA installation, the Connection OStim bridge (`plugins/ConnectionOStim.asi`) and suitable scenes. Neither bridge is bundled. The public phone app ships with an empty scene catalog. A stock installation of an animation mod alone may lack the required events. An invitation can still be declined.
+- **Player stats** work with the game data available through VISE. A compatible mod can optionally [supply additional body and focus measurements](2.9.13.md#optional-player-stats).
 - **Other mods** can cooperate through actor reservations and safety checks. Compatibility patches for Perpetuity Extended, NPC Director, Camp Life, Mobile Tuning Network and Panic Spread are separate and **not bundled**. Installing Connection alone leaves those mods unchanged.
 
 Street small talk uses the game’s ambient speech. The separate model-specific voice catalog starts empty. A speech score is insufficient to verify that a particular NPC can play a line.
@@ -40,7 +41,7 @@ Street small talk uses the game’s ambient speech. The separate model-specific 
    | Core and dialogue modules | `scripts/lib/connection_core.luau`, `scripts/lib/connection_texts.luau`, `scripts/lib/connection_packs.luau`, `scripts/lib/connection_variants.luau` |
    | Phone app | `scripts/phone_kit/apps/connection/app.json`, with `index.html` and the app assets alongside it |
 
-4. Start the game and enter free roam. Look for a `[Connection] v2.9.12 ready.` startup line in `vise.log`, then open **Plenty of Flakes** on the phone. Keep only one active copy of the main script.
+4. Start the game and enter free roam. Look for a `[Connection] v2.9.13 ready.` startup line in `vise.log`, then open **Plenty of Flakes** on the phone. Keep only one active copy of the main script.
 
 ### Optional portrait setup on Windows
 
@@ -74,11 +75,19 @@ A reservation holds the contact. The game still needs a clear spot for the actor
 
 ## Meet someone
 
-**On the phone**, open **Discover**. Choose **Like** or **Pass**, or swipe right or left. Open a match in **Chats**. In **Messages**, read the opening line before selecting a topic. Short choices send immediately. Longer choices open a preview with **Go back** and **Send message**. Replies take time. Your available responses depend on the current exchange and can vary with the contact's interests and personality. Finish the topic or use its wrap-up option to move on.
+**On the phone**, open **Discover**. Choose **Like** or **Pass**, or swipe right or left. Open a match in **Chats**. In **Messages**, read the opening line before selecting a topic. Short choices send immediately. Longer choices open a preview with **Go back** and **Send message**. Your available responses depend on the current exchange and can vary with the contact's interests and personality. Finish the topic or use its wrap-up option to move on.
 
 **On foot**, put your weapon away and get within five metres of an eligible pedestrian. Hold **L2**, **LT** or the **right mouse button** to focus. Use the game's friendly greeting twice on the same person, allowing each spoken line to finish. After the second confirmed greeting, release the greeting button and wait for the menu. Choose **Talk** or **Exchange numbers** when offered.
 
 To reopen the menu for someone you've greeted or matched with, focus on them and press **D-pad Right** or **G**. Follow the displayed prompts. The fallback menu uses D-pad Up/Down or the arrow keys to move, Cross/A or Enter to select, and Circle/B or Backspace to go back.
+
+## Text a contact
+
+Open **Chats → contact → Profile** to see their first impression, if recorded. A new relationship starts at **0–3%**. A score of 0 or 1 opens **Greetings**. A score of 2 or 3 opens **Get to Know**. An older contact keeps their history and current score, even if they have no first impression on file.
+
+Return to **Messages** to chat. Jason has no hourly message limit. A one-second pause prevents a second send to the same person. During a story, wait for the answer before choosing your next line. **Waiting for a reply** and **Typing…** show that a turn is in progress.
+
+The game schedules normal replies about **1.5–10 seconds** after sending. Frequent exchanges and mutual interest tend to speed up replies. Personality, time of day and a tense conversation can slow them down. After 30 seconds of silence, the pace of the last exchange stops affecting response time. Pauses and unavailable game time can postpone delivery.
 
 ## Make plans
 
@@ -120,7 +129,7 @@ A contact can bring up a shared moment in their next eligible message. NPCs star
 
 ### Invitations and memory
 
-Finish the current conversation or choose **Wrap up** and wait for the reply before a private invitation. Both private options count toward the 50 messages per contact per game hour and respect the normal send cooldown. Private exchanges stay inside Connection. A pin repair updates Plans without replacing a pending conversation.
+Finish the current conversation or choose **Wrap up** and wait for the reply before a private invitation. Private scene invitations use the one-second guard and give an immediate answer. These exchanges stay inside Connection. A pin repair updates Plans without replacing a pending conversation.
 
 In **Memory**, completed conversations appear by title with the grade from the ending. A separate nearby dance entry means the companion danced on their own. Paired dance dialogue requires a confirmed shared dance.
 
@@ -132,7 +141,7 @@ In **Memory**, completed conversations appear by title with the grade from the e
 | Empty Discover page | Walk around populated areas in free roam. Discovery samples nearby eligible pedestrians. |
 | Avatars or initials instead of photos | These are built-in fallbacks. Captured portraits live under `scripts/vise_exports/connection/photos/`. The web app looks under its own `photos/live/` path. Preserve any existing mapping when updating. |
 | No street menu | Close the phone, leave missions or combat, release the controls and focus again. The game must register speech for both greetings. |
-| No new messages | Check for a pending reply, cooldown or the 50-text limit per contact per in-game hour. Finish any older conversation first. Check the active protagonist and the installed conversation module. |
+| No new messages | Check for a pending answer, finish any older thread and resume free roam as Jason. If the game clock is unavailable, replies wait until it returns. Install the script, phone app and reader from the same release. |
 | Contact hasn't arrived | Check **Plans** for a status message. Move closer, look away from the entrance and leave space for a pedestrian. Check the meetup dependencies and any actor-control integrations. If a creation result is uncertain, Connection avoids making another copy. |
 | Plans says **Checking companion** | Stay close and close the phone. Connection checks that the same person can still follow. Another mod taking control can end the outing. |
 | Companion reaches but hands stay apart | Walk more slowly on a clear, level stretch. Release the trigger, line up side by side and try again. During a stationary scene use **Let go** first. |

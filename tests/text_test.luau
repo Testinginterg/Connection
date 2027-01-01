@@ -132,24 +132,25 @@ do
   for _,rand in ipairs({low,high}) do
    state,c=fixture()
    assert(dispatch(fn,{c.id,rand})==(rand==low))
-   assert(c.texting.nextAt==state.clock+(if rand==low then 5 else 30))
+   assert(c.texting.nextAt==state.clock+1)
    assert(c.lastPrivateInvite==state.clock and #c.texting.sends==1 and c.texting.sends[1]==minute)
    assert(#c.messages==2 and #c.texting.queue==0 and native==0)
    state,c=reboot(state,c)
    assert(not Core.text(state,c.id,pick(state,c).topics[1].id,low,minute,Branches))
    assert(not dispatch(fn,{c.id,rand}) and #c.messages==2)
-   state.clock+=31
+   state.clock+=.99
    assert(not dispatch(fn,{c.id,rand}) and #c.texting.sends==1)
-   state.clock+=300
+   -- Simulate last release's full counter and long cooldown.
    for i=2,50 do c.texting.sends[i]=minute end
-   assert(not dispatch(fn,{c.id,rand}) and #c.messages==2)
-   assert(Core.invite(state,c.id,low,nil,minute+60))
-   assert(#c.texting.sends==1 and c.texting.sends[1]==minute+60)
+   c.texting.nextAt=c.lastText+30
+   state.clock=c.lastText+1
+   assert(Core.invite(state,c.id,low,nil,minute))
+   assert(#c.texting.sends<=4 and c.texting.sends[#c.texting.sends]==minute)
   end
  end
  dispatch("connection.text",{c.id})
  assert(native==1)
- print("PASS private accept and decline, both routes, cooldown, cap, hourly reset and native SMS separation")
+ print("PASS private accept and decline, both routes, short guard, unlimited sends and native SMS separation")
 end
 do
  local activity={id="same"}
@@ -165,4 +166,91 @@ do
  companion.recordInteraction(c,"dance")
  assert(#captured==1 and captured[1]=="dance")
  print("PASS solo dance stays distinct from a paired dance")
+end
+
+-- Append to text_test.luau. Exercise the same Luau entry points used by the phone.
+do
+ local function middle() return .5 end
+ local function propose(s,c,when,random)
+  local ok,note=Core.phonePlan(s,c,"hangout",random or middle,when)
+  assert(ok,note)
+  local head=c.texting.queue[1]
+  assert(head and #c.texting.queue==1)
+  local delay=head.due-s.clock
+  assert(delay>=1.4999 and delay<=10.0001)
+  return delay
+ end
+ local function timed(personality,hot,when,random)
+  local s,c=fixture()
+  c.personality=personality
+  if not hot then c.texting.vibe=0;c.memory.lastGrade=-1 end
+  return propose(s,c,when,random)
+ end
+ local fresh=timed("creative",true,minute)
+ assert(fresh<timed("creative",false,minute))
+ assert(fresh<timed("creative",true,120))
+ assert(timed("outgoing",true,minute)<timed("reserved",true,minute))
+ assert(timed("creative",true,minute,low)<timed("creative",true,minute,high))
+ timed("reserved",false,120,high)
+ local s,c=fixture()
+ local a=c.texting
+ c.lastText=s.clock-.5;a.nextAt=c.lastText+30
+ for i=1,50 do a.sends[i]=minute end
+ local status=Core.textView(s,c,minute,true)
+ assert(status.secondsUntilText==.5 and not status.hourLimited and status.remainingTexts==nil)
+ assert(not Core.phonePlan(s,c,"hangout",middle,minute))
+ s.clock+=.5
+ local first=propose(s,c,minute)
+ assert(math.abs(first-fresh)<.001)
+ assert(#a.sends<=4 and a.pulse==1)
+ s.clock=a.queue[1].due-.01
+ assert(not Core.advanceReply(s,c,minute,{}))
+ assert(not Core.phonePlan(s,c,"hangout",middle,minute))
+ s.clock=a.queue[1].due
+ assert(Core.advanceReply(s,c,minute,{}))
+ assert(c.plan=="hangout" and a.pulse>1 and a.pulse<=2)
+ assert(Core.cancelPlan(c))
+ local second=propose(s,c,minute)
+ assert(second<first)
+ local due=c.texting.queue[1].due
+ s,c=reboot(s,c)
+ assert(math.abs(c.texting.queue[1].due-due)<.001)
+ s.clock=c.texting.queue[1].due
+ assert(Core.advanceReply(s,c,minute,{}) and Core.cancelPlan(c))
+ local last=propose(s,c,minute)
+ assert(last<second)
+ for i=1,55 do
+  s.clock=c.texting.queue[1].due
+  assert(Core.advanceReply(s,c,minute,{}) and Core.cancelPlan(c))
+  last=propose(s,c,minute)
+ end
+ assert(last<second and #c.messages==24 and #c.texting.sends<=4 and c.texting.pulse<=8)
+ assert(Core.cancelPlan(c))
+ s.clock+=31
+ assert(math.abs(propose(s,c,minute)-first)<.001,"momentum did not cool after silence")
+ -- One character's rhythm never affects another thread. Phone invitations
+ -- use the same debounce even if an old 300-second invite timestamp exists.
+ local other=Core.profile(s,low,"street")
+ assert(Core.offer(s,other,other.style,low,nil,true))
+ other.trust=80;other.friendship=80;other.attraction=80;other.dates=1
+ other.personality="creative";other.texting={sends={},queue={},lastMinute=0,nextAt=0,vibe=3}
+ other.memory={score=7,count=1,lastGrade=1}
+ assert(math.abs(propose(s,other,minute)-first)<.001)
+ assert(Core.cancelPlan(other))
+ assert(not Core.phoneAsk(s,other,high,minute))
+ s.clock+=1
+ other.lastInvite=s.clock-.1
+ assert(Core.phoneAsk(s,other,high,minute))
+ assert(other.texting.queue[1].topic=="ask_no")
+ -- After one second the debounce is over, but a second branch cannot be sent
+ -- on top of a pending one. A rejected double tap never adds momentum.
+ s,c=fixture()
+ local row=pick(s,c).topics[1]
+ send(s,c,row)
+ local pulse=c.texting.pulse
+ s.clock+=1
+ assert(Core.textView(s,c,minute,true).secondsUntilText==0)
+ assert(not Core.text(s,c.id,row.id,middle,minute,Branches))
+ assert(c.texting.pulse==pulse and #c.texting.queue==1)
+ print("PASS unlimited chat, 1s debounce, play-time traffic, warmth, clock, personality, isolation, save and pending guards")
 end
