@@ -1,10 +1,14 @@
 # Connection
 
-**2.9.18 · GTA VI single-player · VISE Luau**
+**2.9.19 · GTA VI single-player · VISE Luau**
 
 Meet someone in free roam, exchange numbers or swipe through **Plenty of Flakes**. Take a walk together, offer them a drink and see what they text you about later. The phone and street menus share the same contact and relationship history.
 
 [Download the project ZIP](https://github.com/Testinginterg/Connection/archive/refs/heads/main.zip) · [Install or update](docs/INSTALL.md) · [Controls](docs/INSTALL.md#companion-controls) · [Write a conversation](docs/CONVERSATIONS.md) · [Writers’ references](docs/Connection-Dialogue-References.md)
+
+## Automatic scene sequences in 2.9.19
+
+Open **Settings → Animation library** to find a scene by class, role, surface, pack or playback status. Details show the next stages and where the sequence ends. With the optional [path extension and a local library](docs/2.9.19.md), an accepted private invitation can play a compatible sequence once, then return control. Existing fixed social gestures keep their own timing.
 
 ## Private invitations in 2.9.18
 
@@ -44,7 +48,7 @@ Open **Chats → contact → Profile** to see a new contact’s **First impressi
 
 1. Install [VISE](https://github.com/letilav0/VISE) with Luau and native support. Install [Phone Kit](https://github.com/dazacode/phone-kit) for the app. Scheduled meetups need NPC Director, World Nav and tracked actor support. Check the [dependency list](docs/INSTALL.md#what-you-need).
 2. Close the game, back up your Connection files and save, then merge the entire `scripts` folder into the game folder. Update the script, libraries and phone app together. Keep other mods in place.
-3. Enter free roam as Jason. Look for `[Connection] v2.9.18 ready.` in `vise.log`. Open **Plenty of Flakes → Discover**, or [greet someone twice](docs/INSTALL.md#meet-someone) on foot.
+3. Enter free roam as Jason. Look for `[Connection] v2.9.19 ready.` in `vise.log`. Open **Plenty of Flakes → Discover**, or [greet someone twice](docs/INSTALL.md#meet-someone) on foot.
 4. At 15 relationship points, open **Chats → contact → Plans** and arrange a hangout. After acceptance, set the waypoint. **Waiting at venue** means the contact is there. **Ready to join** means you can start. Close the phone and approach them on foot. See [Make plans](docs/INSTALL.md#make-plans).
 
 ## Try these with your companion
@@ -79,6 +83,7 @@ To read all 26 shared conversations and the 22 rules for referring back to earli
 | 2.9.12 | Tries the native paired walk with the current companion and checks both characters’ movement before recording a shared walk. |
 | 2.9.13 | Removes hourly sending limits, adapts replies to the conversation and gives each new contact a personal first impression. |
 | 2.9.14 | Scores mixed outfits, adjusts future relationship gains for each contact and adds temporary test contacts in Settings. |
+| [2.9.19](docs/2.9.19.md) | Searchable playback categories and automatic, finite sequences for compatible local packs. |
 | [2.9.18](docs/2.9.18.md) | Waits for a matching response when a native animation request reports zero. |
 | [2.9.17](docs/2.9.17.md) | Prevents repeated exit commands, adds private invitation tests during outings and supports adjustable playback with an optional OStim source patch. |
 | [2.9.16](docs/2.9.16.md) | Improves the walking approach, adds direct Give controls and lets separated companions catch up on foot. |
@@ -86,10 +91,10 @@ To read all 26 shared conversations and the 22 rules for referring back to earli
 
 ## Compatibility and reporting issues
 
-The project includes Connection scripts, conversation data, the phone app and the offline author kit. Install external mods separately. Perpetuity Extended, Dance With Me and OStimGTA are optional. Their compatibility patches, animation bridges, scene collections, personal photos and saves are outside this package. See [optional features](docs/INSTALL.md#optional-features).
+The project includes Connection scripts, conversation data, the phone app and the offline author kit. Install external mods separately. Perpetuity Extended, Dance With Me and OStimGTA are optional. The optional provider source patches are in `integrations/ostim`. Animation bridges, provider binaries, scene collections, personal photos and saves are outside this package. See [optional features](docs/INSTALL.md#optional-features).
 
 Offline checks can exercise conversation logic and simulated actor states. They cannot establish how a specific skeleton, venue, traffic situation or mod combination behaves in your game. If you report an issue, include the version, what you did, what Plans showed and the relevant redacted log lines. Keep saves, private messages and portraits out of public reports.
 
 ## Credits and licensing
 
-Connection’s original code and writing are available under the [MIT license](LICENSE). See [Credits](docs/CREDITS.md) for map data and external projects, and [Clothing catalog attribution](docs/wardrobe-license.md) for garment identifiers and wardrobe references.
+Connection’s scripts and writing are available under the [MIT license](LICENSE). Files marked GPL-3.0-only in the optional [provider extension](integrations/ostim/paths) use [GPL version 3](integrations/ostim/paths/COPYING). See [Credits](docs/CREDITS.md) for map data and external projects, and [Clothing catalog attribution](docs/wardrobe-license.md) for garment identifiers and wardrobe references.

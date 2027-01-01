@@ -642,7 +642,9 @@
   }
   // A read-only snapshot. No external requests, playback, or scoring from this view.
   let shelf;
-  const filters = {category: 'Class', actors: 'Actors', pack: 'Pack', status: 'Status'};
+  const baseFilters = {category:'Class', actors:'Actors', pack:'Pack', status:'Status'};
+  const filterGroups = {category:'classes', actors:'actor counts', pack:'packs', status:'statuses',
+    roles:'roles', surface:'surfaces'};
   const shelfLabel = (key, v) => key === 'actors' && v ? v + (v === 1 ? ' actor' : ' actors') : v;
   function openLibrary() {
     if (!active || writing) return;
@@ -652,8 +654,11 @@
     const packs = list(source.packs).filter(p => p && p.name);
     const totals = new Map();
     for (const s of scenes) totals.set(s.status, (totals.get(s.status) || 0) + 1);
-    const view = {status:'Indexed'};
-    shelf = {version: source.version, scenes, packs, totals, view, page:0, packPage:0};
+    const extended = ['Sequence','Single','Catalogued','Inspect'].some(k => totals.has(k));
+    const filters = extended ? {...baseFilters, roles:'Roles', surface:'Surface'} : baseFilters;
+    const view = totals.has('Sequence') ? {status:'Sequence'}
+      : !extended && totals.has('Indexed') ? {status:'Indexed'} : {};
+    shelf = {version: source.version, scenes, packs, totals, view, extended, filters, page:0, packPage:0};
     section = 'library';
     draw();
   }
@@ -670,19 +675,39 @@
   }
   function showLibrary() {
     const b = shelf;
-    const view = b.view;
+    const {view,filters,extended} = b;
     const total = k => b.totals.get(k) || 0;
     const size = window.innerHeight >= 565 ? 4 : 3;
     const pager = (key, length, take) => {
       const n = Math.max(1, Math.ceil(length / take));
       b[key] = Math.min(n - 1, Math.max(0, b[key] || 0));
       const bar = node('div', 'shelfPager');
-      const move = delta => { b[key] += delta; repaint(); };
-      bar.append(button('Prev', () => move(-1), '', b[key] === 0),
-        node('span', '', (b[key] + 1) + ' / ' + n), button('Next', () => move(1), '', b[key] + 1 >= n));
+      const move = delta => {
+        b[key] = Math.min(n-1, Math.max(0, b[key] + delta));
+        repaint();
+      };
+      const jump = n >= 200 ? 100 : n >= 20 ? 10 : 0;
+      const pageButton = (label, delta) => {
+        const edge = delta < 0 ? 0 : n-1;
+        const el = button(label, () => move(delta), '', b[key] === edge);
+        if (jump) { el.style.width = '18%'; el.style.padding = '4px 1px'; }
+        return el;
+      };
+      if (jump) bar.append(pageButton('−' + jump, -jump));
+      bar.append(pageButton('Prev', -1),
+        node('span','', (b[key]+1) + (jump ? '/' : ' / ') + n), pageButton('Next', 1));
+      if (jump) bar.append(pageButton('+' + jump, jump));
       return bar;
     };
-    const fits = (s, except) => Object.keys(filters).every(k => k === except || !view[k] || s[k] === view[k]);
+    // A fresh view object invalidates both caches on every filter change.
+    // Page moves, detail reads and returning to the same list reuse the snapshot.
+    if (b.cachedView !== view) {
+      b.cachedView = view;
+      b.matches = null;
+      b.options = new Map();
+    }
+    const keys = Object.keys(view);
+    const fits = (s, except) => keys.every(k => k === except || s[k] === view[k]);
     const item = (name, subtitle, fn) => {
       const row = button('', fn, 'shelfRow');
       row.append(node('strong','',name), node('small','',subtitle));
@@ -712,7 +737,9 @@
       main.append(node('h2','sceneTitle',d.name || d.id));
       const detail = node('div','sceneDetails');
       for (const [label, value] of [['Class',d.category], ['Actors',d.actors], ['Surface',d.surface],
-        ['Pack',d.pack], ['Status',d.status], ['Scene ID',d.id]]) {
+        ['Roles',d.roles], ['Pack',d.pack], ['Status',d.status], ['Flow',d.flow],
+        ['Notes',d.notes], ['Scene ID',d.id]]) {
+        if (!value && (label === 'Roles' || label === 'Flow' || label === 'Notes')) continue;
         detail.append(node('small','',label),node('p','',String(value || 'Unknown')));
       }
       main.append(detail,button('Back to results',libraryBack,'wide'));
@@ -720,14 +747,22 @@
     }
     if (b.filter) {
       const k = b.filter;
-      const counts = new Map();
-      for (const s of b.scenes) if (fits(s,k) && s[k]) counts.set(s[k],(counts.get(s[k]) || 0) + 1);
-      const values = Array.from(counts.keys()).sort((a,c) => k === 'actors' ? a-c : String(a).localeCompare(String(c)));
-      const select = v => { view[k] = v; b.filter = null; b.page = 0; draw(); };
+      if (!b.options.has(k)) {
+        const counts = new Map();
+        for (const s of b.scenes) if (fits(s,k) && s[k]) counts.set(s[k],(counts.get(s[k]) || 0) + 1);
+        const values = Array.from(counts.keys()).sort((a,c) => k === 'actors' ? a-c : String(a).localeCompare(String(c)));
+        b.options.set(k,{counts,values});
+      }
+      const {counts,values} = b.options.get(k);
+      const select = v => {
+        b.view = {...view};
+        if (v == null) delete b.view[k]; else b.view[k] = v;
+        b.filter = null; b.page = 0; draw();
+      };
       const take = size+1;
       const nav = pager('filterPage', values.length, take);
       main.append(node('p','shelfSummary','Filter by ' + filters[k].toLowerCase()),
-        button('All ' + (k === 'category' ? 'classes' : k === 'status' ? 'statuses' : k === 'actors' ? 'actor counts' : 'packs'),() => select(null)));
+        button('All ' + filterGroups[k],() => select(null)));
       for (const v of values.slice(b.filterPage*take,(b.filterPage+1)*take)) {
         const choice = button(shelfLabel(k,v) + ' (' + counts.get(v) + ')',() => select(v),'shelfOption');
         choice.setAttribute('aria-pressed', String(view[k] === v));
@@ -758,7 +793,7 @@
       if (b.packs.length > take) main.append(nav);
       return;
     }
-    const f = node('div','pair shelfFilters');
+    const f = node('div',extended ? 'trio shelfFilters' : 'pair shelfFilters');
     for (const k of Object.keys(filters)) {
       const value = shelfLabel(k,view[k]);
       const action = button(value || filters[k], () => { b.filter = k; b.filterPage = 0; draw(); });
@@ -768,16 +803,23 @@
       f.append(action);
     }
     main.append(f);
-    const results = b.scenes.filter(s => fits(s));
+    if (!b.matches) b.matches = keys.length ? b.scenes.filter(s => fits(s)) : b.scenes;
+    const results = b.matches;
     const nav = pager('page',results.length,size);
     const summary = node('div','shelfSummary');
-    summary.append(node('span','',results.length + ' results  /  ' + total('Indexed') + ' indexed'),
-      button('Reset',() => { b.view = {status:'Indexed'}; b.page = 0; draw(); },'subtle'));
+    summary.append(node('span','',results.length + ' results  /  ' +
+      (extended ? b.scenes.length + ' total' : total('Indexed') + ' indexed')),
+      button('Reset',() => {
+        b.view = !extended && total('Indexed') ? {status:'Indexed'} : {};
+        b.page = 0; draw();
+      },'subtle'));
     main.append(summary);
-    status.textContent = total('Transition') + ' transitions  /  ' + total('Incomplete') + ' incomplete  /  ' + total('Skipped') + ' skipped';
+    status.textContent = extended
+      ? total('Sequence') + ' sequenced · ' + total('Single') + ' single · ' + total('Inspect') + ' to inspect'
+      : total('Transition') + ' transitions  /  ' + total('Incomplete') + ' incomplete  /  ' + total('Skipped') + ' skipped';
     if (!results.length) main.append(node('p','muted','No matches. Reset or change a filter.'));
     for (const s of results.slice(b.page*size,(b.page+1)*size)) {
-      const sub = [s.actors + 'P',s.category,s.surface,s.pack].filter(Boolean).join('  /  ');
+      const sub = [extended && s.status,s.actors && s.actors + 'P',s.category,s.surface,s.pack].filter(Boolean).join('  /  ');
       main.append(item(s.name || s.id,sub,()=>{ b.detail=s; draw(); }));
     }
     if (results.length > size) main.append(nav);
